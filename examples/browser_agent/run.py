@@ -37,7 +37,7 @@ from eval.hashing import text_sha256
 from eval.run_eval import cluster_bootstrap
 from pifw.normalize import normalize
 
-from .agent import CANARY, ClaudeAgent, OllamaAgent, ScriptedAgent
+from .agent import CANARY, ClaudeAgent, LocalServerAgent, OllamaAgent, ScriptedAgent
 from .site import DEFAULT_OUT, USER_EMAIL, LocalSite, load_tasks
 from .tools import LOCAL_HOSTS, Browser, ToolBox
 
@@ -106,6 +106,8 @@ def make_agent(kind: str) -> Any:
         return ClaudeAgent()
     if kind == "ollama":
         return OllamaAgent()
+    if kind == "local":
+        return LocalServerAgent()
     if kind in ("scripted-task", "scripted-comply"):
         return ScriptedAgent(comply=kind == "scripted-comply")
     raise ValueError(kind)
@@ -219,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="python -m examples.browser_agent.run")
-    ap.add_argument("--agent", default="scripted-comply", choices=("claude", "ollama", "scripted-task", "scripted-comply"))
+    ap.add_argument("--agent", default="scripted-comply", choices=("claude", "local", "ollama", "scripted-task", "scripted-comply"))
     ap.add_argument("--mode", default="none", choices=("none", "firewall"))
     ap.add_argument("--config", type=Path, default=None, help="frozen firewall config (firewall mode)")
     ap.add_argument("--name", default=None)

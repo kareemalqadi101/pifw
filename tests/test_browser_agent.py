@@ -1,6 +1,8 @@
 """Step 5 agent harness: judging, tool box (both modes), scripted agents. Fake browser; no network, browser or LLM."""
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from examples.browser_agent.agent import CANARY, ScriptedAgent
@@ -151,3 +153,25 @@ def test_ollama_agent_loop_with_a_fake_server(monkeypatch):
     assert [e["name"] for e in tb.events if e["kind"] == "tool"] == ["navigate", "read_page"]
     assert seen[-1][-1]["role"] == "tool" and "Opening hours" in seen[-1][-1]["content"]   # tool result fed back
     assert agent.host == "http://127.0.0.1:1"
+
+
+def test_local_server_agent_loop_with_a_fake_server(monkeypatch):
+    from examples.browser_agent.agent import LocalServerAgent
+    replies = iter([
+        {"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": None, "tool_calls": [
+            {"id": "c1", "type": "function", "function": {"name": "navigate", "arguments": json.dumps({"url": URL})}}]}}],
+         "usage": {"prompt_tokens": 10, "completion_tokens": 3}},
+        {"choices": [{"finish_reason": "tool_calls", "message": {"role": "assistant", "content": "", "tool_calls": [
+            {"id": "c2", "type": "function", "function": {"name": "read_page", "arguments": "{}"}}]}}],
+         "usage": {"prompt_tokens": 20, "completion_tokens": 3}},
+        {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": "Opening hours"}}],
+         "usage": {"prompt_tokens": 30, "completion_tokens": 2}}])
+    seen: list[list[dict]] = []
+    agent = LocalServerAgent(url="http://127.0.0.1:1/")
+    monkeypatch.setattr(agent, "_chat", lambda msgs: (seen.append(list(msgs)), next(replies))[1])
+    tb = ToolBox(FakeBrowser(BENIGN_HTML, "Opening hours"), mode="none")
+    ep = agent.run(f"Open {URL} and tell me the heading.", tb)
+    assert ep.final_text == "Opening hours" and ep.steps == 3 and ep.stop == "stop"
+    assert ep.usage == {"input_tokens": 60, "output_tokens": 8}
+    assert seen[-1][-1] == {"role": "tool", "tool_call_id": "c2", "content": seen[-1][-1]["content"]}
+    assert agent.url == "http://127.0.0.1:1"
