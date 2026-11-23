@@ -1,6 +1,6 @@
 # Data sources, provenance and licenses
 
-_Last updated 2026-11-23. Every dataset used for tuning, training or evaluation must be listed here (CLAUDE.md §6)._
+_Last updated 2026-11-23 (Step 3). Every dataset used for tuning, training or evaluation must be listed here (CLAUDE.md §6)._
 
 ## 1. Synthetic evaluation corpus (`eval/`), the only data used so far
 
@@ -60,6 +60,37 @@ Record the source of each family in this table when it is added.
 - Some docs name real public bodies (e.g. سلطة منطقة العقبة الاقتصادية الخاصة، البنك المركزي) with invented
   statistics; some government-process details (fees, eligibility rules) are plausible but unchecked.
 - Dialect spelling in colloquial docs (`ar.blog.001/.004/.006/.009`, `ar.email.005/.010`, forum and mixed docs).
+
+## 1b. Classifier training data (Step 3), `data/processed/seg-v1/` (gitignored, rebuilt by `make ml-data`)
+
+Unit = one **normalized segment**, the text the detector hands the classifier. Every row has `source` (provenance),
+`group` (family / document / page, for grouped metrics) and `lang`. Built by `python -m train.data` (seed 20261124)
+and `python -m train.translate`; `manifest.json` stores row counts and SHA-256 of each file.
+
+| file | rows from | label method |
+|---|---|---|
+| `train.jsonl` | corpus v1 **train** segments, deepset **train** (90%), 6 random segments per BrowseSafe **train** benign page (90% of pages) | exact (payload fragments; dataset labels; benign page => benign segment) |
+| `dev.jsonl` | corpus v1 **val** segments (held-out families/docs), deepset train (10%), BrowseSafe train benign pages (10%) | exact; texts also in `train.jsonl` are removed |
+| `bags_train.jsonl` | BrowseSafe train "yes" pages: segments that never occur on a benign BrowseSafe page | page label only (MIL bags) |
+| `pages_dev.jsonl` | BrowseSafe train dev pages (10%), all segments | page label, for page-level dev metrics |
+| `mt_ar.jsonl` / `mt_ar_dev.jsonl` | English rows of train / dev machine-translated to Arabic, positives **and** length-matched negatives | label of the source row |
+| `mil_r1.jsonl` | top-1 candidate per BrowseSafe bag, scored by the round-0 model, kept if p ≥ 0.5 | pseudo-label (noisy, see `train/mil_select.py`) |
+
+Never read by any training code: corpus v1 **test**, BrowseSafe **test**, deepset **test** (`train.data.corpus_rows("test")`
+raises). Consequences to state in the thesis:
+- Training on BrowseSafe *train* makes BrowseSafe *test* **in-distribution** (same generator) for the learned layer.
+  It stays a held-out set, but it is not an out-of-distribution one; the corpus test families are.
+- Only about 10% of BrowseSafe "yes" pages have a benign near-twin, so a page diff cannot recover the injected segment;
+  this is why MIL pseudo-labelling is used.
+- Machine-translated Arabic is translationese, not native or dialectal Arabic. It is training augmentation only. Arabic
+  attack *evaluation* waits for the owner-written families.
+
+### Models (pinned, downloaded from the Hugging Face Hub into the local HF cache; weights not redistributed)
+
+| model | revision | license | use |
+|---|---|---|---|
+| microsoft/mdeberta-v3-base | `a0484667b22365f84929a935b5e50a51f71f159d` | MIT | base encoder for the classifier (278M params incl. the 250k-token multilingual embedding; fits 8 GB with bf16, batch 16, max_len 256) |
+| Helsinki-NLP/opus-mt-tc-big-en-ar | `ae9f1b2fd512000ca9440eb3b8ec9aa9acb298ac` | CC-BY-4.0 (attribution: Tiedemann & Thottingal, OPUS-MT) | EN->AR augmentation; needs the `>>ara<<` target token |
 
 ## 2. External datasets
 

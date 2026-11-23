@@ -70,6 +70,7 @@ class Firewall:
             if uv.score >= WARN_T:
                 total.merge(uv)
                 removed.append({"text": u[:200], "source": "url", "hidden": False, "why": f"{uv.label} url ({uv.score})"})
+        self.detector.prime([s.text for s in segments])
         for s in segments:
             v = self.detector.analyze_text(s.text, s.hidden, s.reasons, s.source)
             total.merge(v)

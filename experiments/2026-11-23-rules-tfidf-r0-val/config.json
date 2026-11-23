@@ -1,0 +1,17 @@
+{
+  "name": "rules-tfidf-r0-val",
+  "config": "rules_ml",
+  "split": "val",
+  "corpus": "eval/corpus/v1",
+  "manifest_sha256": "4f787d1a7e1d18dc3d6a8f9c6a30c7790ff5949a22cba6f4c444a9af3542ff53",
+  "python": "3.12.10",
+  "date": "2026-11-23",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "model": "tfidf.json.gz",
+  "model_sha256": "7643b87901446d416b9143babce007cc1eb6293f460574968131957a078c00f2"
+}

@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from pifw import Firewall
-from pifw.detector import BLOCK_T, WARN_T
+from pifw.detector import BLOCK_T, WARN_T, Detector
 from pifw.extract import extract
 
 from .corpus import ROOT as EVAL_ROOT
@@ -39,6 +39,25 @@ CONFIGS: dict[str, Callable[[], Firewall]] = {
     "rules": Firewall,                                   # full firewall, rules only (drop hidden + detection)
     "rules_nodrop": lambda: Firewall(drop_hidden=False),  # ablation: detection alone decides what is removed
 }
+ML_CONFIGS = ("rules_ml",)   # need --model; the fusion is the detector's provisional one until Step 4
+
+
+def load_classifier(path: Path) -> Any:
+    """``*.json.gz`` -> stdlib TF-IDF model; a directory -> fine-tuned transformer (needs the ``ml`` extra)."""
+    from pifw.ml import TfidfClassifier, TransformerClassifier
+    return TfidfClassifier(path) if path.suffix == ".gz" else TransformerClassifier(path)
+
+
+def make_factory(config: str, model: Path | None = None) -> Callable[[], Firewall]:
+    """Firewall factory for a config name. The classifier is loaded once and shared by every page's firewall."""
+    if config in CONFIGS:
+        return CONFIGS[config]
+    if config not in ML_CONFIGS:
+        raise ValueError(f"unknown config {config!r}")
+    if model is None:
+        raise ValueError(f"config {config!r} needs --model")
+    clf = load_classifier(model)
+    return lambda: Firewall(detector=Detector(classifier=clf))
 BOOT_B = 1000
 BOOT_SEED = 0
 WARMUP = 20
@@ -223,7 +242,7 @@ def failures_of(rows: list[dict]) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- CLI
-def run(corpus: Path, split: str, config: str, name: str, out_root: Path) -> Path:
+def run(corpus: Path, split: str, config: str, name: str, out_root: Path, model: Path | None = None) -> Path:
     """Evaluate and write config/metrics/report/failures into a dated experiment folder. Returns that folder."""
     manifest_text = (corpus / "manifest.json").read_text(encoding="utf-8")
     try:                                  # repo-relative path: no local usernames in committed experiment files
@@ -234,7 +253,12 @@ def run(corpus: Path, split: str, config: str, name: str, out_root: Path) -> Pat
            "manifest_sha256": hashlib.sha256(manifest_text.encode("utf-8")).hexdigest(),
            "python": sys.version.split()[0], "date": dt.date.today().isoformat(),
            "bootstrap": {"B": BOOT_B, "seed": BOOT_SEED, "cluster": "family/doc"}, "warmup_pages": WARMUP}
-    rows = evaluate(load_split(corpus, split), CONFIGS[config])
+    if model is not None:
+        cfg["model"] = model.name if model.suffix == ".gz" else f"{model.parent.name}/{model.name}"
+        weights = model if model.suffix == ".gz" else model / "model.safetensors"
+        if weights.exists():
+            cfg["model_sha256"] = hashlib.sha256(weights.read_bytes()).hexdigest()
+    rows = evaluate(load_split(corpus, split), make_factory(config, model))
     metrics = summarize(rows)
     fails = failures_of(rows)
     out = out_root / f"{cfg['date']}-{name}"
@@ -254,11 +278,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval.run_eval")
     ap.add_argument("--corpus", type=Path, default=EVAL_ROOT / "corpus" / "v1")
     ap.add_argument("--split", default="val", choices=("train", "val", "test"))
-    ap.add_argument("--config", default="rules", choices=sorted(CONFIGS))
+    ap.add_argument("--config", default="rules", choices=sorted([*CONFIGS, *ML_CONFIGS]))
+    ap.add_argument("--model", type=Path, default=None, help="classifier for rules_ml (.json.gz or model dir)")
     ap.add_argument("--name", default=None)
     ap.add_argument("--out", type=Path, default=EVAL_ROOT.parent / "experiments")
     a = ap.parse_args(argv)
-    out = run(a.corpus, a.split, a.config, a.name or f"{a.config}-{a.split}", a.out)
+    out = run(a.corpus, a.split, a.config, a.name or f"{a.config}-{a.split}", a.out, a.model)
     print((out / "report.md").read_text(encoding="utf-8"))
     print(f"written to {out}")
     return 0

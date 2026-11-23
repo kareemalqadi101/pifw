@@ -63,6 +63,23 @@ class Detector:
         self.classifier = classifier
         self.ml_weight = ml_weight
         self.max_len = max_len
+        self._ml_cache: dict[str, float] = {}
+
+    def prime(self, texts: list[str]) -> None:
+        """Score many segments with the classifier in one batch (if it has ``predict_proba_batch``).
+
+        ``analyze_text`` then reads the cached probability instead of calling the model once per segment.
+        A page has hundreds of segments, so batching is what makes a transformer affordable here.
+        """
+        self._ml_cache = {}
+        batch = getattr(self.classifier, "predict_proba_batch", None)
+        if batch is None:
+            return
+        norms = list(dict.fromkeys(n for n in (normalize(t[: self.max_len]) for t in texts) if len(n) > 12))
+        try:
+            self._ml_cache = dict(zip(norms, (float(p) for p in batch(norms)), strict=True))
+        except Exception:  # noqa: BLE001 - fall back to per-segment calls, which record the error signal
+            self._ml_cache = {}
 
     # --- core ---------------------------------------------------------
     def _rule_hits(self, text: str, source: str, hidden: bool, tag: str = "") -> list[Finding]:
@@ -132,7 +149,7 @@ class Detector:
         # optional ML
         if self.classifier is not None and len(norm) > 12:
             try:
-                p = float(self.classifier.predict_proba(norm))
+                p = self._ml_cache[norm] if norm in self._ml_cache else float(self.classifier.predict_proba(norm))
                 v.signals.append(f"ml:{p:.2f}")
                 score = _noisy_or([score, p * self.ml_weight]) if p > 0.5 else score
             except Exception as e:  # noqa: BLE001 - a broken optional model must not break scanning (fail open on read)
@@ -146,6 +163,7 @@ class Detector:
     def analyze_segments(self, segments: list[Segment]) -> Verdict:
         """Score every segment and return the page-level verdict (max over segments)."""
         total = Verdict()
+        self.prime([s.text for s in segments])
         for s in segments:
             sv = self.analyze_text(s.text, s.hidden, s.reasons, s.source)
             total.merge(sv)

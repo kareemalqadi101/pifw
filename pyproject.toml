@@ -11,7 +11,7 @@ dependencies = []
 
 [project.optional-dependencies]
 llm = ["anthropic>=0.40"]
-ml = ["scikit-learn", "torch", "transformers", "datasets", "accelerate"]
+ml = ["scikit-learn", "torch", "transformers", "accelerate", "sentencepiece", "protobuf", "pyyaml", "onnx", "onnxruntime", "numpy"]   # GPU torch: see README
 dev = ["pytest", "pytest-cov", "ruff"]
 data = ["pyarrow"]   # reading external datasets (parquet) in eval/; never imported by pifw/
 
