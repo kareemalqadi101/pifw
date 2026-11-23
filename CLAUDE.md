@@ -51,7 +51,12 @@ extractor fixes (`<style>` class/id hiding, opacity<0.1, sub-2px fonts, `!import
 alt/title inside hidden parents now hidden), CLI UTF-8 output + exit codes 64/65/66 for errors, README, ruff clean.
 Environment: no `make` on the owner's Windows laptop; use `.venv\Scripts\python -m pytest -q` and
 `.venv\Scripts\ruff check pifw tests` (same as `make test` / `make lint`).
-Missing: attack corpus + eval harness (Step 2, next), ML classifier, real browser-agent integration,
+Step 2 IN PROGRESS (2026-11-23): generator (`eval/corpus.py`, 20 techniques in `eval/techniques.py`), harness
+(`eval/run_eval.py`: detected vs neutralized, FPR, latency, family-cluster bootstrap CIs), validator and 20 tests done.
+Benign content complete (210 docs). Attack content INCOMPLETE: 10/17 EN families, 0 AR families (sub-agent generation
+was stopped by a safety filter; see docs/DATA.md). Corpus NOT frozen and NO attack metrics computed yet, by design.
+Early benign FPR on train+val only: 2.7% (all FPs = security articles quoting attacks); p95 latency 3.5 ms.
+Missing: rest of Step 2 (attack content, freeze v1, baseline report), ML classifier, real browser-agent integration,
 baselines comparison, calibration of thresholds/weights, API/dashboard, thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

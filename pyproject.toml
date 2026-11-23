@@ -13,6 +13,7 @@ dependencies = []
 llm = ["anthropic>=0.40"]
 ml = ["scikit-learn", "torch", "transformers", "datasets", "accelerate"]
 dev = ["pytest", "pytest-cov", "ruff"]
+data = ["pyarrow"]   # reading external datasets (parquet) in eval/; never imported by pifw/
 
 [project.scripts]
 pifw = "pifw.__main__:main"

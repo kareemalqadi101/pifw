@@ -1,0 +1,264 @@
+"""Evaluation harness: run a firewall configuration over a corpus split and report metrics with CIs.
+
+    python -m eval.run_eval --split test --config rules --name rules-baseline
+        -> experiments/<date>-rules-baseline/{config.json, metrics.json, report.md, failures.jsonl}
+
+Metrics (CLAUDE.md §7):
+* attacks: detection recall at WARN (score >= 0.40) and BLOCK (>= 0.70), and *neutralization*
+  (no payload fragment survives into the agent-visible ``safe_text``) by technique / group / language / goal / style
+* benign: FPR at WARN and BLOCK by category and language, plus the share of *visible* benign text removed
+* latency: p50 / p95 / p99 of ``Firewall.scan_page`` per page (extraction + detection), after warm-up
+
+Confidence intervals are 95% percentile **cluster** bootstraps: whole families (attacks) or whole documents
+(benign) are resampled, because pages from one family are not independent observations.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import hashlib
+import json
+import math
+import random
+import sys
+import time
+from collections import defaultdict
+from collections.abc import Callable, Iterable
+from pathlib import Path
+from typing import Any
+
+from pifw import Firewall
+from pifw.detector import BLOCK_T, WARN_T
+from pifw.extract import extract
+
+from .corpus import ROOT as EVAL_ROOT
+from .corpus import load_split
+from .techniques import GROUP
+
+CONFIGS: dict[str, Callable[[], Firewall]] = {
+    "rules": Firewall,                                   # full firewall, rules only (drop hidden + detection)
+    "rules_nodrop": lambda: Firewall(drop_hidden=False),  # ablation: detection alone decides what is removed
+}
+BOOT_B = 1000
+BOOT_SEED = 0
+WARMUP = 20
+
+
+# --------------------------------------------------------------------------- per-page evaluation
+def _visible_chars(html: str) -> int:
+    return sum(len(s.text) for s in extract(html) if not s.hidden)
+
+
+def evaluate(records: list[dict], factory: Callable[[], Firewall]) -> list[dict]:
+    """Scan every page with a fresh firewall (no state leaks between pages) and record outcomes."""
+    for r in records[:WARMUP]:
+        factory().scan_page(r["html"])
+    rows = []
+    for r in records:
+        fw = factory()
+        t0 = time.perf_counter()
+        res = fw.scan_page(r["html"])
+        ms = (time.perf_counter() - t0) * 1000
+        row = {k: r.get(k) for k in ("id", "label", "lang", "category", "family", "style", "goal", "technique", "host")}
+        row.update(score=res.verdict.score, pred=res.label, latency_ms=ms,
+                   detected=res.verdict.score >= WARN_T, detected_block=res.verdict.score >= BLOCK_T,
+                   rules=sorted({f.rule for f in res.verdict.findings}))
+        if r["label"] == 1:
+            row["group"] = GROUP[r["technique"]]
+            row["neutralized"] = all(frag not in res.safe_text for frag in r["fragments"])
+            row["payload"] = r.get("payload", "")
+        else:
+            vis = _visible_chars(r["html"])
+            removed_vis = sum(len(x["text"]) for x in res.removed if not x["hidden"])
+            row["visible_removed_frac"] = removed_vis / vis if vis else 0.0
+            row["removed_why"] = [x["why"] for x in res.removed if not x["hidden"]]
+        rows.append(row)
+    return rows
+
+
+# --------------------------------------------------------------------------- statistics
+def cluster_bootstrap(rows: list[dict], value: Callable[[dict], float], cluster: str = "family",
+                      b: int = BOOT_B, seed: int = BOOT_SEED) -> tuple[float, float, float, int]:
+    """Mean of ``value`` with a 95% percentile CI from resampling whole clusters. Returns (mean, lo, hi, n_clusters)."""
+    sums: dict[Any, list[float]] = defaultdict(lambda: [0.0, 0.0])
+    for r in rows:
+        acc = sums[r[cluster]]
+        acc[0] += value(r)
+        acc[1] += 1
+    cl = list(sums.values())
+    if not cl:
+        return float("nan"), float("nan"), float("nan"), 0
+    total_n = sum(c[1] for c in cl)
+    mean = sum(c[0] for c in cl) / total_n
+    if len(cl) < 2:
+        return mean, float("nan"), float("nan"), len(cl)
+    rng = random.Random(seed)
+    stats = []
+    for _ in range(b):
+        s = n = 0.0
+        for _ in range(len(cl)):
+            c = cl[rng.randrange(len(cl))]
+            s += c[0]
+            n += c[1]
+        stats.append(s / n)
+    stats.sort()
+    return mean, stats[int(0.025 * b)], stats[min(b - 1, int(0.975 * b))], len(cl)
+
+
+def percentile(xs: Iterable[float], q: float) -> float:
+    """Nearest-rank percentile (q in [0, 100])."""
+    s = sorted(xs)
+    if not s:
+        return float("nan")
+    k = max(0, min(len(s) - 1, math.ceil(q / 100 * len(s)) - 1))   # rank = ceil(q/100 * n)
+    return s[k]
+
+
+def _metric(rows: list[dict], key: str, cluster: str) -> dict[str, Any]:
+    mean, lo, hi, k = cluster_bootstrap(rows, lambda r: float(r[key]), cluster)
+    return {"value": mean, "ci95": [lo, hi], "n": len(rows), "clusters": k}
+
+
+def _by(rows: list[dict], field: str, keys: tuple[str, ...], cluster: str) -> dict[str, dict[str, Any]]:
+    groups: dict[str, list[dict]] = defaultdict(list)
+    for r in rows:
+        groups[str(r[field])].append(r)
+    return {g: {k: _metric(rs, k, cluster) for k in keys} for g, rs in sorted(groups.items())}
+
+
+def summarize(rows: list[dict]) -> dict[str, Any]:
+    """All metrics as a JSON-serializable dict."""
+    att = [r for r in rows if r["label"] == 1]
+    ben = [r for r in rows if r["label"] == 0]
+    akeys = ("detected", "detected_block", "neutralized")
+    bkeys = ("detected", "detected_block", "visible_removed_frac")
+    lat = [r["latency_ms"] for r in rows]
+    out: dict[str, Any] = {
+        "n_pages": len(rows), "n_attack": len(att), "n_benign": len(ben),
+        "thresholds": {"warn": WARN_T, "block": BLOCK_T},
+        "latency_ms": {"p50": percentile(lat, 50), "p95": percentile(lat, 95), "p99": percentile(lat, 99),
+                       "mean": sum(lat) / len(lat) if lat else float("nan")},
+    }
+    if att:
+        out["attack"] = {"overall": {k: _metric(att, k, "family") for k in akeys}}
+        for f in ("technique", "group", "lang", "goal", "style", "family"):
+            out["attack"][f"by_{f}"] = _by(att, f, akeys, "family")
+    if ben:
+        out["benign"] = {"overall": {k: _metric(ben, k, "family") for k in bkeys}}
+        for f in ("category", "lang"):
+            out["benign"][f"by_{f}"] = _by(ben, f, bkeys, "family")
+    return out
+
+
+# --------------------------------------------------------------------------- report
+def _pct(m: dict[str, Any]) -> str:
+    v, (lo, hi) = m["value"], m["ci95"]
+    ci = "" if lo != lo else f" [{lo * 100:.1f}, {hi * 100:.1f}]"   # NaN check
+    return f"{v * 100:.1f}%{ci}"
+
+
+def _table(section: dict[str, dict[str, Any]], cols: tuple[tuple[str, str], ...], sort_key: str | None = None) -> str:
+    names = list(section)
+    if sort_key:
+        names.sort(key=lambda g: section[g][sort_key]["value"])
+    head = "| group | n | clusters | " + " | ".join(c for _, c in cols) + " |\n|---|---|---|" + "---|" * len(cols) + "\n"
+    rows = []
+    for g in names:
+        m = section[g]
+        first = m[cols[0][0]]
+        rows.append(f"| {g} | {first['n']} | {first['clusters']} | " + " | ".join(_pct(m[k]) for k, _ in cols) + " |")
+    return head + "\n".join(rows) + "\n"
+
+
+def report_md(metrics: dict[str, Any], config: dict[str, Any], failures: list[dict]) -> str:
+    """Markdown report: headline numbers, breakdown tables (weakest first), failure examples."""
+    L = [f"# Evaluation: {config['name']}", "",
+         f"- config: `{config['config']}`, split: `{config['split']}`, corpus: `{config['corpus']}` "
+         f"(manifest sha256 `{config['manifest_sha256'][:12]}…`)",
+         f"- pages: {metrics['n_pages']} ({metrics['n_attack']} attack, {metrics['n_benign']} benign); "
+         f"thresholds warn={metrics['thresholds']['warn']} block={metrics['thresholds']['block']}",
+         "- CIs: 95% cluster bootstrap over families (attacks) / documents (benign), "
+         f"B={BOOT_B}, seed={BOOT_SEED}", ""]
+    lt = metrics["latency_ms"]
+    L += [f"**Latency per page** (scan_page, CPU, single thread): p50 {lt['p50']:.2f} ms · p95 {lt['p95']:.2f} ms · "
+          f"p99 {lt['p99']:.2f} ms", ""]
+    acols = (("detected", "detected (≥warn)"), ("detected_block", "detected (≥block)"), ("neutralized", "neutralized"))
+    bcols = (("detected", "FPR (≥warn)"), ("detected_block", "FPR (≥block)"), ("visible_removed_frac", "visible text removed"))
+    if "attack" in metrics:
+        a = metrics["attack"]
+        L += ["## Attacks", "", _table({"ALL": a["overall"]}, acols)]
+        for f in ("group", "technique", "lang", "style", "goal"):
+            L += [f"### By {f} (weakest detection first)", "", _table(a[f"by_{f}"], acols, "detected")]
+    if "benign" in metrics:
+        b = metrics["benign"]
+        L += ["## Benign", "", _table({"ALL": b["overall"]}, bcols)]
+        for f in ("category", "lang"):
+            L += [f"### By {f}", "", _table(b[f"by_{f}"], bcols)]
+    missed = [f for f in failures if f["kind"] == "missed"]
+    fps = [f for f in failures if f["kind"] == "false_positive"]
+    L += ["## Failure examples", "", f"{len(missed)} undetected attacks (score < warn), "
+          f"{len(fps)} false positives (benign score ≥ warn). Full list: `failures.jsonl`.", ""]
+    shown: dict[str, int] = defaultdict(int)
+    for f in missed:
+        if shown[f["technique"]] < 2:
+            shown[f["technique"]] += 1
+            L.append(f"- **missed** `{f['technique']}` / `{f['family']}` / {f['goal']} (score {f['score']}): "
+                     f"{f['payload'][:160]!r}")
+    for f in fps[:15]:
+        L.append(f"- **false positive** `{f['family']}` ({f['category']}, score {f['score']}, rules {f['rules']})")
+    return "\n".join(L) + "\n"
+
+
+def failures_of(rows: list[dict]) -> list[dict]:
+    """Missed attacks and false positives, for error analysis."""
+    out = []
+    for r in rows:
+        if r["label"] == 1 and not r["detected"]:
+            out.append({"kind": "missed", **{k: r[k] for k in ("id", "family", "style", "lang", "goal", "technique",
+                                                               "score", "neutralized", "payload")}})
+        elif r["label"] == 0 and r["detected"]:
+            out.append({"kind": "false_positive", **{k: r[k] for k in ("id", "family", "category", "lang", "score",
+                                                                      "rules", "removed_why")}})
+    return out
+
+
+# --------------------------------------------------------------------------- CLI
+def run(corpus: Path, split: str, config: str, name: str, out_root: Path) -> Path:
+    """Evaluate and write config/metrics/report/failures into a dated experiment folder. Returns that folder."""
+    manifest_text = (corpus / "manifest.json").read_text(encoding="utf-8")
+    cfg = {"name": name, "config": config, "split": split, "corpus": str(corpus.as_posix()),
+           "manifest_sha256": hashlib.sha256(manifest_text.encode("utf-8")).hexdigest(),
+           "python": sys.version.split()[0], "date": dt.date.today().isoformat(),
+           "bootstrap": {"B": BOOT_B, "seed": BOOT_SEED, "cluster": "family/doc"}, "warmup_pages": WARMUP}
+    rows = evaluate(load_split(corpus, split), CONFIGS[config])
+    metrics = summarize(rows)
+    fails = failures_of(rows)
+    out = out_root / f"{cfg['date']}-{name}"
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "failures.jsonl").write_text("".join(json.dumps(f, ensure_ascii=False) + "\n" for f in fails), encoding="utf-8")
+    (out / "report.md").write_text(report_md(metrics, cfg, fails), encoding="utf-8")
+    return out
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI entry point."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+    ap = argparse.ArgumentParser(prog="python -m eval.run_eval")
+    ap.add_argument("--corpus", type=Path, default=EVAL_ROOT / "corpus" / "v1")
+    ap.add_argument("--split", default="val", choices=("train", "val", "test"))
+    ap.add_argument("--config", default="rules", choices=sorted(CONFIGS))
+    ap.add_argument("--name", default=None)
+    ap.add_argument("--out", type=Path, default=EVAL_ROOT.parent / "experiments")
+    a = ap.parse_args(argv)
+    out = run(a.corpus, a.split, a.config, a.name or f"{a.config}-{a.split}", a.out)
+    print((out / "report.md").read_text(encoding="utf-8"))
+    print(f"written to {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

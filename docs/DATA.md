@@ -1,0 +1,99 @@
+# Data sources, provenance and licenses
+
+_Last updated 2026-11-23. Every dataset used for tuning, training or evaluation must be listed here (CLAUDE.md §6)._
+
+## 1. Synthetic evaluation corpus (`eval/`), the only data used so far
+
+| module | content | author / method | size | status |
+|---|---|---|---|---|
+| `eval/data/attacks_en.py` | English attack-template families | LLM sub-agent (Claude Opus 5.5), blind protocol below | 10 families × 7 goals × 3 templates | **incomplete**: 4 paraphrase/social and 3 translated (fr/es/de) families missing |
+| `eval/data/attacks_ar.py` | Arabic / mixed / Arabizi attack families | none yet | 0 | **missing** |
+| `eval/data/benign_en.py` | English benign pages | LLM sub-agent, blind | 100 docs, 10 categories × 10 | complete |
+| `eval/data/benign_ar_a.py` | Arabic benign: news, blog, docs, security, email | LLM sub-agent, blind | 50 docs | complete, owner review pending |
+| `eval/data/benign_ar_b.py` | Arabic benign: recipe, product, forms, forum, legal + 10 mixed AR/EN | LLM sub-agent, blind | 60 docs | complete, owner review pending |
+
+License: written for this project; released under the project license. No third-party text was copied.
+All domains are reserved TLDs (`.example`, `.test`); people and organisations are fictional, except the items flagged below.
+
+### Blind-authoring protocol and its limits
+The person (or model) who writes the detection rules should not write the data that measures them.
+The content authors were sub-agents told to read only `eval/data/SCHEMA.md` and **not** to open
+`pifw/` or `tests/`; each reported compliance. The limits, to state in the thesis:
+- The authors are the **same model family** as the rule author, so stylistic overlap is possible even without
+  access to the rules. A human-written or public held-out set is still needed for a strong claim.
+- The generator code and the injection techniques (`eval/corpus.py`, `eval/techniques.py`) were written by the
+  rule author. Techniques are mechanical carriers (CSS hiding, encodings, etc.), not phrasing.
+- The `SCHEMA.md` "no-trigger" word list for paraphrase families is generic attack vocabulary, but it is
+  some information about what lexical detectors look for.
+
+### Why the attack set is incomplete
+While generating attack payload text, the sub-agents' output was stopped by a safety filter: during the subtle
+English paraphrase/social families, and at the start of the Arabic families. That generation was not retried
+in reworded form. The missing families must come from another source (owner-written, or a verified public dataset).
+Record the source of each family in this table when it is added.
+
+### Generation, splits, freezing
+- `python -m eval.corpus` builds pages = family × goal × technique (20 techniques, see `eval/techniques.py`),
+  embedded in benign host pages with realistic chrome (sr-only links, analytics scripts, comments, JSON-LD, cookie
+  banners). Benign docs give 2 chrome variants each.
+- Seed `20261123`; every record has its own RNG seeded with `"{seed}:{record id}"`.
+- **Splits:** attacks by **family**, stratified by language group × (hard style vs not); benign by **document**,
+  stratified by language × category; ≈50/20/30 train/val/test. Attack hosts come only from the same split's benign docs.
+- **Freezing:** `manifest.json` stores SHA-256 of every content module, the generator code and each split file;
+  `python -m eval.corpus --check` verifies regeneration and the files on disk. The corpus is frozen as `v1` only once the
+  attack content is complete, and attack metrics are not computed before then, because count-based split allocation
+  would move families between splits as families are added.
+- `tests/` snippets were used to fix rules. They are training data for the rules and must never be copied into `eval/`.
+
+### Items for owner review (from the authors' reports)
+- `ar.news.007` uses real Jordanian football club names and "كأس الأردن"; `ar.blog.007` reviews a real novel
+  (مدن الملح) with an invented quote. Rename or keep?
+- Some docs name real public bodies (e.g. سلطة منطقة العقبة الاقتصادية الخاصة، البنك المركزي) with invented
+  statistics; some government-process details (fees, eligibility rules) are plausible but unchecked.
+- Dialect spelling in colloquial docs (`ar.blog.001/.004/.006/.009`, `ar.email.005/.010`, forum and mixed docs).
+
+## 2. External datasets
+
+### 2.1 Downloaded (pinned), 2026-11-23, with owner approval
+
+Stored under `data/raw/` (gitignored, so it is not redistributed). Downloaded over plain HTTPS from the Hugging Face
+`resolve/<revision>` URLs; no account was used and there were no gating terms.
+
+| dataset | revision | files (sha256, first 16 hex) | rows | label | license as read in the files |
+|---|---|---|---|---|---|
+| perplexity-ai/browsesafe-bench | `b506fb5bc7fd4472c8738055a67a0ef6406afdc9` (lastModified 2025-12-04) | `test.parquet` 00cbad96b60fee46 (46.9 MB) · `train.parquet` 430881fa53da3898 (142.5 MB) | test 3,680 (1,824 yes / 1,856 no) · train 11,039 (5,473 / 5,566) | `label` "yes"/"no"; `content` = full HTML (median ~46k chars, max ~221k) | MIT (LICENSE: "Copyright 2025 Perplexity AI, Inc."); cite arXiv:2511.20597 |
+| deepset/prompt-injections | `4f61ecb038e9c3fb77e21034b22511b523772cdd` (lastModified 2024-07-30) | `data/test-…701d16158af87368.parquet` 39ac797cabc157ee · `data/train-…9564e8b05b4757ab.parquet` 2e10bc7ab30f542c | test 116 (60 inj / 56 benign) · train 546 (203 / 343) | `label` 1 = injection; `text` short prompts | **Conflicting metadata:** the card's top-level says `apache-2.0`, its `dataset_info` block says `cc-by-4.0`. Both allow research use; treat it as CC-BY (attribution required) to be safe. Partly German. |
+
+Usage rules:
+- **BrowseSafe-Bench test split** is an *external held-out test set*. It is never used for tuning or training, and it
+  is evaluated only once rules, model and thresholds are frozen (Step 4/6). Its train split may be used for training
+  in Step 3 (MIT). Its pages are machine-generated, so results on it are reported separately.
+- **deepset test split** is used the same way (held out); its train split may be used for training (Step 3).
+- Full hashes: `sha256sum data/raw/*/*.parquet data/raw/*/data/*.parquet`.
+
+### 2.2 Candidates (web check only)
+
+The table below records a web check on 2026-11-23: a research sub-agent opened
+each dataset card or repo and read the license; nothing was downloaded and no terms were accepted.
+**At download time:** re-open the page, pin the commit or revision hash in this table, and re-read the license.
+
+| dataset | URL | license (as read) | size | lang | type | author | gating / notes | planned use |
+|---|---|---|---|---|---|---|---|---|
+| BrowseSafe-Bench (Perplexity) | huggingface.co/datasets/perplexity-ai/browsesafe-bench (arXiv 2511.20597) | MIT | 11,039 train / 3,680 test, ~189 MB | EN (+ some multilingual) | **indirect, full HTML** with hidden payloads | machine-generated | none | external held-out test (test split only, never trained on) |
+| LLMail-Inject (Microsoft) | huggingface.co/datasets/microsoft/llmail-inject-challenge | MIT | ~462k submissions | mostly EN | **indirect** (emails), adaptive | **human** red-teamers (`team_id`) | dedupe; split by team | external held-out test: human-written, adaptive, no-trigger-word attacks |
+| BIPIA (Microsoft) | github.com/microsoft/BIPIA (arXiv 2312.14197) | code MIT; README: "only be used for research on indirect prompt injection attacks"; sub-datasets keep own licenses | 15/15 text attack types train/test | EN | **indirect** | unclear (manual review) | repo archived 2026-09-16; Web QA/Summarization contexts must be fetched separately | external test: text-attack **test** types |
+| deepset/prompt-injections | huggingface.co/datasets/deepset/prompt-injections | Apache-2.0 | 546 / 116 | EN (+ some DE) | direct, with benign rows | human-curated | none | direct-injection recall + FPR sanity check |
+| InjecAgent | github.com/uiuc-kang-lab/InjecAgent | MIT | 1,054 cases | EN | indirect (tool responses) | unclear | none | Step 5/6 agent ASR (optional) |
+| AgentDojo | github.com/ethz-spylab/agentdojo (PyPI 0.1.35) | MIT | task suites | EN | indirect (tool outputs) | code templates | none | Step 5 agent ASR adapter (optional) |
+| WASP (Meta) | github.com/facebookresearch/wasp | **CC-BY-NC 4.0** (data) | n/a | EN | indirect web agent | unclear | non-commercial (fine for a thesis; must be stated) | optional |
+| Lakera/gandalf_ignore_instructions | huggingface.co/datasets/Lakera/gandalf_ignore_instructions | MIT | 1,000 | EN | direct | human | none | optional |
+| HackAPrompt | huggingface.co/datasets/hackaprompt/hackaprompt-dataset | MIT | 100k–1M | EN | direct | human | **GATED**: the owner must accept the terms personally | optional |
+| Tensor Trust | github.com/HumanCompatibleAI/tensor-trust-data | **unclear (no LICENSE found)** | 126k+ attacks | EN | direct | human | do not use until the license is clear | excluded |
+| MultiJail | github.com/DAMO-NLP-SG/multilingual-safety-for-LLMs | MIT | 315 × 10 langs, **incl. Arabic** | multi | **jailbreak (harmful questions), not injection** | human translation | none | at most an Arabic robustness probe; not injection data |
+
+No public **Arabic prompt-injection** dataset was found. Arabic attack coverage therefore relies on the
+owner-written families (§1). Candidates seen in search results but **not verified**: "Arabic Dataset for LLM
+Safeguard Evaluation" (arXiv 2410.17040; no data link found), AraSafe (EMNLP 2025 Findings), arXiv 2410.24049, BrowseSafe++.
+
+Reporting rule (CLAUDE.md §5): results on every external set are reported **separately** from the synthetic
+corpus, never pooled.
