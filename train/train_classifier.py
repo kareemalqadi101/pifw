@@ -1,6 +1,6 @@
 """Fine-tune a multilingual encoder as the segment-level injection classifier (Step 3.3).
 
-Hugging Face ``Trainer`` with: mixed precision (bf16 on Ampere, else fp16), gradient accumulation, dynamic
+Hugging Face ``Trainer`` (transformers 5.x API) with: mixed precision (bf16 on Ampere, else fp16), gradient accumulation, dynamic
 padding + length grouping, class-weighted cross-entropy, early stopping on dev average precision, a fixed seed and
 a YAML config. Long training texts are cut into the same overlapping token windows that inference uses
 (:func:`pifw.ml.windows`). A positive text longer than one window keeps only its first window, so a tail window
@@ -75,7 +75,15 @@ def main(argv: list[str] | None = None) -> int:
     print(f"train windows {len(train_ds)} (pos {n_pos}), dev windows {len(dev_ds)}, w_pos {w_pos:.2f}")
 
     model = AutoModelForSequenceClassification.from_pretrained(
-        src, revision=rev, num_labels=2)
+        src, revision=rev, num_labels=2, dtype=torch.float32)
+    # ^ the mDeBERTa checkpoint is stored in fp16 and transformers 5 loads the checkpoint dtype by default; fp16
+    #   master weights make AdamW overflow (loss -> 1e4, NaN grads at ~0.2 epochs). Train fp32 weights + bf16 autocast.
+    if cfg.get("freeze_embeddings", False):
+        # 192M of mDeBERTa's 278M parameters are the 250k-token embedding matrix. With ~45k short training rows,
+        # updating it adds little and costs ~3 GB of AdamW state on an 8 GB GPU, so it stays frozen.
+        model.deberta.embeddings.word_embeddings.weight.requires_grad_(False)
+    n_train = sum(p.numel() for p in model.parameters() if p.requires_grad)
+    print(f"trainable parameters: {n_train / 1e6:.1f}M")
 
     class WeightedTrainer(Trainer):
         def compute_loss(self, model: Any, inputs: dict[str, Any], return_outputs: bool = False,
@@ -97,12 +105,12 @@ def main(argv: list[str] | None = None) -> int:
         output_dir=str(out_dir / "checkpoints"), seed=cfg["seed"], data_seed=cfg["seed"],
         per_device_train_batch_size=cfg["batch_size"], per_device_eval_batch_size=cfg["batch_size"] * 2,
         gradient_accumulation_steps=cfg["grad_accum"], learning_rate=float(cfg["lr"]),
-        weight_decay=cfg.get("weight_decay", 0.01), warmup_ratio=cfg.get("warmup_ratio", 0.06),
+        weight_decay=cfg.get("weight_decay", 0.01), warmup_steps=float(cfg.get("warmup_ratio", 0.06)),  # float < 1 = ratio (transformers 5)
         num_train_epochs=cfg["epochs"], lr_scheduler_type="linear",
         bf16=bf16, fp16=bool(torch.cuda.is_available() and not bf16),
         eval_strategy="steps", eval_steps=cfg["eval_steps"], save_strategy="steps", save_steps=cfg["eval_steps"],
         save_total_limit=2, load_best_model_at_end=True, metric_for_best_model="ap", greater_is_better=True,
-        group_by_length=True, logging_steps=50, report_to=[], dataloader_num_workers=0,
+        train_sampling_strategy="group_by_length", logging_steps=50, report_to=[], dataloader_num_workers=0,
     )
     trainer = WeightedTrainer(
         model=model, args=args, train_dataset=train_ds, eval_dataset=dev_ds,
@@ -128,7 +136,8 @@ def main(argv: list[str] | None = None) -> int:
                                 backend="torch", batch_size=64)
     m = evaluate(clf.predict_proba_batch, ROOT / cfg["data"])
     m["train"] = {"rows": len(rows), "windows": len(train_ds), "by_source": source_counts(rows),
-                  "seconds": round(train_s, 1), "peak_vram_gb": round(peak_gb, 2), "bf16": bf16, "w_pos": w_pos}
+                  "seconds": round(train_s, 1), "peak_vram_gb": round(peak_gb, 2), "bf16": bf16, "w_pos": w_pos,
+                  "trainable_params_m": round(n_train / 1e6, 1)}
     d = experiment_dir(cfg)
     write_json(m, d / "metrics.json")
     print(summary_line(m))

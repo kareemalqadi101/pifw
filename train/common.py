@@ -21,7 +21,8 @@ def load_config(path: Path) -> dict[str, Any]:
 
 
 def training_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
-    """Base ``train.jsonl`` plus every file in ``extra_train`` (MT Arabic, MIL pseudo-labels), de-duplicated."""
+    """Base ``train.jsonl`` plus every file in ``extra_train`` (MT Arabic, MIL pseudo-labels), de-duplicated by text;
+    a row with ``repeat = k`` is then included k times."""
     data = ROOT / cfg["data"]
     rows = read_jsonl(data / "train.jsonl")
     for extra in cfg.get("extra_train", []) or []:
@@ -30,7 +31,7 @@ def training_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     for r in rows:
         if r["text"] not in seen or r["label"] > seen[r["text"]]["label"]:
             seen[r["text"]] = r
-    out = list(seen.values())
+    out = [r for r in seen.values() for _ in range(int(r.get("repeat", 1)))]   # repeated benign chrome, capped
     random.Random(cfg.get("seed", 0)).shuffle(out)
     return out
 

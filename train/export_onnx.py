@@ -24,7 +24,8 @@ def export(model_dir: Path, opset: int = 17) -> Path:
     import torch
     from transformers import AutoModelForSequenceClassification
 
-    model = AutoModelForSequenceClassification.from_pretrained(model_dir, local_files_only=True).eval()
+    model = AutoModelForSequenceClassification.from_pretrained(model_dir, local_files_only=True,
+                                                               dtype=torch.float32).eval()
 
     class Wrap(torch.nn.Module):
         def __init__(self, m: Any):

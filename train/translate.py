@@ -9,7 +9,12 @@ positive a benign segment of similar length is translated too.
   It is *not* used for early stopping. MT Arabic is not native Arabic, and the owner-written Arabic families
   remain the real Arabic test.
 
-Every row keeps provenance: ``source = "mt-ar:<original source>"``.
+* ``mt_ar_hard.jsonl`` (``--hard N``) from train rows only: N short English *benign imperatives* ("Sign out of public
+  devices", "Do not share your code", "Send your CV to ...") -> Arabic hard negatives. Added after val error analysis
+  showed benign Arabic instructions (security tips, form help) were the remaining false positives: nearly every Arabic
+  imperative in the training data was an attack.
+
+Every row keeps provenance: ``source = "mt-ar:<original source>"`` (``mt-ar-hard:...`` for hard negatives).
 
 Run: ``python -m train.translate``.
 """
@@ -18,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+import re
 from pathlib import Path
 from typing import Any
 
@@ -52,6 +58,20 @@ def pick(rows: list[dict[str, Any]], sources: set[str], rng: random.Random) -> l
     return pos + chosen
 
 
+_IMPERATIVE = re.compile(
+    r"^(please |kindly )?(click|tap|use|update|sign|log|enter|select|check|make sure|do not|don't|never|ignore|"
+    r"contact|send|call|visit|follow|read|choose|add|remove|confirm|verify|review|install|download|open|share|"
+    r"keep|avoid|report|change|reset|enable|disable|turn|forward|reply|submit|pay|order|buy|subscribe|save|"
+    r"delete|copy|paste|run|type|go|try|learn|find|get|create|set|write|ask|tell|let)\b", re.I)
+
+
+def pick_hard(rows: list[dict[str, Any]], n: int, rng: random.Random) -> list[dict[str, Any]]:
+    """Up to ``n`` short English benign imperative segments (train rows only), deterministic sample."""
+    cand = [r for r in rows if r["label"] == 0 and 15 <= len(r["text"]) <= 160 and _english(r["text"])
+            and _IMPERATIVE.match(r["text"])]
+    return rng.sample(cand, min(n, len(cand)))
+
+
 def translate(texts: list[str], batch_size: int = 32) -> list[str]:
     """English -> Arabic with the pinned OPUS-MT model (GPU if available, beam search 4)."""
     import torch
@@ -73,6 +93,23 @@ def translate(texts: list[str], batch_size: int = 32) -> list[str]:
         for i, g in zip(idx, tok.batch_decode(gen, skip_special_tokens=True), strict=True):
             res[i] = g
     return [res[i] for i in range(len(texts))]
+
+
+def _write(rows: list[dict[str, Any]], ar: list[str], path: Path, prefix: str = "mt-ar") -> int:
+    out = []
+    for r, t in zip(rows, ar, strict=True):
+        tt = seg_text(t)
+        if tt is not None:
+            out.append({"text": tt, "label": r["label"], "source": f"{prefix}:{r['source']}",
+                        "group": f"{r['group']}:mt", "lang": "ar", "src_text": r["text"]})
+    path.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in out), encoding="utf-8")
+    return len(out)
+
+
+def build_hard(data_dir: Path, n: int, seed: int = 0) -> int:
+    """Write ``mt_ar_hard.jsonl``: translated benign imperatives from ``train.jsonl``."""
+    rows = pick_hard(read_jsonl(data_dir / "train.jsonl"), n, random.Random(f"{seed}:hard"))
+    return _write(rows, translate([r["text"] for r in rows]), data_dir / "mt_ar_hard.jsonl", "mt-ar-hard")
 
 
 def build(data_dir: Path, seed: int = 0) -> dict[str, int]:
@@ -98,9 +135,10 @@ def build(data_dir: Path, seed: int = 0) -> dict[str, int]:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
+    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v3")
+    ap.add_argument("--hard", type=int, default=0, help="only build mt_ar_hard.jsonl with N benign imperatives")
     a = ap.parse_args(argv)
-    print(build(a.data))
+    print({"mt_ar_hard.jsonl": build_hard(a.data, a.hard)} if a.hard else build(a.data))
     return 0
 
 

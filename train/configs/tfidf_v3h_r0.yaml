@@ -1,0 +1,13 @@
+# v3h = v3 + 719 machine-translated Arabic benign imperatives (hard negatives, train rows only)
+# seg-v3: + Arabic Wikipedia benign lines and repeat-aware benign chrome (fixes the Arabic false-positive shortcut)
+# TF-IDF char n-gram + logistic regression baseline, round 0 (same rows as mdeberta-r0: exact labels + MT Arabic). The seg-v1 run is experiments/2026-11-23-tfidf-r0
+name: tfidf-v3h-r0
+data: data/processed/seg-v3
+extra_train: [data/processed/seg-v3/mt_ar.jsonl, data/processed/seg-v3/mt_ar_hard.jsonl]
+ngram_range: [2, 5]
+min_df: 2
+max_features: 300000
+sublinear_tf: true
+C: 4.0
+class_weight: balanced
+seed: 0

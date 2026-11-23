@@ -153,7 +153,7 @@ class TransformerClassifier:
             import torch
             from transformers import AutoModelForSequenceClassification
             self._model = AutoModelForSequenceClassification.from_pretrained(
-                self.model_dir, local_files_only=True).to(self.device).eval()
+                self.model_dir, local_files_only=True, dtype=torch.float32).to(self.device).eval()
             if self.device == "cuda":
                 self._model = self._model.half()
 

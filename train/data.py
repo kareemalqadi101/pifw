@@ -10,9 +10,15 @@ Sources and how each row gets its label (every row keeps its ``source``, i.e. pr
 * ``deepset``: deepset/prompt-injections *train* split (short prompts; one row each). 10% carved off as dev,
   by a seeded hash. Its test split is never read here.
 * ``browsesafe-neg``: segments of BrowseSafe-Bench *train* pages labelled "no". Exact negatives.
+* ``wiki-ar``: lines of Arabic Wikipedia articles (one pinned shard, CC-BY-SA-3.0/GFDL). Native Arabic negatives,
+  added because almost all other Arabic text was attacks, and a model then learns "short Arabic => injection"
+  (measured: TF-IDF flagged 75-100% of Arabic benign val pages). 10% of articles go to dev.
 * BrowseSafe "yes" pages carry a page-level label only. Their *candidate* segments (text that never occurs on any
   benign BrowseSafe page) are written as bags; ``train.mil_select`` later picks the most suspicious candidate per page
   with a round-0 model (top-1 multiple-instance learning). BrowseSafe *test* is never read here.
+
+Repeated benign text (page chrome such as the Arabic "skip to content" link) is kept up to ``NEG_REPEAT_CAP`` times
+(field ``repeat``) instead of once, so text that is on every page is not a one-off example.
 
 Pages of BrowseSafe train are split 90/10 into train/dev by a seeded hash; dev pages are used for page-level
 evaluation (max over segments) and their benign segments for early stopping.
@@ -41,11 +47,15 @@ MIN_CHARS = 13          # the detector only calls the classifier when len(norm) 
 MAX_CHARS = 20000       # Detector.max_len
 DEV_MOD = 10            # 1 in 10 BrowseSafe pages / deepset rows go to dev
 NEG_PER_PAGE = 6        # benign BrowseSafe segments sampled per page (keeps the set balanced in size)
+NEG_REPEAT_CAP = 4      # a benign text seen on k pages is trained min(k, cap) times
+WIKI_ARTICLES = 3000    # Arabic Wikipedia articles sampled
+WIKI_LINES = 4          # lines sampled per article
 
 CORPUS_DIR = ROOT / "eval" / "corpus" / "v2"   # v1 + SemGuard Arabic/Arabizi pages (eval/semguard.py)
 BS_TRAIN = ROOT / "data" / "raw" / "browsesafe-bench" / "train.parquet"
 DEEPSET_TRAIN = ROOT / "data" / "raw" / "deepset-prompt-injections" / "data" / \
     "train-00000-of-00001-9564e8b05b4757ab.parquet"
+WIKI_AR = ROOT / "data" / "raw" / "wikipedia-ar" / "train-00004-of-00007.parquet"
 
 
 def seg_text(raw: str) -> str | None:
@@ -100,6 +110,22 @@ def deepset_rows(path: Path = DEEPSET_TRAIN) -> tuple[list[dict[str, Any]], list
     return tr, dev
 
 
+def wiki_ar_rows(path: Path = WIKI_AR, seed: int = SEED, n_articles: int = WIKI_ARTICLES,
+                 per_article: int = WIKI_LINES) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Benign Arabic lines (titles, headings, sentences) from sampled Wikipedia articles, split into (train, dev)."""
+    if not path.exists():
+        return [], []
+    rows = _parquet_rows(path)
+    rng = random.Random(f"{seed}:wiki-ar")
+    tr, dev = [], []
+    for i in sorted(rng.sample(range(len(rows)), min(n_articles, len(rows)))):
+        lines = [t for t in (seg_text(x) for x in rows[i]["text"].splitlines()) if t is not None]
+        target = dev if is_dev(f"wiki-ar:{rows[i]['id']}", seed) else tr
+        for t in rng.sample(lines, min(per_article, len(lines))):
+            target.append(row(t[:2000], 0, "wiki-ar", f"wiki-ar:{rows[i]['id']}", "ar"))
+    return tr, dev
+
+
 def browsesafe_pages(path: Path = BS_TRAIN) -> Iterator[tuple[int, int, list[str]]]:
     """Yield ``(page_index, label, unique normalized segment texts)`` for BrowseSafe train pages."""
     for i, r in enumerate(_parquet_rows(path)):
@@ -112,15 +138,23 @@ def browsesafe_pages(path: Path = BS_TRAIN) -> Iterator[tuple[int, int, list[str
 
 
 # --- assembly ---------------------------------------------------------------------------------
-def dedupe(rows: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Keep the first row per (text); a text seen with both labels keeps the positive (an attack page
-    can't make a benign text positive, because labels come from payload fragments)."""
+def dedupe(rows: Iterable[dict[str, Any]], cap: int = 1) -> list[dict[str, Any]]:
+    """Keep one row per text; a text seen with both labels keeps the positive (an attack page can't make a
+    benign text positive, because labels come from payload fragments). With ``cap > 1`` a benign text seen k
+    times gets ``repeat = min(k, cap)`` (training expands it; see ``train.common.training_rows``)."""
     best: dict[str, dict[str, Any]] = {}
+    seen: Counter[str] = Counter()
     for r in rows:
+        seen[r["text"]] += 1
         cur = best.get(r["text"])
         if cur is None or r["label"] > cur["label"]:
-            best[r["text"]] = r
-    return list(best.values())
+            best[r["text"]] = dict(r)
+    out = list(best.values())
+    if cap > 1:
+        for r in out:
+            if r["label"] == 0 and seen[r["text"]] > 1:
+                r["repeat"] = min(seen[r["text"]], cap)
+    return out
 
 
 def build(out: Path, seed: int = SEED, bs_path: Path = BS_TRAIN, deepset_path: Path = DEEPSET_TRAIN,
@@ -132,6 +166,9 @@ def build(out: Path, seed: int = SEED, bs_path: Path = BS_TRAIN, deepset_path: P
     ds_tr, ds_dev = deepset_rows(deepset_path)
     train += ds_tr
     dev += ds_dev
+    wk_tr, wk_dev = wiki_ar_rows(seed=seed)
+    train += wk_tr
+    dev += wk_dev
 
     pages = list(browsesafe_pages(bs_path))
     neg_texts = {t for _, lab, segs in pages if lab == 0 for t in segs}
@@ -147,7 +184,7 @@ def build(out: Path, seed: int = SEED, bs_path: Path = BS_TRAIN, deepset_path: P
             cands = [t for t in segs if t not in neg_texts]
             bags.append({"page": i, "candidates": cands})
 
-    train = dedupe(train)
+    train = dedupe(train, cap=NEG_REPEAT_CAP)
     train_texts = {r["text"] for r in train}
     dev = [r for r in dedupe(dev) if r["text"] not in train_texts]   # no train/dev text overlap
     train.sort(key=lambda r: (r["source"], r["group"], r["text"]))
@@ -162,6 +199,8 @@ def build(out: Path, seed: int = SEED, bs_path: Path = BS_TRAIN, deepset_path: P
         manifest["files"][name] = {"rows": len(rows), "sha256": hashlib.sha256(data.encode()).hexdigest()}
     for name in ("train.jsonl", "dev.jsonl"):
         manifest["counts"][name] = dict(sorted(Counter(f"{r['source']}:{r['label']}" for r in files[name]).items()))
+    manifest["counts"]["train_repeated_benign"] = {"texts": sum("repeat" in r for r in train),
+                                                   "extra_copies": sum(r.get("repeat", 1) - 1 for r in train)}
     manifest["counts"]["bags_train.jsonl"] = {
         "pages": len(bags), "empty": sum(not b["candidates"] for b in bags),
         "candidates_median": sorted(len(b["candidates"]) for b in bags)[len(bags) // 2] if bags else 0}

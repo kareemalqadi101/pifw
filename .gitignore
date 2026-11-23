@@ -12,3 +12,4 @@ models/
 
 # generated corpus splits: reproducible from eval/ code + content; manifest.json (hashes) is tracked
 eval/corpus/*/*.jsonl
+logs/

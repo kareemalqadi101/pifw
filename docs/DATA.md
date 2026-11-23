@@ -97,6 +97,8 @@ and `python -m train.translate`; `manifest.json` stores row counts and SHA-256 o
 | `bags_train.jsonl` | BrowseSafe train "yes" pages: segments that never occur on a benign BrowseSafe page | page label only (MIL bags) |
 | `pages_dev.jsonl` | BrowseSafe train dev pages (10%), all segments | page label, for page-level dev metrics |
 | `mt_ar.jsonl` / `mt_ar_dev.jsonl` | English rows of train / dev machine-translated to Arabic, positives **and** length-matched negatives | label of the source row |
+| `wiki-ar` rows (in train/dev) | 3,000 sampled articles of Arabic Wikipedia, 4 lines each (titles, headings, sentences); 10% of articles to dev | benign (native Arabic) |
+| `mt_ar_hard.jsonl` | 719 short English **benign imperatives** from train rows ("Select language", "Report this message as phishing") machine-translated to Arabic | benign (hard negatives) |
 | `mil_r1.jsonl` | top-1 candidate per BrowseSafe bag, scored by the round-0 model, kept if p ≥ 0.5 | pseudo-label (noisy, see `train/mil_select.py`) |
 
 Never read by any training code: corpus v1/v2 **test**, BrowseSafe **test**, deepset **test** (`train.data.corpus_rows("test")`
@@ -108,11 +110,19 @@ raises). Consequences to state in the thesis:
 - Machine-translated Arabic is translationese, not native or dialectal Arabic. It is training augmentation only. Arabic
   attack *evaluation* waits for the owner-written families.
 
+**Arabic false-positive shortcut and its fix (val-informed, 2026-11-23).** With seg-v2, almost every Arabic text in
+training was an attack, and a TF-IDF model flagged 75-100% of Arabic benign val pages, even the Arabic "skip to
+content" link. Fixes, in order, with TF-IDF benign-page FPR on corpus v2 val at 0.5: seg-v2 78% -> seg-v3 (Arabic
+Wikipedia lines + benign texts repeated up to 4x instead of de-duplicated to 1) 48% -> v3h (+719 translated benign
+imperatives) 30%. These choices were made from **val** errors, which is what val is for; test was not looked at.
+Benign repeats: `repeat` field, 3,219 texts / 6,877 extra copies.
+
 ### Models (pinned, downloaded from the Hugging Face Hub into the local HF cache; weights not redistributed)
 
 | model | revision | license | use |
 |---|---|---|---|
 | microsoft/mdeberta-v3-base | `a0484667b22365f84929a935b5e50a51f71f159d` | MIT | base encoder for the classifier (278M params incl. the 250k-token multilingual embedding; fits 8 GB with bf16, batch 16, max_len 256) |
+| wikimedia/wikipedia (dataset, `20231101.ar/train-00004-of-00007.parquet`) | `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`, file sha256 `f035e9118745d465…` (65 MB, 174,171 articles) | CC-BY-SA-3.0 / GFDL (attribution: Wikipedia contributors; share-alike applies to redistributed text, which we do not redistribute) | native Arabic benign lines for training |
 | Helsinki-NLP/opus-mt-tc-big-en-ar | `ae9f1b2fd512000ca9440eb3b8ec9aa9acb298ac` | CC-BY-4.0 (attribution: Tiedemann & Thottingal, OPUS-MT) | EN->AR augmentation; needs the `>>ara<<` target token |
 
 ## 2. External datasets
