@@ -31,6 +31,7 @@ from pifw.extract import extract
 from pifw.normalize import normalize
 
 from .corpus import load_split
+from .hashing import text_sha256
 
 ROOT = Path(__file__).resolve().parent.parent
 V2 = ROOT / "eval" / "corpus" / "v2"
@@ -316,7 +317,7 @@ def freeze(rows: list[dict[str, Any]], chosen: dict[str, tuple[str, str | None, 
             "firewall": {"drop_hidden": True, "block_on_injection": False},
             "provenance": {
                 "fitted_on": "corpus v2 val (eval/step4.py); test never read",
-                "features_sha256": hashlib.sha256(features_path.read_bytes()).hexdigest(),
+                "features_sha256": text_sha256(features_path),
                 "targets": {"warn_fpr": WARN_FPR, "block_fpr": BLOCK_FPR} if name != "rules-default" else
                            "designed thresholds 0.40/0.70 (Steps 1-3)",
                 "val": {k: round(v, 4) if isinstance(v, float) else v for k, v in rates(pages, w, b).items()},
@@ -326,7 +327,7 @@ def freeze(rows: list[dict[str, Any]], chosen: dict[str, tuple[str, str | None, 
             cfg["classifier"] = {"type": "transformer" if model == "mdeberta" else "tfidf",
                                  "path": _rel(MODELS[model]), "calibration": cal}
             cfg["provenance"]["model_sha256"] = _sha(MODELS[model])
-        (out_dir / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+        (out_dir / f"{name}.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8", newline="\n")
         written[name] = cfg
         print(name, cfg["thresholds"], cfg["provenance"]["val"])
     return written
@@ -346,7 +347,7 @@ def main(argv: list[str] | None = None) -> int:
     rows = load_features(fpath)
     if a.cmd == "cv":
         res = cross_validate(rows)
-        (d / "cv.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8")
+        (d / "cv.json").write_text(json.dumps(res, indent=2) + "\n", encoding="utf-8", newline="\n")
         return 0
     cv_all = json.loads((d / "cv.json").read_text(encoding="utf-8"))
     cv, calq = cv_all["candidates"], cv_all["calibration"]
@@ -365,7 +366,7 @@ def main(argv: list[str] | None = None) -> int:
                                    key=lambda c: calq[f"mdeberta:{c}"]["nll"])),
               "rules-mdeberta": best("mdeberta"), "rules-tfidf": best("tfidf")}
     written = freeze(rows, chosen, fpath)
-    (d / "frozen.json").write_text(json.dumps({k: list(v) for k, v in chosen.items()}, indent=2) + "\n", encoding="utf-8")
+    (d / "frozen.json").write_text(json.dumps({k: list(v) for k, v in chosen.items()}, indent=2) + "\n", encoding="utf-8", newline="\n")
     print("wrote", ", ".join(f"configs/{k}.json" for k in written))
     return 0
 

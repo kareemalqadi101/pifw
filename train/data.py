@@ -195,7 +195,7 @@ def build(out: Path, seed: int = SEED, bs_path: Path = BS_TRAIN, deepset_path: P
     manifest: dict[str, Any] = {"seed": seed, "files": {}, "counts": {}}
     for name, rows in files.items():
         data = "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows)
-        (out / name).write_text(data, encoding="utf-8")
+        (out / name).write_text(data, encoding="utf-8", newline="\n")
         manifest["files"][name] = {"rows": len(rows), "sha256": hashlib.sha256(data.encode()).hexdigest()}
     for name in ("train.jsonl", "dev.jsonl"):
         manifest["counts"][name] = dict(sorted(Counter(f"{r['source']}:{r['label']}" for r in files[name]).items()))
@@ -205,7 +205,7 @@ def build(out: Path, seed: int = SEED, bs_path: Path = BS_TRAIN, deepset_path: P
         "pages": len(bags), "empty": sum(not b["candidates"] for b in bags),
         "candidates_median": sorted(len(b["candidates"]) for b in bags)[len(bags) // 2] if bags else 0}
     manifest["counts"]["pages_dev.jsonl"] = dict(Counter(str(p["label"]) for p in pages_dev))
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 

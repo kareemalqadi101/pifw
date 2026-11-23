@@ -52,6 +52,11 @@ Record the source of each family in this table when it is added.
 - **Adding families later:** allocation is count-based per stratum, so new families must fall into strata that
   were empty at the freeze (Arabic, Arabic-x, translated, English hard styles). A test enforces that v1 records are
   unchanged by such additions. Anything else requires a new corpus version.
+- Line endings: `.gitattributes` keeps every checkout LF. The frozen v1 generator (`eval/corpus.py`, which must not change)
+  writes `manifest.json` with the platform's line endings, so regenerating v1 on Windows makes git show the manifest as
+  modified although only CR characters differ; `git checkout -- eval/corpus/v1/manifest.json` restores it. Its checks
+  normalise line endings, and so do all later checks (`eval/hashing.py`). Verified on a fresh clone with
+  `core.autocrlf=true` (2026-11-23).
 - `tests/` snippets were used to fix rules. They are training data for the rules and must never be copied into `eval/`.
 
 ### Items for owner review (from the authors' reports)

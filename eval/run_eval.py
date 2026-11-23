@@ -33,6 +33,7 @@ from pifw.extract import extract
 
 from .corpus import ROOT as EVAL_ROOT
 from .corpus import load_split
+from .hashing import text_sha256
 from .techniques import GROUP
 
 CONFIGS: dict[str, Callable[[], Firewall]] = {
@@ -270,7 +271,7 @@ def run(corpus: Path, split: str, config: str, name: str, out_root: Path, model:
             cfg["model_sha256"] = hashlib.sha256(weights.read_bytes()).hexdigest()
     if config_file is not None:
         cfg["config"] = f"file:{config_file.name}"
-        cfg["config_sha256"] = hashlib.sha256(config_file.read_bytes()).hexdigest()
+        cfg["config_sha256"] = text_sha256(config_file)
         factory = config_factory(config_file)
     else:
         factory = make_factory(config, model)
@@ -279,10 +280,10 @@ def run(corpus: Path, split: str, config: str, name: str, out_root: Path, model:
     fails = failures_of(rows)
     out = out_root / f"{cfg['date']}-{name}"
     out.mkdir(parents=True, exist_ok=True)
-    (out / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
-    (out / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    (out / "failures.jsonl").write_text("".join(json.dumps(f, ensure_ascii=False) + "\n" for f in fails), encoding="utf-8")
-    (out / "report.md").write_text(report_md(metrics, cfg, fails), encoding="utf-8")
+    (out / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8", newline="\n")
+    (out / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    (out / "failures.jsonl").write_text("".join(json.dumps(f, ensure_ascii=False) + "\n" for f in fails), encoding="utf-8", newline="\n")
+    (out / "report.md").write_text(report_md(metrics, cfg, fails), encoding="utf-8", newline="\n")
     return out
 
 

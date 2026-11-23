@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
-import hashlib
 import json
 import random
 import sys
@@ -21,6 +20,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from .hashing import text_sha256
 from .run_eval import config_factory, percentile
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--limit", type=int, default=None, help="debug only: first N rows")
     a = ap.parse_args(argv)
     factory = config_factory(a.config_file)
-    out = {"config": a.config_file.name, "config_sha256": hashlib.sha256(a.config_file.read_bytes()).hexdigest(),
+    out = {"config": a.config_file.name, "config_sha256": text_sha256(a.config_file),
            "date": dt.date.today().isoformat(), "limit": a.limit, "sets": {}}
     for s in a.sets:
         out["sets"][s] = run_set(s, factory, a.limit)
@@ -86,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     d = ROOT / "experiments" / f"{out['date']}-step4-external"
     d.mkdir(parents=True, exist_ok=True)
     (d / f"{a.config_file.stem}{'-limit' if a.limit else ''}.json").write_text(json.dumps(out, indent=2) + "\n",
-                                                                              encoding="utf-8")
+                                                                              encoding="utf-8", newline="\n")
     return 0
 
 

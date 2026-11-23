@@ -60,7 +60,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(r, ensure_ascii=False))
     d = ROOT / "experiments" / f"{dt.date.today().isoformat()}-step4-fpr-breakdown"
     d.mkdir(parents=True, exist_ok=True)
-    (d / f"{a.split}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (d / f"{a.split}.json").write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

@@ -1,0 +1,12 @@
+# Keep LF line endings in the working tree on every OS (core.autocrlf=true on Windows would otherwise convert them).
+# Several files are verified by SHA-256 of their exact bytes: configs/*.json (hashes in
+# experiments/2026-11-23-step4-calibration/configs_sha256.txt), eval/corpus/*/manifest.json and eval/semguard.py
+# (checked by `python -m eval.semguard --check`). A CRLF checkout would change those bytes and fail the checks.
+* text=auto eol=lf
+
+# binary data that may appear in the tree
+*.parquet binary
+*.onnx binary
+*.safetensors binary
+*.png binary
+*.pdf binary

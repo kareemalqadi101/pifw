@@ -55,4 +55,4 @@ def source_counts(rows: list[dict[str, Any]]) -> dict[str, int]:
 
 def write_json(obj: Any, path: Path) -> None:
     """Pretty JSON, UTF-8."""
-    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path.write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")

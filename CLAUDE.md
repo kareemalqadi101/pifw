@@ -49,6 +49,8 @@ coverage), regression test for hidden attacker email -> `send_email` = deny, rul
 destination or agent-only asset; Arabic word-start anchors; ambiguous Arabic/English words constrained),
 extractor fixes (`<style>` class/id hiding, opacity<0.1, sub-2px fonts, `!important`, implicit `</p>`/`</li>`,
 alt/title inside hidden parents now hidden), CLI UTF-8 output + exit codes 64/65/66 for errors, README, ruff clean.
+Line endings: `.gitattributes` forces LF; write text files with `newline="\n"` and hash text with `eval/hashing.text_sha256`
+(Python on Windows writes CRLF otherwise, which broke byte hashes once).
 Environment: no `make` on the owner's Windows laptop; use `.venv\Scripts\python -m pytest -q` and
 `.venv\Scripts\ruff check pifw tests` (same as `make test` / `make lint`).
 Step 2 DONE except Arabic attacks (2026-11-23): generator (`eval/corpus.py`, 20 techniques), harness

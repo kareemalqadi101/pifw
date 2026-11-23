@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         pass
     d = ROOT / "experiments" / f"{out['date']}-step4-latency"
     d.mkdir(parents=True, exist_ok=True)
-    (d / "latency.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
+    (d / "latency.json").write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8", newline="\n")
     return 0
 
 

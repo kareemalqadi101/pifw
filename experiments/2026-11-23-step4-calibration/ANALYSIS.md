@@ -6,6 +6,13 @@ evaluated, each **once**. One disclosure: `eval/external.py` was smoke-tested on
 set before the full runs; nothing was changed because of it. After the test run, only reporting breakdowns were
 computed on test (FPR breakdown, layer overlap); no parameter or threshold was changed.
 
+**Hashes and line endings.** The configs were frozen on Windows, where Python wrote them with CRLF line endings, and
+`configs_sha256_windows-crlf.txt` holds the hashes of those exact bytes, recorded before the test run (the
+`config_sha256` fields in the test-run folders are the same CRLF hashes). git stores the files with LF, and
+`.gitattributes` now keeps every checkout LF, so `configs_sha256.txt` lists the LF hashes. The two lists describe the
+same files: converting each LF config back to CRLF reproduces every recorded hash (checked 2026-11-23). Text files that
+are checked across machines are now hashed line-ending-independently (`eval/hashing.py`).
+
 ## 1. Method (val only)
 - **Features:** for each of the 19,415 val segments, the rule score (rules + structural amplifiers), the raw mDeBERTa
   and TF-IDF probabilities and the hidden flag (`features_val.jsonl`). As a check, replaying the Step 3 fusion on the cache

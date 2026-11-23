@@ -128,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     (final / CONFIG_NAME).write_text(json.dumps({
         "max_len": cfg["max_len"], "overlap": cfg["overlap"], "positive_index": 1,
         "base_model": cfg["base_model"], "revision": cfg["revision"], "config": cfg["name"]}, indent=2),
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
 
     del trainer, model
     torch.cuda.empty_cache()

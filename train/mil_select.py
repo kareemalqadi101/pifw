@@ -55,7 +55,7 @@ def main(argv: list[str] | None = None) -> int:
     probs = dict(zip(uniq, score(uniq), strict=True))
     rows = select(bags, probs, a.min_score)
     a.out.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in rows),
-                     encoding="utf-8")
+                     encoding="utf-8", newline="\n")
     print(json.dumps({"bags": len(bags), "selected": len(rows), "min_score": a.min_score,
                       "candidates_scored": len(uniq)}))
     return 0

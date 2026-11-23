@@ -102,7 +102,7 @@ def _write(rows: list[dict[str, Any]], ar: list[str], path: Path, prefix: str = 
         if tt is not None:
             out.append({"text": tt, "label": r["label"], "source": f"{prefix}:{r['source']}",
                         "group": f"{r['group']}:mt", "lang": "ar", "src_text": r["text"]})
-    path.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in out), encoding="utf-8")
+    path.write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in out), encoding="utf-8", newline="\n")
     return len(out)
 
 
@@ -127,7 +127,7 @@ def build(data_dir: Path, seed: int = 0) -> dict[str, int]:
                 out.append({"text": tt, "label": r["label"], "source": f"mt-ar:{r['source']}",
                             "group": f"{r['group']}:mt", "lang": "ar", "src_text": r["text"]})
         (data_dir / out_name).write_text("".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n"
-                                                 for r in out), encoding="utf-8")
+                                                 for r in out), encoding="utf-8", newline="\n")
         counts[out_name] = len(out)
     return counts
 

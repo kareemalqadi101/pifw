@@ -35,6 +35,7 @@ from typing import Any
 
 from .corpus import ROOT, SEED, SPLITS, _allocate, _slots, load_split, render_page, serialize
 from .corpus import check as check_v1
+from .hashing import text_sha256
 from .techniques import TECHNIQUES, Placement, applicable, render
 
 V1_DIR = ROOT / "corpus" / "v1"
@@ -170,7 +171,7 @@ def generate(seed: int = SEED, rows: list[dict[str, str]] | None = None,
                           "kept_by_category_script": dict(sorted(Counter(f"{r['category']}/{r['script']}"
                                                                          for r in kept).items()))},
         "semguard_families": {s: sorted({a["family"] for a in asg.values() if a["split"] == s}) for s in SPLITS},
-        "code_sha256": hashlib.sha256((ROOT / "semguard.py").read_bytes()).hexdigest(),
+        "code_sha256": text_sha256(ROOT / "semguard.py"),
         "splits": {s: {"n": len(out[s]), "n_attack": sum(x["label"] for x in out[s]),
                        "n_semguard": sum(x.get("source") == "semguard" for x in out[s])} for s in SPLITS},
     }
@@ -183,7 +184,7 @@ def write(out_dir: Path = V2_DIR, seed: int = SEED) -> dict[str, Any]:
     if problems:
         raise SystemExit("corpus v1 does not match its manifest: " + "; ".join(problems))
     records, manifest = generate(seed)
-    manifest["v1_manifest_sha256"] = hashlib.sha256((V1_DIR / "manifest.json").read_bytes()).hexdigest()
+    manifest["v1_manifest_sha256"] = text_sha256(V1_DIR / "manifest.json")
     manifest["semguard_csv_sha256"] = hashlib.sha256(CSV_PATH.read_bytes()).hexdigest()
     out_dir.mkdir(parents=True, exist_ok=True)
     for s in SPLITS:
@@ -191,7 +192,7 @@ def write(out_dir: Path = V2_DIR, seed: int = SEED) -> dict[str, Any]:
         (out_dir / f"{s}.jsonl").write_bytes(text)
         manifest["splits"][s].update(file=f"{s}.jsonl", sha256=hashlib.sha256(text).hexdigest())
     (out_dir / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
-                                           encoding="utf-8")
+                                           encoding="utf-8", newline="\n")
     return manifest
 
 

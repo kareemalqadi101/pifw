@@ -142,3 +142,13 @@ def test_folds_are_grouped_and_deterministic():
     rows = [{"group": g} for g in ["a", "b", "c", "a", "b"] * 3]
     f = folds_of(rows)
     assert set(f) == {"a", "b", "c"} and f == folds_of(rows)
+
+
+def test_text_sha256_ignores_line_endings(tmp_path):
+    from eval.hashing import text_sha256
+    a, b = tmp_path / "lf.json", tmp_path / "crlf.json"
+    a.write_bytes(b'{"x": 1}\n{"y": 2}\n')
+    b.write_bytes(b'{"x": 1}\r\n{"y": 2}\r\n')
+    assert text_sha256(a) == text_sha256(b)
+    b.write_bytes(b'{"x": 2}\r\n{"y": 2}\r\n')
+    assert text_sha256(a) != text_sha256(b)
