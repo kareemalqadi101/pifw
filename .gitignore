@@ -16,3 +16,6 @@ logs/
 
 # Step 4 segment-feature cache (4 MB, regenerable with `python -m eval.step4 features`; its SHA-256 is in configs/*.json)
 experiments/*/features_*.jsonl
+
+# Step 5 generated local site (regenerable: python -m examples.browser_agent.site)
+examples/browser_agent/site_build/

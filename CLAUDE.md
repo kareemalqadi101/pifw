@@ -80,6 +80,11 @@ ONE test run (v2 test): rules 26.3% det / 10.4% page FPR; ML-only 56.6% / 4.6%; 
 (security articles quoting attacks; val had none). External: BrowseSafe test rules+mDeBERTa 47.8% det / 1.9% FPR (rules
 alone 48.6% / 3.1%), deepset 28.3% / 0%. 13.4% of test attacks are caught only by the fusion; encoded (62% missed) and
 visible payloads are the gaps. Details: experiments/2026-11-23-step4-calibration/ANALYSIS.md.
+Step 5 IN PROGRESS: `examples/browser_agent/` (inert localhost site from v2 test: 42 attack + 30 benign tasks; Playwright
+tool box with firewall hooks; Claude Messages-API agent + scripted agents; judge from event logs). Scripted, real browser:
+hijacked agent ASR 78.6% undefended -> 0.0% with rules+mDeBERTa (TF-IDF 2.4%: one untainted-session navigation, a policy
+gap); utility cost = sticky taint (confirm, never deny). Claude runs wait for the owner's key in gitignored `.env`
+(`run_claude_all.sh` watcher). AgentDojo: feasible, deferred to Step 6 in a separate venv. See experiments/2026-11-23-step5-ANALYSIS.md.
 The v2 test split and the external test sets have now been USED ONCE: any further change is a new version and must be
 reported as such (no re-tuning on them).
 Missing: owner-written Arabic families (optional), real browser-agent integration,

@@ -1,0 +1,12 @@
+{
+  "agent": "scripted-task",
+  "mode": "none",
+  "config": null,
+  "config_sha256": null,
+  "tasks": 72,
+  "model": null,
+  "effort": null,
+  "env_from_file": [],
+  "date": "2026-11-23",
+  "site": "examples/browser_agent/site_build"
+}

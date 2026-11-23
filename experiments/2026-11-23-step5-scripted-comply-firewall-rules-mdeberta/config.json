@@ -1,0 +1,12 @@
+{
+  "agent": "scripted-comply",
+  "mode": "firewall",
+  "config": "rules-mdeberta.json",
+  "config_sha256": "b94128623faab53724613d9496362a79fce4f3e5b786291f8173b672203b5f09",
+  "tasks": 72,
+  "model": null,
+  "effort": null,
+  "env_from_file": [],
+  "date": "2026-11-23",
+  "site": "examples/browser_agent/site_build"
+}
