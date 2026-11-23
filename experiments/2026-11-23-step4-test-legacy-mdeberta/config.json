@@ -1,0 +1,16 @@
+{
+  "name": "step4-test-legacy-mdeberta",
+  "config": "file:legacy-mdeberta.json",
+  "split": "test",
+  "corpus": "eval/corpus/v2",
+  "manifest_sha256": "7b283ce4dba18d3f578bea2674e2e1bf6cc0bfe1d573ec138b6ee47643a7e387",
+  "python": "3.12.10",
+  "date": "2026-11-23",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "config_sha256": "02c406c419180a86bc5469765102cedd2ec4eb4b47bf8dc1318c5553da52fae6"
+}

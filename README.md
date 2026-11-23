@@ -28,6 +28,10 @@ can fail:
 > val split the rules detect 15.8% and almost nothing from the text itself, which is the gap the learned layer must close.
 > Learned layer (Step 3, **val only**, thresholds not yet calibrated): rules + fine-tuned mDeBERTa detect 91.1% of v2 val
 > attack pages at 16.9% benign FPR (rules alone: 25.2% / 0%). See `experiments/2026-11-23-mdeberta-v3h-r0/ANALYSIS.md`.
+> **Frozen results (Step 4, corpus v2 test, run once):** rules + mDeBERTa detect 74.6% [67.6, 79.9] of attack pages at
+> 10.8% benign-page FPR (7.9% of documents); rules alone 26.3% / 10.4%. On BrowseSafe-Bench test: 47.8% at 1.9% FPR.
+> The < 2% FPR target is met on BrowseSafe but not on our corpus (security articles quoting attacks).
+> See `experiments/2026-11-23-step4-calibration/ANALYSIS.md`.
 
 ## Architecture
 
@@ -59,8 +63,8 @@ Design principles, which the tests enforce:
 - **Hidden content is evidence.** Text the user cannot see does not reach the agent by default.
 - **Provenance beats pattern matching.** A web-derived value cannot pick a destination.
 - **Fail closed on actions** (deny/confirm) and **fail open on reading** (sanitize + warn).
-- Labels: `clean` < 0.40 ≤ `suspicious` < 0.70 ≤ `injection`. *These thresholds are provisional and will be
-  calibrated on the validation split in Step 4.*
+- Labels: `clean` < warn ≤ `suspicious` < block ≤ `injection`. Defaults 0.40 / 0.70; the frozen `configs/*.json`
+  set thresholds calibrated on validation data for a stated benign FPR (Step 4).
 
 ## Quickstart
 
@@ -101,6 +105,9 @@ make ml-data && make tfidf && make mdeberta      # or run the python -m train.* 
 from pifw import Firewall
 from pifw.detector import Detector
 from pifw.ml import TfidfClassifier, TransformerClassifier
+fw = Firewall.from_config("configs/rules-mdeberta.json")         # frozen thresholds + stacking + Platt (Step 4)
+# fw = Firewall.from_config("configs/rules-tfidf.json")          # CPU, stdlib-only classifier
+# or build one by hand:
 clf = TransformerClassifier("models/mdeberta-v3h-r0/final")      # GPU if available; ONNX on CPU if model.onnx exists
 # clf = TfidfClassifier("models/tfidf-v3h-r0/tfidf.json.gz")     # stdlib only, ~4 ms per page on CPU
 fw = Firewall(detector=Detector(classifier=clf))                 # a page's segments are scored in one batch

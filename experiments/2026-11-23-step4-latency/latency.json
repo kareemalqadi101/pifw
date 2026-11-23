@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-23",
+  "segments_per_page": {
+    "p50": 20,
+    "mean": 20.8
+  },
+  "runs": [
+    {
+      "config": "rules-default",
+      "pages": 100,
+      "p50_ms": 2.77,
+      "p95_ms": 3.84,
+      "mean_ms": 2.84
+    },
+    {
+      "config": "rules-tfidf",
+      "pages": 100,
+      "p50_ms": 4.11,
+      "p95_ms": 5.59,
+      "mean_ms": 4.2
+    },
+    {
+      "config": "rules-mdeberta",
+      "device": "cuda",
+      "backend": "torch",
+      "batch_size": 8,
+      "pages": 100,
+      "p50_ms": 39.67,
+      "p95_ms": 59.63,
+      "mean_ms": 40.9
+    },
+    {
+      "config": "rules-mdeberta",
+      "device": "cuda",
+      "backend": "torch",
+      "batch_size": 32,
+      "pages": 100,
+      "p50_ms": 25.09,
+      "p95_ms": 28.39,
+      "mean_ms": 24.34
+    },
+    {
+      "config": "rules-mdeberta",
+      "device": "cuda",
+      "backend": "torch",
+      "batch_size": 128,
+      "pages": 100,
+      "p50_ms": 24.48,
+      "p95_ms": 27.87,
+      "mean_ms": 23.55
+    },
+    {
+      "config": "rules-mdeberta",
+      "device": "cpu",
+      "backend": "onnx",
+      "batch_size": 32,
+      "pages": 20,
+      "p50_ms": 310.14,
+      "p95_ms": 441.28,
+      "mean_ms": 306.55
+    },
+    {
+      "config": "rules-mdeberta",
+      "device": "cpu",
+      "backend": "torch",
+      "batch_size": 32,
+      "pages": 20,
+      "p50_ms": 398.86,
+      "p95_ms": 570.33,
+      "mean_ms": 387.51
+    }
+  ],
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU",
+  "cpu_threads": 14
+}

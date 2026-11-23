@@ -1,0 +1,32 @@
+{
+  "rules-default": [
+    "rules_only",
+    null,
+    "none"
+  ],
+  "rules-calibrated": [
+    "rules_only",
+    null,
+    "none"
+  ],
+  "legacy-mdeberta": [
+    "legacy",
+    "mdeberta",
+    "none"
+  ],
+  "ml-only-mdeberta": [
+    "ml_only",
+    "mdeberta",
+    "platt"
+  ],
+  "rules-mdeberta": [
+    "stack",
+    "mdeberta",
+    "none"
+  ],
+  "rules-tfidf": [
+    "stack",
+    "tfidf",
+    "none"
+  ]
+}

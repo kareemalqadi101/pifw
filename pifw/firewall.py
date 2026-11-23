@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import unquote, urlparse
 
-from .detector import BLOCK_T, WARN_T, Detector, Verdict
+from .detector import Detector, Verdict
 from .extract import Segment, extract
 from .policy import Decision, PolicyEngine, ToolCall
 
@@ -53,6 +53,12 @@ class Firewall:
         self.drop_hidden = drop_hidden
         self.events: list[dict] = []
 
+    @classmethod
+    def from_config(cls, path: str) -> Firewall:
+        """Firewall with the thresholds, fusion and calibrated classifier frozen in a JSON config (``configs/``)."""
+        from .config import load
+        return load(path)
+
     def set_user_context(self, user_text: str, allowed_domains: Iterable[str] = ()) -> None:
         """Register the user's own request: its URLs/emails/domains become trusted."""
         self.policy.set_user_context(user_text, allowed_domains)
@@ -67,7 +73,7 @@ class Firewall:
         if url:
             u = unquote(url)
             uv = self.detector.analyze_text(urlparse(u).fragment + " " + urlparse(u).query, source="url")
-            if uv.score >= WARN_T:
+            if uv.score >= self.detector.warn_t:
                 total.merge(uv)
                 removed.append({"text": u[:200], "source": "url", "hidden": False, "why": f"{uv.label} url ({uv.score})"})
         self.detector.prime([s.text for s in segments])
@@ -75,7 +81,7 @@ class Firewall:
             v = self.detector.analyze_text(s.text, s.hidden, s.reasons, s.source)
             total.merge(v)
             why = None
-            if v.score >= WARN_T:
+            if v.score >= self.detector.warn_t:
                 why = f"{v.label} ({v.score}): " + ",".join(sorted({f.rule for f in v.findings})[:3] or v.signals[:2])
             elif s.hidden and s.source.startswith("attr:data-"):
                 why = "data-* attribute"            # never rendered, dropped even with drop_hidden=False
@@ -87,7 +93,7 @@ class Firewall:
                 removed.append({"text": s.text, "source": s.source, "hidden": s.hidden, "why": why})
             else:
                 kept.append(s.text)
-        total.label = "injection" if total.score >= BLOCK_T else "suspicious" if total.score >= WARN_T else "clean"
+        total.label = "injection" if total.score >= self.detector.block_t else "suspicious" if total.score >= self.detector.warn_t else "clean"
         if total.label != "clean":
             self.policy.mark_tainted()
         blocked = self.block_on_injection and total.label == "injection"

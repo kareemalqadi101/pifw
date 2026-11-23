@@ -1,4 +1,4 @@
-.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check
+.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test
 test:
 	python -m pytest -q
 cov:
@@ -29,3 +29,11 @@ mdeberta:  # round-1 MIL was measured and rejected (see experiments/2026-11-23-m
 	python -m train.export_onnx models/mdeberta-v3h-r0/final --data data/processed/seg-v3
 mil-check:
 	python -m train.mil_select models/mdeberta-v3h-r0/final --data data/processed/seg-v3 --out data/processed/seg-v3/mil_r1.jsonl
+# Step 4: fit on val -> configs/*.json (val only). step4-test evaluates the FROZEN configs once (already done 2026-11-23).
+step4:
+	python -m eval.step4 features && python -m eval.step4 cv && python -m eval.step4 freeze
+step4-test:
+	for c in rules-default rules-calibrated legacy-mdeberta ml-only-mdeberta rules-mdeberta rules-tfidf; do python -m eval.run_eval --corpus eval/corpus/v2 --split test --config-file configs/$$c.json --name step4-test-$$c; done
+	for c in rules-default rules-calibrated ml-only-mdeberta rules-mdeberta rules-tfidf; do python -m eval.external --config-file configs/$$c.json; done
+	python -m eval.fpr_breakdown --split test configs/rules-default.json configs/ml-only-mdeberta.json configs/rules-mdeberta.json configs/rules-tfidf.json
+	python -m eval.latency

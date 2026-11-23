@@ -13,3 +13,6 @@ models/
 # generated corpus splits: reproducible from eval/ code + content; manifest.json (hashes) is tracked
 eval/corpus/*/*.jsonl
 logs/
+
+# Step 4 segment-feature cache (4 MB, regenerable with `python -m eval.step4 features`; its SHA-256 is in configs/*.json)
+experiments/*/features_*.jsonl

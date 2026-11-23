@@ -70,8 +70,17 @@ rules+TF-IDF 91.0% / 29.7%. BrowseSafe dev weak (AUC ~0.61). MIL round 1 rejecte
 (max diff 3.5e-5); GPU 1.85 ms/segment at batch 128, CPU too slow for full pages. Details:
 experiments/2026-11-23-mdeberta-v3h-r0/ANALYSIS.md. transformers 5.x gotchas: pass dtype=torch.float32 (fp16 checkpoint),
 warmup_steps (ratio float), train_sampling_strategy. Thresholds still provisional; FPR < 2% NOT met.
-Next: Step 4 (calibrate on val, fusion, thresholds for target FPR, then ONE frozen run on v2 test + external sets).
-Missing: owner-written Arabic families (optional now), calibration/fusion (Step 4), real browser-agent integration,
+Step 4 DONE (2026-11-23): Detector has configurable thresholds + `Fusion` (legacy|noisy_or|max|stack|rules_only|ml_only),
+`CalibratedClassifier` (temperature/Platt), `Firewall.from_config()` reading `configs/*.json` (frozen on v2 val by
+`eval/step4.py`; grouped 5-fold CV chose logistic stacking + Platt; thresholds = val benign FPR <=2%/<=1%, ended warn=block).
+ONE test run (v2 test): rules 26.3% det / 10.4% page FPR; ML-only 56.6% / 4.6%; **rules+mDeBERTa 74.6% / 10.8%**
+(7.9% of v1 docs; SemGuard questions alone 0.8%); rules+TF-IDF 79.6% / 15.4%. FPR target NOT met on corpus test
+(security articles quoting attacks; val had none). External: BrowseSafe test rules+mDeBERTa 47.8% det / 1.9% FPR (rules
+alone 48.6% / 3.1%), deepset 28.3% / 0%. 13.4% of test attacks are caught only by the fusion; encoded (62% missed) and
+visible payloads are the gaps. Details: experiments/2026-11-23-step4-calibration/ANALYSIS.md.
+The v2 test split and the external test sets have now been USED ONCE: any further change is a new version and must be
+reported as such (no re-tuning on them).
+Missing: owner-written Arabic families (optional), real browser-agent integration,
 baselines comparison, calibration of thresholds/weights, API/dashboard, thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

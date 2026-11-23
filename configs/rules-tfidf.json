@@ -1,0 +1,47 @@
+{
+  "name": "rules-tfidf",
+  "frozen": "2026-11-23",
+  "thresholds": {
+    "warn": 0.972,
+    "block": 0.972
+  },
+  "fusion": {
+    "kind": "stack",
+    "weights": {
+      "rule": 6.736753421653103,
+      "ml_logit": 1.2321036841314292,
+      "hidden": 1.8862763405420224,
+      "bias": 0.56094557665253
+    },
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "provenance": {
+    "fitted_on": "corpus v2 val (eval/step4.py); test never read",
+    "features_sha256": "64bacb0cf228e12a7f95ff25b16228363c4a0bdd237e0956935bcf857f08871d",
+    "targets": {
+      "warn_fpr": 0.02,
+      "block_fpr": 0.01
+    },
+    "val": {
+      "n_attack": 754,
+      "n_benign": 172,
+      "recall_warn": 0.748,
+      "recall_block": 0.748,
+      "fpr_warn": 0.0,
+      "fpr_block": 0.0
+    },
+    "model_sha256": "c6650ae965bfd3fa0a4277abd45fc247baf1086b4a3bc9e0ece03015a9707f11"
+  },
+  "classifier": {
+    "type": "tfidf",
+    "path": "../models/tfidf-v3h-r0/tfidf.json.gz",
+    "calibration": {
+      "kind": "none"
+    }
+  }
+}

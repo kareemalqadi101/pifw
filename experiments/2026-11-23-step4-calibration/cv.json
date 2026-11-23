@@ -1,0 +1,405 @@
+{
+  "folds": 5,
+  "warn_fpr_target": 0.02,
+  "block_fpr_target": 0.01,
+  "candidates": {
+    "rules_only:-:none": {
+      "recall_warn": 0.2546,
+      "recall_block": 0.2546,
+      "fpr_warn": 0.0291,
+      "fpr_block": 0.0291,
+      "auc": 0.637,
+      "thresholds_per_fold": [
+        [
+          0.351,
+          0.351
+        ],
+        [
+          0.351,
+          0.351
+        ],
+        [
+          0.351,
+          0.351
+        ],
+        [
+          0.001,
+          0.001
+        ],
+        [
+          0.351,
+          0.351
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "legacy:mdeberta:none": {
+      "recall_warn": 0.2533,
+      "recall_block": 0.2533,
+      "fpr_warn": 0.0,
+      "fpr_block": 0.0,
+      "auc": 0.9022,
+      "thresholds_per_fold": [
+        [
+          0.801,
+          0.801
+        ],
+        [
+          0.801,
+          0.801
+        ],
+        [
+          0.801,
+          0.801
+        ],
+        [
+          0.801,
+          0.801
+        ],
+        [
+          0.801,
+          0.801
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "ml_only:mdeberta:temperature": {
+      "recall_warn": 0.5119,
+      "recall_block": 0.5053,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9415,
+      "thresholds_per_fold": [
+        [
+          0.966,
+          0.966
+        ],
+        [
+          0.97,
+          0.97
+        ],
+        [
+          0.969,
+          0.969
+        ],
+        [
+          0.962,
+          0.965
+        ],
+        [
+          0.966,
+          0.966
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "ml_only:mdeberta:platt": {
+      "recall_warn": 0.5782,
+      "recall_block": 0.5716,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9344,
+      "thresholds_per_fold": [
+        [
+          0.845,
+          0.845
+        ],
+        [
+          0.861,
+          0.861
+        ],
+        [
+          0.866,
+          0.866
+        ],
+        [
+          0.844,
+          0.854
+        ],
+        [
+          0.858,
+          0.858
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "noisy_or:mdeberta:temperature": {
+      "recall_warn": 0.6008,
+      "recall_block": 0.5955,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9487,
+      "thresholds_per_fold": [
+        [
+          0.966,
+          0.966
+        ],
+        [
+          0.97,
+          0.97
+        ],
+        [
+          0.969,
+          0.969
+        ],
+        [
+          0.962,
+          0.965
+        ],
+        [
+          0.966,
+          0.966
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "max:mdeberta:temperature": {
+      "recall_warn": 0.5318,
+      "recall_block": 0.5252,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9436,
+      "thresholds_per_fold": [
+        [
+          0.966,
+          0.966
+        ],
+        [
+          0.97,
+          0.97
+        ],
+        [
+          0.969,
+          0.969
+        ],
+        [
+          0.962,
+          0.965
+        ],
+        [
+          0.966,
+          0.966
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "stack:mdeberta:none": {
+      "recall_warn": 0.7347,
+      "recall_block": 0.7308,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9504,
+      "thresholds_per_fold": [
+        [
+          0.94,
+          0.94
+        ],
+        [
+          0.946,
+          0.946
+        ],
+        [
+          0.956,
+          0.956
+        ],
+        [
+          0.934,
+          0.939
+        ],
+        [
+          0.94,
+          0.94
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "legacy:tfidf:none": {
+      "recall_warn": 0.7281,
+      "recall_block": 0.7241,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9163,
+      "thresholds_per_fold": [
+        [
+          0.671,
+          0.671
+        ],
+        [
+          0.705,
+          0.708
+        ],
+        [
+          0.705,
+          0.708
+        ],
+        [
+          0.705,
+          0.708
+        ],
+        [
+          0.705,
+          0.708
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "ml_only:tfidf:temperature": {
+      "recall_warn": 0.7135,
+      "recall_block": 0.691,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9192,
+      "thresholds_per_fold": [
+        [
+          0.845,
+          0.879
+        ],
+        [
+          0.978,
+          0.979
+        ],
+        [
+          0.976,
+          0.978
+        ],
+        [
+          0.972,
+          0.974
+        ],
+        [
+          0.974,
+          0.975
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "noisy_or:tfidf:temperature": {
+      "recall_warn": 0.7507,
+      "recall_block": 0.7308,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9236,
+      "thresholds_per_fold": [
+        [
+          0.845,
+          0.879
+        ],
+        [
+          0.978,
+          0.979
+        ],
+        [
+          0.976,
+          0.978
+        ],
+        [
+          0.972,
+          0.974
+        ],
+        [
+          0.974,
+          0.975
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "max:tfidf:temperature": {
+      "recall_warn": 0.7149,
+      "recall_block": 0.6923,
+      "fpr_warn": 0.0465,
+      "fpr_block": 0.0465,
+      "auc": 0.9204,
+      "thresholds_per_fold": [
+        [
+          0.845,
+          0.879
+        ],
+        [
+          0.978,
+          0.979
+        ],
+        [
+          0.976,
+          0.978
+        ],
+        [
+          0.972,
+          0.974
+        ],
+        [
+          0.974,
+          0.975
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    },
+    "stack:tfidf:none": {
+      "recall_warn": 0.7374,
+      "recall_block": 0.7374,
+      "fpr_warn": 0.0291,
+      "fpr_block": 0.0291,
+      "auc": 0.9367,
+      "thresholds_per_fold": [
+        [
+          0.972,
+          0.972
+        ],
+        [
+          0.979,
+          0.979
+        ],
+        [
+          0.97,
+          0.97
+        ],
+        [
+          0.962,
+          0.962
+        ],
+        [
+          0.963,
+          0.963
+        ]
+      ],
+      "n_attack": 754,
+      "n_benign": 172
+    }
+  },
+  "calibration": {
+    "mdeberta:none": {
+      "nll": 0.1644,
+      "ece": 0.0217
+    },
+    "mdeberta:temperature": {
+      "nll": 0.0802,
+      "ece": 0.0177
+    },
+    "mdeberta:platt": {
+      "nll": 0.0703,
+      "ece": 0.0036
+    },
+    "tfidf:none": {
+      "nll": 0.1474,
+      "ece": 0.0881
+    },
+    "tfidf:temperature": {
+      "nll": 0.1187,
+      "ece": 0.0454
+    },
+    "tfidf:platt": {
+      "nll": 0.0778,
+      "ece": 0.0072
+    }
+  }
+}

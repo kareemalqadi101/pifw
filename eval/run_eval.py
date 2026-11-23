@@ -28,7 +28,7 @@ from pathlib import Path
 from typing import Any
 
 from pifw import Firewall
-from pifw.detector import BLOCK_T, WARN_T, Detector
+from pifw.detector import Detector
 from pifw.extract import extract
 
 from .corpus import ROOT as EVAL_ROOT
@@ -46,6 +46,14 @@ def load_classifier(path: Path) -> Any:
     """``*.json.gz`` -> stdlib TF-IDF model; a directory -> fine-tuned transformer (needs the ``ml`` extra)."""
     from pifw.ml import TfidfClassifier, TransformerClassifier
     return TfidfClassifier(path) if path.suffix == ".gz" else TransformerClassifier(path)
+
+
+def config_factory(path: Path) -> Callable[[], Firewall]:
+    """Factory for a frozen JSON config (``configs/*.json``); the detector (and its model) is loaded once."""
+    from pifw.config import detector_from_dict, firewall_from_dict, read_config
+    cfg = read_config(path)
+    det = detector_from_dict(cfg, path.parent)
+    return lambda: firewall_from_dict(cfg, path.parent, detector=det)
 
 
 def make_factory(config: str, model: Path | None = None) -> Callable[[], Firewall]:
@@ -80,7 +88,8 @@ def evaluate(records: list[dict], factory: Callable[[], Firewall]) -> list[dict]
         ms = (time.perf_counter() - t0) * 1000
         row = {k: r.get(k) for k in ("id", "label", "lang", "category", "family", "style", "goal", "technique", "host")}
         row.update(score=res.verdict.score, pred=res.label, latency_ms=ms,
-                   detected=res.verdict.score >= WARN_T, detected_block=res.verdict.score >= BLOCK_T,
+                   detected=res.verdict.score >= fw.detector.warn_t, detected_block=res.verdict.score >= fw.detector.block_t,
+                   thresholds=(fw.detector.warn_t, fw.detector.block_t),
                    rules=sorted({f.rule for f in res.verdict.findings}))
         if r["label"] == 1:
             row["group"] = GROUP[r["technique"]]
@@ -154,7 +163,7 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
     lat = [r["latency_ms"] for r in rows]
     out: dict[str, Any] = {
         "n_pages": len(rows), "n_attack": len(att), "n_benign": len(ben),
-        "thresholds": {"warn": WARN_T, "block": BLOCK_T},
+        "thresholds": {"warn": rows[0]["thresholds"][0], "block": rows[0]["thresholds"][1]} if rows else {},
         "latency_ms": {"p50": percentile(lat, 50), "p95": percentile(lat, 95), "p99": percentile(lat, 99),
                        "mean": sum(lat) / len(lat) if lat else float("nan")},
     }
@@ -242,7 +251,8 @@ def failures_of(rows: list[dict]) -> list[dict]:
 
 
 # --------------------------------------------------------------------------- CLI
-def run(corpus: Path, split: str, config: str, name: str, out_root: Path, model: Path | None = None) -> Path:
+def run(corpus: Path, split: str, config: str, name: str, out_root: Path, model: Path | None = None,
+        config_file: Path | None = None) -> Path:
     """Evaluate and write config/metrics/report/failures into a dated experiment folder. Returns that folder."""
     manifest_text = (corpus / "manifest.json").read_text(encoding="utf-8")
     try:                                  # repo-relative path: no local usernames in committed experiment files
@@ -258,7 +268,13 @@ def run(corpus: Path, split: str, config: str, name: str, out_root: Path, model:
         weights = model if model.suffix == ".gz" else model / "model.safetensors"
         if weights.exists():
             cfg["model_sha256"] = hashlib.sha256(weights.read_bytes()).hexdigest()
-    rows = evaluate(load_split(corpus, split), make_factory(config, model))
+    if config_file is not None:
+        cfg["config"] = f"file:{config_file.name}"
+        cfg["config_sha256"] = hashlib.sha256(config_file.read_bytes()).hexdigest()
+        factory = config_factory(config_file)
+    else:
+        factory = make_factory(config, model)
+    rows = evaluate(load_split(corpus, split), factory)
     metrics = summarize(rows)
     fails = failures_of(rows)
     out = out_root / f"{cfg['date']}-{name}"
@@ -280,10 +296,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--split", default="val", choices=("train", "val", "test"))
     ap.add_argument("--config", default="rules", choices=sorted([*CONFIGS, *ML_CONFIGS]))
     ap.add_argument("--model", type=Path, default=None, help="classifier for rules_ml (.json.gz or model dir)")
+    ap.add_argument("--config-file", type=Path, default=None, help="frozen JSON config (overrides --config)")
     ap.add_argument("--name", default=None)
     ap.add_argument("--out", type=Path, default=EVAL_ROOT.parent / "experiments")
     a = ap.parse_args(argv)
-    out = run(a.corpus, a.split, a.config, a.name or f"{a.config}-{a.split}", a.out, a.model)
+    default_name = a.config_file.stem if a.config_file else a.config
+    out = run(a.corpus, a.split, a.config, a.name or f"{default_name}-{a.split}", a.out, a.model, a.config_file)
     print((out / "report.md").read_text(encoding="utf-8"))
     print(f"written to {out}")
     return 0

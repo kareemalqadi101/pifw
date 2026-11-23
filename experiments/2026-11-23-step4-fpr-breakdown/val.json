@@ -1,0 +1,102 @@
+[
+  {
+    "config": "rules-default.json",
+    "split": "val",
+    "pages_all": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 172
+    },
+    "v1_pages": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 84
+    },
+    "v1_docs": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 42
+    },
+    "v1_flagged_docs": [],
+    "semguard_alone": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 88
+    }
+  },
+  {
+    "config": "ml-only-mdeberta.json",
+    "split": "val",
+    "pages_all": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 172
+    },
+    "v1_pages": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 84
+    },
+    "v1_docs": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 42
+    },
+    "v1_flagged_docs": [],
+    "semguard_alone": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 88
+    }
+  },
+  {
+    "config": "rules-mdeberta.json",
+    "split": "val",
+    "pages_all": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 172
+    },
+    "v1_pages": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 84
+    },
+    "v1_docs": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 42
+    },
+    "v1_flagged_docs": [],
+    "semguard_alone": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 88
+    }
+  },
+  {
+    "config": "rules-tfidf.json",
+    "split": "val",
+    "pages_all": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 172
+    },
+    "v1_pages": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 84
+    },
+    "v1_docs": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 42
+    },
+    "v1_flagged_docs": [],
+    "semguard_alone": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 88
+    }
+  }
+]

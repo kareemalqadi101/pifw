@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 from urllib.parse import urlparse
 
-from .detector import WARN_T, Detector
+from .detector import Detector
 from .firewall import Firewall
 
 
@@ -224,7 +224,7 @@ class QuarantinedExtractor:
             raise Rejected(f"schema violation: {e}") from e
         if isinstance(value, str):                    # output is also screened: a poisoned value is still poison
             v = self.detector.analyze_text(value)
-            if v.score >= WARN_T:
+            if v.score >= self.detector.warn_t:
                 raise Rejected(f"extracted value looks like an instruction ({v.score})")
         return value
 

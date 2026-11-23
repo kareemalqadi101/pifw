@@ -210,3 +210,43 @@ class TransformerClassifier:
     def predict_proba(self, text: str) -> float:
         """P(injection) for one segment."""
         return self.predict_proba_batch([text])[0]
+
+
+# --- calibration --------------------------------------------------------------------------------
+class CalibratedClassifier:
+    """Recalibrate another classifier's probability on the logit scale (fitted on validation data, Step 4).
+
+    * ``temperature``: p' = sigmoid(logit(p) / T)  (one parameter; keeps the ranking, fixes over-confidence)
+    * ``platt``:       p' = sigmoid(a * logit(p) + b)
+    Monotonic in p, so ranking metrics (AUC/AP) are unchanged; probabilities and thresholds become meaningful.
+    """
+
+    def __init__(self, base: Any, kind: str = "temperature", temperature: float = 1.0, a: float = 1.0, b: float = 0.0):
+        if kind not in ("temperature", "platt", "none"):
+            raise ValueError(f"unknown calibration {kind!r}")
+        if kind == "temperature" and temperature <= 0:
+            raise ValueError("temperature must be > 0")
+        self.base = base
+        self.kind = kind
+        self.temperature = temperature
+        self.a = a
+        self.b = b
+
+    def calibrate(self, p: float) -> float:
+        """Map one raw probability."""
+        if self.kind == "none":
+            return p
+        p = min(max(p, 1e-7), 1 - 1e-7)
+        z = math.log(p / (1 - p))
+        z = z / self.temperature if self.kind == "temperature" else self.a * z + self.b
+        return _sigmoid(z)
+
+    def predict_proba(self, text: str) -> float:
+        """Calibrated P(injection) for one segment."""
+        return self.calibrate(float(self.base.predict_proba(text)))
+
+    def predict_proba_batch(self, texts: Sequence[str]) -> list[float]:
+        """Calibrated probabilities; uses the base model's batch method when it has one."""
+        batch = getattr(self.base, "predict_proba_batch", None)
+        raw = batch(texts) if batch is not None else [self.base.predict_proba(t) for t in texts]
+        return [self.calibrate(float(p)) for p in raw]

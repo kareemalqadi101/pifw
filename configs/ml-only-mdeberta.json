@@ -1,0 +1,44 @@
+{
+  "name": "ml-only-mdeberta",
+  "frozen": "2026-11-23",
+  "thresholds": {
+    "warn": 0.858,
+    "block": 0.858
+  },
+  "fusion": {
+    "kind": "ml_only",
+    "weights": {},
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "provenance": {
+    "fitted_on": "corpus v2 val (eval/step4.py); test never read",
+    "features_sha256": "64bacb0cf228e12a7f95ff25b16228363c4a0bdd237e0956935bcf857f08871d",
+    "targets": {
+      "warn_fpr": 0.02,
+      "block_fpr": 0.01
+    },
+    "val": {
+      "n_attack": 754,
+      "n_benign": 172,
+      "recall_warn": 0.5305,
+      "recall_block": 0.5305,
+      "fpr_warn": 0.0,
+      "fpr_block": 0.0
+    },
+    "model_sha256": "7a940992d196ece6e6f66fc7406842e64b34c820067f881e970da10df2b11053"
+  },
+  "classifier": {
+    "type": "transformer",
+    "path": "../models/mdeberta-v3h-r0/final",
+    "calibration": {
+      "kind": "platt",
+      "a": 0.33583447504533476,
+      "b": -1.1715395122119816
+    }
+  }
+}

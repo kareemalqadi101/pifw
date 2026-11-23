@@ -1,0 +1,16 @@
+{
+  "name": "step4-test-ml-only-mdeberta",
+  "config": "file:ml-only-mdeberta.json",
+  "split": "test",
+  "corpus": "eval/corpus/v2",
+  "manifest_sha256": "7b283ce4dba18d3f578bea2674e2e1bf6cc0bfe1d573ec138b6ee47643a7e387",
+  "python": "3.12.10",
+  "date": "2026-11-23",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "config_sha256": "0dccb5051b4beb8c0a609566f8e6b992ad419058525e0afce716cbf1247693a7"
+}

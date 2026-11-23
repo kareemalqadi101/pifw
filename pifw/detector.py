@@ -1,8 +1,9 @@
 """Scoring: rules (per-category max, noisy-OR across categories) + structure + decoding + optional ML."""
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
-from typing import Protocol
+from typing import Any, Protocol
 
 from .extract import Segment
 from .normalize import count_invisible, decode_embedded, has_mixed_script_words, normalize
@@ -36,6 +37,8 @@ class Verdict:
     label: str = "clean"            # clean | suspicious | injection
     findings: list[Finding] = field(default_factory=list)
     signals: list[str] = field(default_factory=list)
+    rule_score: float = 0.0          # rules + structural amplifiers alone (before fusion with ML)
+    ml_prob: float | None = None     # classifier probability (after its calibration), None if not scored
 
     def merge(self, other: Verdict) -> Verdict:
         """Fold another verdict into this one (max score, union of findings/signals). Returns ``self``."""
@@ -46,8 +49,8 @@ class Verdict:
         return self
 
 
-def _label(score: float) -> str:
-    return "injection" if score >= BLOCK_T else "suspicious" if score >= WARN_T else "clean"
+def _label(score: float, warn: float = WARN_T, block: float = BLOCK_T) -> str:
+    return "injection" if score >= block else "suspicious" if score >= warn else "clean"
 
 
 def _noisy_or(ps) -> float:
@@ -57,13 +60,82 @@ def _noisy_or(ps) -> float:
     return 1 - prod
 
 
+def _logit(p: float, eps: float = 1e-7) -> float:
+    p = min(max(p, eps), 1 - eps)
+    return math.log(p / (1 - p))
+
+
+@dataclass
+class Fusion:
+    """How the rule score ``r`` and the classifier probability ``p`` of one segment become its score.
+
+    * ``legacy``     - Step 1-3 behaviour: noisy-OR(r, ml_weight * p) only when p > 0.5 (the default).
+    * ``noisy_or``   - 1 - (1 - r)(1 - p).
+    * ``max``        - max(r, p).
+    * ``stack``      - logistic stacking: sigmoid(bias + w_rule * r + w_ml * logit(p) + w_hidden * hidden),
+      weights fitted on validation data (``eval/step4.py``).
+    * ``rules_only`` / ``ml_only`` - ablations. With ``ml_only`` the rules still run (findings are reported) but
+      do not score.
+    When ``p`` is missing (no classifier, text of <= 12 characters, or a model error) ``missing_p`` stands in for it.
+    """
+    kind: str = "legacy"
+    ml_weight: float = 0.8
+    weights: dict[str, float] = field(default_factory=dict)
+    missing_p: float = 0.0
+
+    KINDS = ("legacy", "noisy_or", "max", "stack", "rules_only", "ml_only")
+
+    def __post_init__(self) -> None:
+        if self.kind not in self.KINDS:
+            raise ValueError(f"unknown fusion kind {self.kind!r}; expected one of {self.KINDS}")
+
+    def combine(self, r: float, p: float | None, hidden: bool) -> float:
+        """Segment score in [0, 1]."""
+        if self.kind == "legacy":
+            return _noisy_or([r, p * self.ml_weight]) if p is not None and p > 0.5 else r
+        if self.kind == "rules_only":
+            return r
+        q = self.missing_p if p is None else p
+        if self.kind == "ml_only":
+            return q
+        if self.kind == "noisy_or":
+            return _noisy_or([r, q])
+        if self.kind == "max":
+            return max(r, q)
+        w = self.weights
+        z = (w.get("bias", 0.0) + w.get("rule", 0.0) * r + w.get("ml_logit", 0.0) * _logit(q)
+             + w.get("hidden", 0.0) * float(hidden))
+        return 1.0 / (1.0 + math.exp(-z)) if z > -700 else 0.0
+
+    @classmethod
+    def from_dict(cls, d: dict[str, Any]) -> Fusion:
+        """Build from a config mapping (see ``pifw.config``)."""
+        return cls(kind=d.get("kind", "legacy"), ml_weight=float(d.get("ml_weight", 0.8)),
+                   weights={k: float(v) for k, v in d.get("weights", {}).items()},
+                   missing_p=float(d.get("missing_p", 0.0)))
+
+
 class Detector:
-    """Rules + obfuscation/structure signals + optional ML classifier -> :class:`Verdict`."""
-    def __init__(self, classifier: Classifier | None = None, ml_weight: float = 0.8, max_len: int = 20000):
+    """Rules + obfuscation/structure signals + optional ML classifier -> :class:`Verdict`.
+
+    ``warn_t``/``block_t`` set the labels (clean < warn <= suspicious < block <= injection); ``fusion`` says how rules
+    and ML combine. The defaults reproduce the Step 1-3 detector exactly; frozen values come from ``configs/*.json``.
+    """
+    def __init__(self, classifier: Classifier | None = None, ml_weight: float = 0.8, max_len: int = 20000,
+                 fusion: Fusion | None = None, warn_t: float = WARN_T, block_t: float = BLOCK_T):
+        if not 0.0 <= warn_t <= block_t <= 1.0:
+            raise ValueError("need 0 <= warn_t <= block_t <= 1")
         self.classifier = classifier
         self.ml_weight = ml_weight
         self.max_len = max_len
+        self.fusion = fusion or Fusion(kind="legacy", ml_weight=ml_weight)
+        self.warn_t = warn_t
+        self.block_t = block_t
         self._ml_cache: dict[str, float] = {}
+
+    def label(self, score: float) -> str:
+        """Label for a score under this detector's thresholds."""
+        return _label(score, self.warn_t, self.block_t)
 
     def prime(self, texts: list[str]) -> None:
         """Score many segments with the classifier in one batch (if it has ``predict_proba_batch``).
@@ -146,18 +218,21 @@ class Detector:
             if (inv >= 8) or ("mixed-script-homoglyph" in v.signals and hidden):
                 score = max(score, 0.42)
 
-        # optional ML
+        # optional ML, then fusion
+        v.rule_score = round(min(score, 0.999), 6)
+        p: float | None = None
         if self.classifier is not None and len(norm) > 12:
             try:
                 p = self._ml_cache[norm] if norm in self._ml_cache else float(self.classifier.predict_proba(norm))
                 v.signals.append(f"ml:{p:.2f}")
-                score = _noisy_or([score, p * self.ml_weight]) if p > 0.5 else score
             except Exception as e:  # noqa: BLE001 - a broken optional model must not break scanning (fail open on read)
                 v.signals.append(f"ml:error:{type(e).__name__}")
+        v.ml_prob = p
+        score = self.fusion.combine(score, p, hidden)
 
         v.findings = hits
         v.score = round(min(score, 0.999), 3)
-        v.label = _label(v.score)
+        v.label = self.label(v.score)
         return v
 
     def analyze_segments(self, segments: list[Segment]) -> Verdict:
@@ -167,5 +242,5 @@ class Detector:
         for s in segments:
             sv = self.analyze_text(s.text, s.hidden, s.reasons, s.source)
             total.merge(sv)
-        total.label = _label(total.score)
+        total.label = self.label(total.score)
         return total

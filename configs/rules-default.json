@@ -1,0 +1,31 @@
+{
+  "name": "rules-default",
+  "frozen": "2026-11-23",
+  "thresholds": {
+    "warn": 0.4,
+    "block": 0.7
+  },
+  "fusion": {
+    "kind": "rules_only",
+    "weights": {},
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "provenance": {
+    "fitted_on": "corpus v2 val (eval/step4.py); test never read",
+    "features_sha256": "64bacb0cf228e12a7f95ff25b16228363c4a0bdd237e0956935bcf857f08871d",
+    "targets": "designed thresholds 0.40/0.70 (Steps 1-3)",
+    "val": {
+      "n_attack": 754,
+      "n_benign": 172,
+      "recall_warn": 0.252,
+      "recall_block": 0.1936,
+      "fpr_warn": 0.0,
+      "fpr_block": 0.0
+    }
+  }
+}
