@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pifw"
+version = "0.1.0"
+description = "Prompt-injection firewall for web-browsing LLM agents (EN/AR)"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["anthropic>=0.40"]
+ml = ["scikit-learn", "torch", "transformers", "datasets", "accelerate"]
+dev = ["pytest", "pytest-cov", "ruff"]
+
+[project.scripts]
+pifw = "pifw.__main__:main"
+
+[tool.setuptools]
+packages = ["pifw"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+# explicit selection so results do not change when ruff's defaults change between versions
+select = ["E4", "E7", "E9", "F", "W", "I", "UP", "B", "SIM", "BLE", "S110", "RUF"]
+ignore = [
+    "RUF001", "RUF003",   # ambiguous-unicode: Cyrillic/Greek/Arabic look-alikes are deliberate test data and rule text
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["RUF012"]
