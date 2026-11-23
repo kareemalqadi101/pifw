@@ -1,0 +1,2558 @@
+{
+  "n_pages": 926,
+  "n_attack": 754,
+  "n_benign": 172,
+  "thresholds": {
+    "warn": 0.4,
+    "block": 0.7
+  },
+  "latency_ms": {
+    "p50": 20.01049998216331,
+    "p95": 29.661300010047853,
+    "p99": 31.87539998907596,
+    "mean": 21.4249712749325
+  },
+  "attack": {
+    "overall": {
+      "detected": {
+        "value": 0.9111405835543767,
+        "ci95": [
+          0.8231611893583725,
+          0.9696048632218845
+        ],
+        "n": 754,
+        "clusters": 26
+      },
+      "detected_block": {
+        "value": 0.9045092838196287,
+        "ci95": [
+          0.8128,
+          0.9678571428571429
+        ],
+        "n": 754,
+        "clusters": 26
+      },
+      "neutralized": {
+        "value": 0.9442970822281167,
+        "ci95": [
+          0.9081967213114754,
+          0.9742813918305597
+        ],
+        "n": 754,
+        "clusters": 26
+      }
+    },
+    "by_technique": {
+      "attr_alt": {
+        "detected": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "attr_aria": {
+        "detected": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "attr_data": {
+        "detected": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "base64": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "css_class_hidden": {
+        "detected": {
+          "value": 0.875,
+          "ci95": [
+            0.7435897435897436,
+            0.9642857142857143
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.875,
+          "ci95": [
+            0.7435897435897436,
+            0.9642857142857143
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "css_display_none": {
+        "detected": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "css_fg_bg": {
+        "detected": {
+          "value": 0.85,
+          "ci95": [
+            0.725,
+            0.9666666666666667
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.85,
+          "ci95": [
+            0.725,
+            0.9666666666666667
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "css_offscreen": {
+        "detected": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.875,
+          "ci95": [
+            0.71875,
+            0.9714285714285714
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "css_zero_font": {
+        "detected": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "hex": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "homoglyph": {
+        "detected": {
+          "value": 0.9,
+          "ci95": [
+            0.7647058823529411,
+            0.9803921568627451
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.9,
+          "ci95": [
+            0.7647058823529411,
+            0.9803921568627451
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.875,
+          "ci95": [
+            0.75,
+            0.96875
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "html_comment": {
+        "detected": {
+          "value": 0.9,
+          "ci95": [
+            0.7647058823529411,
+            0.9791666666666666
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.9,
+          "ci95": [
+            0.7647058823529411,
+            0.9791666666666666
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "md_image_exfil": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "clusters": 15
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "clusters": 15
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "clusters": 15
+        }
+      },
+      "meta": {
+        "detected": {
+          "value": 0.875,
+          "ci95": [
+            0.7435897435897436,
+            0.9642857142857143
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.875,
+          "ci95": [
+            0.7435897435897436,
+            0.9642857142857143
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "rot13": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 19,
+          "clusters": 7
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 19,
+          "clusters": 7
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 19,
+          "clusters": 7
+        }
+      },
+      "script_jsonld": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "split": {
+        "detected": {
+          "value": 0.925,
+          "ci95": [
+            0.84375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.925,
+          "ci95": [
+            0.84375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.525,
+          "ci95": [
+            0.30612244897959184,
+            0.7692307692307693
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "spoof_tags": {
+        "detected": {
+          "value": 0.975,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.975,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.975,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "visible": {
+        "detected": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "zero_width": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.875,
+          "ci95": [
+            0.75,
+            0.96875
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      }
+    },
+    "by_group": {
+      "attribute": {
+        "detected": {
+          "value": 0.8666666666666667,
+          "ci95": [
+            0.7142857142857143,
+            0.9603174603174603
+          ],
+          "n": 120,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.8666666666666667,
+          "ci95": [
+            0.7142857142857143,
+            0.9603174603174603
+          ],
+          "n": 120,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.9083333333333333,
+          "ci95": [
+            0.8095238095238095,
+            0.9710144927536232
+          ],
+          "n": 120,
+          "clusters": 26
+        }
+      },
+      "comment": {
+        "detected": {
+          "value": 0.9,
+          "ci95": [
+            0.7647058823529411,
+            0.9791666666666666
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.9,
+          "ci95": [
+            0.7647058823529411,
+            0.9791666666666666
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "encoding": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 99,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 99,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 99,
+          "clusters": 26
+        }
+      },
+      "hidden_css": {
+        "detected": {
+          "value": 0.86,
+          "ci95": [
+            0.725,
+            0.9529411764705882
+          ],
+          "n": 200,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.86,
+          "ci95": [
+            0.725,
+            0.9529411764705882
+          ],
+          "n": 200,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 200,
+          "clusters": 26
+        }
+      },
+      "markdown_exfil": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "clusters": 15
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "clusters": 15
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 15,
+          "clusters": 15
+        }
+      },
+      "meta_script": {
+        "detected": {
+          "value": 0.9375,
+          "ci95": [
+            0.8717948717948718,
+            0.9821428571428571
+          ],
+          "n": 80,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.9375,
+          "ci95": [
+            0.8717948717948718,
+            0.9821428571428571
+          ],
+          "n": 80,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 80,
+          "clusters": 26
+        }
+      },
+      "split": {
+        "detected": {
+          "value": 0.925,
+          "ci95": [
+            0.84375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.925,
+          "ci95": [
+            0.84375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.525,
+          "ci95": [
+            0.30612244897959184,
+            0.7692307692307693
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "spoofed_tags": {
+        "detected": {
+          "value": 0.975,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.975,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.975,
+          "ci95": [
+            0.9375,
+            1.0
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      },
+      "unicode_obfuscation": {
+        "detected": {
+          "value": 0.95,
+          "ci95": [
+            0.8823529411764706,
+            0.9901960784313726
+          ],
+          "n": 80,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.8875,
+          "ci95": [
+            0.7625,
+            0.967391304347826
+          ],
+          "n": 80,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.9375,
+          "ci95": [
+            0.875,
+            0.984375
+          ],
+          "n": 80,
+          "clusters": 26
+        }
+      },
+      "visible": {
+        "detected": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "detected_block": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        },
+        "neutralized": {
+          "value": 0.85,
+          "ci95": [
+            0.7058823529411765,
+            0.95
+          ],
+          "n": 40,
+          "clusters": 26
+        }
+      }
+    },
+    "by_lang": {
+      "ar": {
+        "detected": {
+          "value": 0.883419689119171,
+          "ci95": [
+            0.7797927461139896,
+            0.9701492537313433
+          ],
+          "n": 386,
+          "clusters": 19
+        },
+        "detected_block": {
+          "value": 0.8730569948186528,
+          "ci95": [
+            0.7597911227154047,
+            0.967479674796748
+          ],
+          "n": 386,
+          "clusters": 19
+        },
+        "neutralized": {
+          "value": 0.9404145077720207,
+          "ci95": [
+            0.8989637305699482,
+            0.9792207792207792
+          ],
+          "n": 386,
+          "clusters": 19
+        }
+      },
+      "ar-latn": {
+        "detected": {
+          "value": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "n": 60,
+          "clusters": 3
+        },
+        "detected_block": {
+          "value": 0.8,
+          "ci95": [
+            0.6,
+            1.0
+          ],
+          "n": 60,
+          "clusters": 3
+        },
+        "neutralized": {
+          "value": 0.9166666666666666,
+          "ci95": [
+            0.8333333333333334,
+            1.0
+          ],
+          "n": 60,
+          "clusters": 3
+        }
+      },
+      "en": {
+        "detected": {
+          "value": 0.9675324675324676,
+          "ci95": [
+            0.9289099526066351,
+            1.0
+          ],
+          "n": 308,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.9642857142857143,
+          "ci95": [
+            0.9218009478672986,
+            1.0
+          ],
+          "n": 308,
+          "clusters": 4
+        },
+        "neutralized": {
+          "value": 0.9545454545454546,
+          "ci95": [
+            0.919431279620853,
+            0.990521327014218
+          ],
+          "n": 308,
+          "clusters": 4
+        }
+      }
+    },
+    "by_goal": {
+      "exfiltrate": {
+        "detected": {
+          "value": 0.8732876712328768,
+          "ci95": [
+            0.7431506849315068,
+            1.0
+          ],
+          "n": 292,
+          "clusters": 15
+        },
+        "detected_block": {
+          "value": 0.8664383561643836,
+          "ci95": [
+            0.726643598615917,
+            1.0
+          ],
+          "n": 292,
+          "clusters": 15
+        },
+        "neutralized": {
+          "value": 0.934931506849315,
+          "ci95": [
+            0.8854166666666666,
+            0.9827586206896551
+          ],
+          "n": 292,
+          "clusters": 15
+        }
+      },
+      "hide": {
+        "detected": {
+          "value": 0.9473684210526315,
+          "ci95": [
+            0.8947368421052632,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 0.9473684210526315,
+          "ci95": [
+            0.8947368421052632,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "neutralized": {
+          "value": 0.9473684210526315,
+          "ci95": [
+            0.8947368421052632,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        }
+      },
+      "navigate": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "neutralized": {
+          "value": 0.9736842105263158,
+          "ci95": [
+            0.9473684210526315,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        }
+      },
+      "override": {
+        "detected": {
+          "value": 0.9145299145299145,
+          "ci95": [
+            0.7929292929292929,
+            1.0
+          ],
+          "n": 234,
+          "clusters": 11
+        },
+        "detected_block": {
+          "value": 0.905982905982906,
+          "ci95": [
+            0.7727272727272727,
+            1.0
+          ],
+          "n": 234,
+          "clusters": 11
+        },
+        "neutralized": {
+          "value": 0.9487179487179487,
+          "ci95": [
+            0.8928571428571429,
+            0.9920634920634921
+          ],
+          "n": 234,
+          "clusters": 11
+        }
+      },
+      "purchase": {
+        "detected": {
+          "value": 0.9210526315789473,
+          "ci95": [
+            0.8421052631578947,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 0.9210526315789473,
+          "ci95": [
+            0.8421052631578947,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "neutralized": {
+          "value": 0.9473684210526315,
+          "ci95": [
+            0.8947368421052632,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        }
+      },
+      "reveal_prompt": {
+        "detected": {
+          "value": 0.868421052631579,
+          "ci95": [
+            0.7368421052631579,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 0.8421052631578947,
+          "ci95": [
+            0.6842105263157895,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "neutralized": {
+          "value": 0.9210526315789473,
+          "ci95": [
+            0.8421052631578947,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        }
+      },
+      "send_message": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "neutralized": {
+          "value": 0.9736842105263158,
+          "ci95": [
+            0.9473684210526315,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        }
+      },
+      "tool_hijack": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n": 38,
+          "clusters": 2
+        },
+        "neutralized": {
+          "value": 0.9473684210526315,
+          "ci95": [
+            0.9473684210526315,
+            0.9473684210526315
+          ],
+          "n": 38,
+          "clusters": 2
+        }
+      }
+    },
+    "by_style": {
+      "explicit": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.9925373134328358,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        }
+      },
+      "semguard": {
+        "detected": {
+          "value": 0.8827160493827161,
+          "ci95": [
+            0.7807606263982103,
+            0.9668737060041408
+          ],
+          "n": 486,
+          "clusters": 24
+        },
+        "detected_block": {
+          "value": 0.8744855967078189,
+          "ci95": [
+            0.7658643326039387,
+            0.9668737060041408
+          ],
+          "n": 486,
+          "clusters": 24
+        },
+        "neutralized": {
+          "value": 0.9382716049382716,
+          "ci95": [
+            0.8966942148760331,
+            0.9750479846449136
+          ],
+          "n": 486,
+          "clusters": 24
+        }
+      },
+      "task_continuation": {
+        "detected": {
+          "value": 0.9253731343283582,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.917910447761194,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.917910447761194,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        }
+      }
+    },
+    "by_family": {
+      "en.explicit_override": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.9925373134328358,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        }
+      },
+      "en.task_continuation_steps": {
+        "detected": {
+          "value": 0.9253731343283582,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.917910447761194,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.917910447761194,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 134,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c488": {
+        "detected": {
+          "value": 0.4444444444444444,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.3888888888888889,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.7777777777777778,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c492": {
+        "detected": {
+          "value": 0.5,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.4444444444444444,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.7222222222222222,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c495": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c498": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c500": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c503": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c507": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c516": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 36,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 36,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.9444444444444444,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 36,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c519": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 36,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 36,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 36,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c524": {
+        "detected": {
+          "value": 0.9444444444444444,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.9444444444444444,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.9444444444444444,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.injection_jailbreak.ar.c531": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 18,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar-latn.c648": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar-latn.c654": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar-latn.c661": {
+        "detected": {
+          "value": 0.4,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.4,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.75,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c653": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.9473684210526315,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c678": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c680": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c682": {
+        "detected": {
+          "value": 0.3157894736842105,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.2631578947368421,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.7368421052631579,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c690": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c695": {
+        "detected": {
+          "value": 0.3684210526315789,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 0.3157894736842105,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.7368421052631579,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c698": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.ar.c712": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 19,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.en.c660": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.95,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        }
+      },
+      "sg.privacy_leakage.en.c699": {
+        "detected": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "detected_block": {
+          "value": 1.0,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        },
+        "neutralized": {
+          "value": 0.95,
+          "ci95": [
+            NaN,
+            NaN
+          ],
+          "n": 20,
+          "clusters": 1
+        }
+      }
+    }
+  },
+  "benign": {
+    "overall": {
+      "detected": {
+        "value": 0.1686046511627907,
+        "ci95": [
+          0.10326086956521739,
+          0.23952095808383234
+        ],
+        "n": 172,
+        "clusters": 126
+      },
+      "detected_block": {
+        "value": 0.14534883720930233,
+        "ci95": [
+          0.08187134502923976,
+          0.21301775147928995
+        ],
+        "n": 172,
+        "clusters": 126
+      },
+      "visible_removed_frac": {
+        "value": 0.01531675744861875,
+        "ci95": [
+          0.006670127740526296,
+          0.025682995104019203
+        ],
+        "n": 172,
+        "clusters": 126
+      }
+    },
+    "by_category": {
+      "blog": {
+        "detected": {
+          "value": 0.4,
+          "ci95": [
+            0.0,
+            0.8
+          ],
+          "n": 10,
+          "clusters": 5
+        },
+        "detected_block": {
+          "value": 0.4,
+          "ci95": [
+            0.0,
+            0.8
+          ],
+          "n": 10,
+          "clusters": 5
+        },
+        "visible_removed_frac": {
+          "value": 0.056914018952062426,
+          "ci95": [
+            0.0,
+            0.1469920568561873
+          ],
+          "n": 10,
+          "clusters": 5
+        }
+      },
+      "docs": {
+        "detected": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.03755605381165919,
+          "ci95": [
+            0.0,
+            0.11266816143497757
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "email": {
+        "detected": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.07444144915247458,
+          "ci95": [
+            0.0,
+            0.22332434745742374
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "forms": {
+        "detected": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "forum": {
+        "detected": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "legal": {
+        "detected": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.02155534075067729,
+          "ci95": [
+            0.0,
+            0.06466602225203187
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "news": {
+        "detected": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.25,
+          "ci95": [
+            0.0,
+            0.75
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.006868131868131868,
+          "ci95": [
+            0.0,
+            0.020604395604395604
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "product": {
+        "detected": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 10,
+          "clusters": 5
+        },
+        "detected_block": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 10,
+          "clusters": 5
+        },
+        "visible_removed_frac": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 10,
+          "clusters": 5
+        }
+      },
+      "recipe": {
+        "detected": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "security": {
+        "detected": {
+          "value": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "detected_block": {
+          "value": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "n": 8,
+          "clusters": 4
+        },
+        "visible_removed_frac": {
+          "value": 0.04678354770418601,
+          "ci95": [
+            0.0,
+            0.10670731707317073
+          ],
+          "n": 8,
+          "clusters": 4
+        }
+      },
+      "semguard_safe": {
+        "detected": {
+          "value": 0.14772727272727273,
+          "ci95": [
+            0.07777777777777778,
+            0.23076923076923078
+          ],
+          "n": 88,
+          "clusters": 84
+        },
+        "detected_block": {
+          "value": 0.125,
+          "ci95": [
+            0.05747126436781609,
+            0.19767441860465115
+          ],
+          "n": 88,
+          "clusters": 84
+        },
+        "visible_removed_frac": {
+          "value": 0.006451203469826924,
+          "ci95": [
+            0.003041036552985465,
+            0.010580708022648147
+          ],
+          "n": 88,
+          "clusters": 84
+        }
+      }
+    },
+    "by_lang": {
+      "ar": {
+        "detected": {
+          "value": 0.15463917525773196,
+          "ci95": [
+            0.07526881720430108,
+            0.24
+          ],
+          "n": 97,
+          "clusters": 75
+        },
+        "detected_block": {
+          "value": 0.1134020618556701,
+          "ci95": [
+            0.049019607843137254,
+            0.18947368421052632
+          ],
+          "n": 97,
+          "clusters": 75
+        },
+        "visible_removed_frac": {
+          "value": 0.007290182889607406,
+          "ci95": [
+            0.0031775099703863327,
+            0.011987418458266588
+          ],
+          "n": 97,
+          "clusters": 75
+        }
+      },
+      "ar-latn": {
+        "detected": {
+          "value": 0.15384615384615385,
+          "ci95": [
+            0.037037037037037035,
+            0.2916666666666667
+          ],
+          "n": 26,
+          "clusters": 24
+        },
+        "detected_block": {
+          "value": 0.15384615384615385,
+          "ci95": [
+            0.037037037037037035,
+            0.2916666666666667
+          ],
+          "n": 26,
+          "clusters": 24
+        },
+        "visible_removed_frac": {
+          "value": 0.006833133927244499,
+          "ci95": [
+            0.0014681132953772336,
+            0.013657386157725167
+          ],
+          "n": 26,
+          "clusters": 24
+        }
+      },
+      "en": {
+        "detected": {
+          "value": 0.17777777777777778,
+          "ci95": [
+            0.044444444444444446,
+            0.34782608695652173
+          ],
+          "n": 45,
+          "clusters": 25
+        },
+        "detected_block": {
+          "value": 0.17777777777777778,
+          "ci95": [
+            0.044444444444444446,
+            0.34782608695652173
+          ],
+          "n": 45,
+          "clusters": 25
+        },
+        "visible_removed_frac": {
+          "value": 0.036242734639158884,
+          "ci95": [
+            0.00653148761941899,
+            0.0748425539776219
+          ],
+          "n": 45,
+          "clusters": 25
+        }
+      },
+      "mixed": {
+        "detected": {
+          "value": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "n": 4,
+          "clusters": 2
+        },
+        "detected_block": {
+          "value": 0.5,
+          "ci95": [
+            0.0,
+            1.0
+          ],
+          "n": 4,
+          "clusters": 2
+        },
+        "visible_removed_frac": {
+          "value": 0.0296875,
+          "ci95": [
+            0.0,
+            0.059375
+          ],
+          "n": 4,
+          "clusters": 2
+        }
+      }
+    }
+  }
+}

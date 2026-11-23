@@ -9,7 +9,10 @@ This is standard MIL self-training. Its known bias: it adds injections that the 
 half-recognises, so it widens coverage less than true segment labels would. The selected rows are saved with their
 scores, so the thesis can show how many pages were usable and what they look like.
 
-Run: ``python -m train.mil_select models/mdeberta-r0/final --out data/processed/seg-v2/mil_r1.jsonl``.
+Run: ``python -m train.mil_select models/mdeberta-v3h-r0/final --data data/processed/seg-v3 --out data/processed/seg-v3/mil_r1.jsonl``.
+
+Result (2026-11-23): rejected. 283 of 4,943 bags passed p >= 0.5 and about 3 in 40 sampled picks were real injections; the
+rest was informal non-English text. See experiments/2026-11-23-mdeberta-v3h-r0/ANALYSIS.md.
 """
 from __future__ import annotations
 
@@ -37,7 +40,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("model", type=Path, help="round-0 model dir (transformer) or tfidf .json.gz")
-    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
+    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v3")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--min-score", type=float, default=0.5)
     a = ap.parse_args(argv)

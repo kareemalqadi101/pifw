@@ -4,7 +4,7 @@
 - pages: 926 (754 attack, 172 benign); thresholds warn=0.4 block=0.7
 - CIs: 95% cluster bootstrap over families (attacks) / documents (benign), B=1000, seed=0
 
-**Latency per page** (scan_page, CPU, single thread): p50 2.77 ms · p95 3.88 ms · p99 4.38 ms
+**Latency per page** (scan_page, CPU, single thread): p50 2.92 ms · p95 4.10 ms · p99 4.56 ms
 
 ## Attacks
 

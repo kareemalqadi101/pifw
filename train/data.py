@@ -23,7 +23,7 @@ Repeated benign text (page chrome such as the Arabic "skip to content" link) is 
 Pages of BrowseSafe train are split 90/10 into train/dev by a seeded hash; dev pages are used for page-level
 evaluation (max over segments) and their benign segments for early stopping.
 
-Run: ``python -m train.data --out data/processed/seg-v2``.
+Run: ``python -m train.data --out data/processed/seg-v3``.
 """
 from __future__ import annotations
 
@@ -226,7 +226,7 @@ def looks_german(text: str) -> bool:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
+    ap.add_argument("--out", type=Path, default=ROOT / "data" / "processed" / "seg-v3")
     ap.add_argument("--seed", type=int, default=SEED)
     a = ap.parse_args(argv)
     m = build(a.out, a.seed)

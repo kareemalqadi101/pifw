@@ -26,6 +26,8 @@ can fail:
 > `experiments/2026-11-23-rules-baseline-test/ANALYSIS.md` for CIs, caveats and the error analysis.
 > Arabic attacks: corpus v2 adds pages built from the public SemGuard dataset (Arabic, Arabizi; CC-BY-4.0). On its
 > val split the rules detect 15.8% and almost nothing from the text itself, which is the gap the learned layer must close.
+> Learned layer (Step 3, **val only**, thresholds not yet calibrated): rules + fine-tuned mDeBERTa detect 91.1% of v2 val
+> attack pages at 16.9% benign FPR (rules alone: 25.2% / 0%). See `experiments/2026-11-23-mdeberta-v3h-r0/ANALYSIS.md`.
 
 ## Architecture
 
@@ -85,6 +87,23 @@ prompt_part = Firewall.spotlight(res.safe_text)                     # give the a
 d = fw.check_tool_call("send_email", {"to": "attacker@evil.example"})
 if d.action != "allow":                                             # treat "confirm" as blocked when headless
     ...
+```
+
+## Learned classifier (optional)
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cu128    # CUDA build; CPU build also works, slowly
+pip install -e ".[ml,data]"
+make ml-data && make tfidf && make mdeberta      # or run the python -m train.* commands listed in the Makefile
+```
+
+```python
+from pifw import Firewall
+from pifw.detector import Detector
+from pifw.ml import TfidfClassifier, TransformerClassifier
+clf = TransformerClassifier("models/mdeberta-v3h-r0/final")      # GPU if available; ONNX on CPU if model.onnx exists
+# clf = TfidfClassifier("models/tfidf-v3h-r0/tfidf.json.gz")     # stdlib only, ~4 ms per page on CPU
+fw = Firewall(detector=Detector(classifier=clf))                 # a page's segments are scored in one batch
 ```
 
 ## CLI

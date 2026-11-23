@@ -1,0 +1,17 @@
+{
+  "name": "rules-mdeberta-v3h-v2-val",
+  "config": "rules_ml",
+  "split": "val",
+  "corpus": "eval/corpus/v2",
+  "manifest_sha256": "7b283ce4dba18d3f578bea2674e2e1bf6cc0bfe1d573ec138b6ee47643a7e387",
+  "python": "3.12.10",
+  "date": "2026-11-23",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "model": "mdeberta-v3h-r0/final",
+  "model_sha256": "7a940992d196ece6e6f66fc7406842e64b34c820067f881e970da10df2b11053"
+}

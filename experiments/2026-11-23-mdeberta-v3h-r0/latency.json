@@ -1,0 +1,66 @@
+{
+  "onnx_file_mb": 1064.5,
+  "onnx_vs_torch_max_abs_diff": 3.49879264831543e-05,
+  "onnx_vs_torch_label_flips@0.5": 0,
+  "n_segments": 512,
+  "cpu_threads": 14,
+  "latency": {
+    "torch_cpu_fp32": [
+      {
+        "batch": 1,
+        "calls": 128,
+        "p50_ms": 67.56,
+        "p95_ms": 130.1,
+        "ms_per_segment": 164.874
+      },
+      {
+        "batch": 32,
+        "calls": 16,
+        "p50_ms": 2742.43,
+        "p95_ms": 16162.03,
+        "ms_per_segment": 122.052
+      }
+    ],
+    "onnx_cpu_fp32": [
+      {
+        "batch": 1,
+        "calls": 128,
+        "p50_ms": 21.02,
+        "p95_ms": 63.37,
+        "ms_per_segment": 117.132
+      },
+      {
+        "batch": 32,
+        "calls": 16,
+        "p50_ms": 2485.6,
+        "p95_ms": 16254.54,
+        "ms_per_segment": 118.29
+      }
+    ],
+    "torch_cuda_fp16": [
+      {
+        "batch": 1,
+        "calls": 128,
+        "p50_ms": 17.81,
+        "p95_ms": 26.93,
+        "ms_per_segment": 20.908
+      },
+      {
+        "batch": 32,
+        "calls": 16,
+        "p50_ms": 60.2,
+        "p95_ms": 371.97,
+        "ms_per_segment": 2.805
+      },
+      {
+        "batch": 128,
+        "calls": 4,
+        "p50_ms": 130.6,
+        "p95_ms": 431.18,
+        "ms_per_segment": 1.849
+      }
+    ]
+  },
+  "cuda_fp16_vs_fp32_max_abs_diff": 0.008599519729614258,
+  "gpu": "NVIDIA GeForce RTX 3070 Ti Laptop GPU"
+}

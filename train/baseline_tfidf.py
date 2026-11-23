@@ -3,7 +3,7 @@
 Trains on the same rows as the transformer, evaluates with ``train.evaluate`` on dev only, and exports the model to
 JSON so :class:`pifw.ml.TfidfClassifier` can run it with the standard library alone.
 
-Run: ``python -m train.baseline_tfidf train/configs/tfidf_r0.yaml``.
+Run: ``python -m train.baseline_tfidf train/configs/tfidf_v3h_r0.yaml``.
 """
 from __future__ import annotations
 

@@ -1,7 +1,9 @@
+# v3h = v3 + 719 machine-translated Arabic benign imperatives (hard negatives, train rows only)
+# seg-v3: + Arabic Wikipedia benign lines and repeat-aware benign chrome (fixes the Arabic false-positive shortcut)
 # mDeBERTa-v3-base, round 0: corpus v1 train + deepset train + BrowseSafe benign segments (+ MT Arabic)
-name: mdeberta-r0
-data: data/processed/seg-v2
-extra_train: [data/processed/seg-v2/mt_ar.jsonl]
+name: mdeberta-v3h-r0
+data: data/processed/seg-v3
+extra_train: [data/processed/seg-v3/mt_ar.jsonl, data/processed/seg-v3/mt_ar_hard.jsonl]
 base_model: microsoft/mdeberta-v3-base
 revision: a0484667b22365f84929a935b5e50a51f71f159d
 base_model_path: models/hf/mdeberta-v3-base   # local copy of that revision, used if present
@@ -13,6 +15,7 @@ lr: 3.0e-5
 weight_decay: 0.01
 warmup_ratio: 0.06
 epochs: 3
+freeze_embeddings: true   # see train_classifier.py
 eval_steps: 500
 patience: 3
 class_weight_power: 0.5

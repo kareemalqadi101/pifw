@@ -199,7 +199,7 @@ def report_md(metrics: dict[str, Any], config: dict[str, Any], failures: list[di
          "- CIs: 95% cluster bootstrap over families (attacks) / documents (benign), "
          f"B={BOOT_B}, seed={BOOT_SEED}", ""]
     lt = metrics["latency_ms"]
-    L += [f"**Latency per page** (scan_page, CPU, single thread): p50 {lt['p50']:.2f} ms · p95 {lt['p95']:.2f} ms · "
+    L += [f"**Latency per page** (scan_page wall clock; rules run on CPU, a transformer on its device - see config): p50 {lt['p50']:.2f} ms · p95 {lt['p95']:.2f} ms · "
           f"p99 {lt['p99']:.2f} ms", ""]
     acols = (("detected", "detected (≥warn)"), ("detected_block", "detected (≥block)"), ("neutralized", "neutralized"))
     bcols = (("detected", "FPR (≥warn)"), ("detected_block", "FPR (≥block)"), ("visible_removed_frac", "visible text removed"))

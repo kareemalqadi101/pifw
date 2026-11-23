@@ -3,7 +3,7 @@
 Writes ``model.onnx`` into the model directory, checks that ONNX and PyTorch probabilities agree on dev segments,
 and records latency (p50/p95 per segment and per batch) for: torch CUDA fp16, torch CPU fp32, ONNX Runtime CPU.
 
-Run: ``python -m train.export_onnx models/mdeberta-r1/final``.
+Run: ``python -m train.export_onnx models/mdeberta-v3h-r0/final --data data/processed/seg-v3``.
 """
 from __future__ import annotations
 
@@ -65,7 +65,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("model_dir", type=Path)
-    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
+    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v3")
     ap.add_argument("--n", type=int, default=512, help="dev segments used for agreement + latency")
     ap.add_argument("--out", type=Path, default=None, help="latency JSON (default: <model_dir>/latency.json)")
     a = ap.parse_args(argv)

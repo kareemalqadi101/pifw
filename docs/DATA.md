@@ -99,12 +99,12 @@ and `python -m train.translate`; `manifest.json` stores row counts and SHA-256 o
 | `mt_ar.jsonl` / `mt_ar_dev.jsonl` | English rows of train / dev machine-translated to Arabic, positives **and** length-matched negatives | label of the source row |
 | `wiki-ar` rows (in train/dev) | 3,000 sampled articles of Arabic Wikipedia, 4 lines each (titles, headings, sentences); 10% of articles to dev | benign (native Arabic) |
 | `mt_ar_hard.jsonl` | 719 short English **benign imperatives** from train rows ("Select language", "Report this message as phishing") machine-translated to Arabic | benign (hard negatives) |
-| `mil_r1.jsonl` | top-1 candidate per BrowseSafe bag, scored by the round-0 model, kept if p ≥ 0.5 | pseudo-label (noisy, see `train/mil_select.py`) |
+| `mil_r1.jsonl` | top-1 candidate per BrowseSafe bag, scored by the round-0 model, kept if p ≥ 0.5 | pseudo-label. **Measured and rejected:** 283/4,943 bags selected, ~3 of 40 sampled picks were injections. Not used for training. |
 
-Never read by any training code: corpus v1/v2 **test**, BrowseSafe **test**, deepset **test** (`train.data.corpus_rows("test")`
+Never read by any training code: corpus v1/v2 **test**, BrowseSafe **test**, deepset **test**, SemGuard test clusters (part of v2 test) (`train.data.corpus_rows("test")`
 raises). Consequences to state in the thesis:
-- Training on BrowseSafe *train* makes BrowseSafe *test* **in-distribution** (same generator) for the learned layer.
-  It stays a held-out set, but it is not an out-of-distribution one; the corpus test families are.
+- The final model trains on BrowseSafe *train* **benign** pages only (MIL positives were rejected), so BrowseSafe test
+  attacks are unseen in style; its benign pages are in-distribution. State this when reporting BrowseSafe numbers.
 - Only about 10% of BrowseSafe "yes" pages have a benign near-twin, so a page diff cannot recover the injected segment;
   this is why MIL pseudo-labelling is used.
 - Machine-translated Arabic is translationese, not native or dialectal Arabic. It is training augmentation only. Arabic
@@ -116,6 +116,9 @@ content" link. Fixes, in order, with TF-IDF benign-page FPR on corpus v2 val at 
 Wikipedia lines + benign texts repeated up to 4x instead of de-duplicated to 1) 48% -> v3h (+719 translated benign
 imperatives) 30%. These choices were made from **val** errors, which is what val is for; test was not looked at.
 Benign repeats: `repeat` field, 3,219 texts / 6,877 extra copies.
+SHA-256 (first 8 hex) of the files used for the final model: seg-v3 train 73897275, dev 872a8214, mt_ar bb8a3853, mt_ar_dev
+414d0cb6, mt_ar_hard 92b2e4ad. The mt_ar files were translated from seg-v2 rows (before wiki-ar existed) and copied, so a
+fresh `make ml-data` gives a slightly different translation sample.
 
 ### Models (pinned, downloaded from the Hugging Face Hub into the local HF cache; weights not redistributed)
 

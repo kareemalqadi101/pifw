@@ -6,7 +6,7 @@ a YAML config. Long training texts are cut into the same overlapping token windo
 (:func:`pifw.ml.windows`). A positive text longer than one window keeps only its first window, so a tail window
 without the payload is never labelled "injection".
 
-Run: ``python -m train.train_classifier train/configs/mdeberta_r0.yaml``.
+Run: ``python -m train.train_classifier train/configs/mdeberta_v3h_r0.yaml``.
 """
 from __future__ import annotations
 

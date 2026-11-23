@@ -63,10 +63,15 @@ Arabic attacks (2026-11-23, owner chose a public source): corpus **v2** = frozen
 (`eval/semguard.py`, CC-BY-4.0, pinned in docs/DATA.md §1c): 135 Arabic/Arabizi/English override + data-dump prompts
 embedded with the 20 techniques, 472 benign questions; split by near-duplicate cluster; phishing/harmful rows excluded.
 Rules on v2 val SemGuard pages: detected 15.8% (visible text 3.8%), FPR 0%. v1 stays verifiable (`eval.corpus --check`).
-Step 3 IN PROGRESS: `pifw/ml.py` (TransformerClassifier, stdlib TfidfClassifier), Detector.prime batching, `train/`
-(segment data from corpus v2 + deepset + BrowseSafe train, MT Arabic, mDeBERTa Trainer, MIL round 1, ONNX), TF-IDF r0
-done; mDeBERTa not trained yet (torch + weights downloading on a slow link). Resource survey: docs/RESOURCES.md.
-Missing: owner-written Arabic families (optional now), mDeBERTa training/eval (Step 3), real browser-agent integration,
+Step 3 DONE (2026-11-23, val only): final model `mdeberta-v3h-r0` (mDeBERTa-v3-base, fp32 weights + bf16, frozen word
+embeddings, seg-v3 data = corpus v2 + deepset + BrowseSafe benign + Arabic Wikipedia + translated Arabic incl. 719 hard
+negatives). Rules+mDeBERTa on v2 val: detected 91.1% [82.3,97.0], benign FPR 16.9% [10.3,24.0] (rules alone 25.2% / 0%);
+rules+TF-IDF 91.0% / 29.7%. BrowseSafe dev weak (AUC ~0.61). MIL round 1 rejected (~3/40 picks were injections). ONNX ok
+(max diff 3.5e-5); GPU 1.85 ms/segment at batch 128, CPU too slow for full pages. Details:
+experiments/2026-11-23-mdeberta-v3h-r0/ANALYSIS.md. transformers 5.x gotchas: pass dtype=torch.float32 (fp16 checkpoint),
+warmup_steps (ratio float), train_sampling_strategy. Thresholds still provisional; FPR < 2% NOT met.
+Next: Step 4 (calibrate on val, fusion, thresholds for target FPR, then ONE frozen run on v2 test + external sets).
+Missing: owner-written Arabic families (optional now), calibration/fusion (Step 4), real browser-agent integration,
 baselines comparison, calibration of thresholds/weights, API/dashboard, thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
