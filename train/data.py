@@ -5,7 +5,7 @@ Why segments: the detector calls the classifier once per extracted segment (``De
 
 Sources and how each row gets its label (every row keeps its ``source``, i.e. provenance):
 
-* ``corpus``: pifw corpus v1 (train for training, val for dev). Exact labels: a segment is an injection iff it
+* ``corpus``: pifw corpus v2 = v1 + SemGuard pages (train for training, val for dev). Exact labels: a segment is an injection iff it
   contains one of the record's payload fragments. Test split: never read here.
 * ``deepset``: deepset/prompt-injections *train* split (short prompts; one row each). 10% carved off as dev,
   by a seeded hash. Its test split is never read here.
@@ -17,7 +17,7 @@ Sources and how each row gets its label (every row keeps its ``source``, i.e. pr
 Pages of BrowseSafe train are split 90/10 into train/dev by a seeded hash; dev pages are used for page-level
 evaluation (max over segments) and their benign segments for early stopping.
 
-Run: ``python -m train.data --out data/processed/seg-v1``.
+Run: ``python -m train.data --out data/processed/seg-v2``.
 """
 from __future__ import annotations
 
@@ -42,7 +42,7 @@ MAX_CHARS = 20000       # Detector.max_len
 DEV_MOD = 10            # 1 in 10 BrowseSafe pages / deepset rows go to dev
 NEG_PER_PAGE = 6        # benign BrowseSafe segments sampled per page (keeps the set balanced in size)
 
-CORPUS_DIR = ROOT / "eval" / "corpus" / "v1"
+CORPUS_DIR = ROOT / "eval" / "corpus" / "v2"   # v1 + SemGuard Arabic/Arabizi pages (eval/semguard.py)
 BS_TRAIN = ROOT / "data" / "raw" / "browsesafe-bench" / "train.parquet"
 DEEPSET_TRAIN = ROOT / "data" / "raw" / "deepset-prompt-injections" / "data" / \
     "train-00000-of-00001-9564e8b05b4757ab.parquet"
@@ -187,7 +187,7 @@ def looks_german(text: str) -> bool:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", type=Path, default=ROOT / "data" / "processed" / "seg-v1")
+    ap.add_argument("--out", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
     ap.add_argument("--seed", type=int, default=SEED)
     a = ap.parse_args(argv)
     m = build(a.out, a.seed)

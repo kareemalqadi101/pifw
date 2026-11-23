@@ -59,7 +59,14 @@ write them). Rules-only baseline on TEST: detected 32.8% [26.9,44.0], neutralize
 (security/docs), p95 4.1 ms. Error analysis (train+val only) in experiments/2026-11-23-rules-baseline-test/ANALYSIS.md.
 External sets BrowseSafe-Bench + deepset downloaded (data/raw/, pinned in docs/DATA.md), held out until Step 4 freezes.
 NEVER tune on the v1 test split or the external test sets.
-Missing: Arabic attack families (owner), ML classifier (Step 3, next), real browser-agent integration,
+Arabic attacks (2026-11-23, owner chose a public source): corpus **v2** = frozen v1 + SemGuard-Dataset pages
+(`eval/semguard.py`, CC-BY-4.0, pinned in docs/DATA.md §1c): 135 Arabic/Arabizi/English override + data-dump prompts
+embedded with the 20 techniques, 472 benign questions; split by near-duplicate cluster; phishing/harmful rows excluded.
+Rules on v2 val SemGuard pages: detected 15.8% (visible text 3.8%), FPR 0%. v1 stays verifiable (`eval.corpus --check`).
+Step 3 IN PROGRESS: `pifw/ml.py` (TransformerClassifier, stdlib TfidfClassifier), Detector.prime batching, `train/`
+(segment data from corpus v2 + deepset + BrowseSafe train, MT Arabic, mDeBERTa Trainer, MIL round 1, ONNX), TF-IDF r0
+done; mDeBERTa not trained yet (torch + weights downloading on a slow link). Resource survey: docs/RESOURCES.md.
+Missing: owner-written Arabic families (optional now), mDeBERTa training/eval (Step 3), real browser-agent integration,
 baselines comparison, calibration of thresholds/weights, API/dashboard, thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

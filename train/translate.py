@@ -98,7 +98,7 @@ def build(data_dir: Path, seed: int = 0) -> dict[str, int]:
 def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v1")
+    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
     a = ap.parse_args(argv)
     print(build(a.data))
     return 0

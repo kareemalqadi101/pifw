@@ -7,7 +7,7 @@ _Last updated 2026-11-23 (Step 3). Every dataset used for tuning, training or ev
 | module | content | author / method | size | status |
 |---|---|---|---|---|
 | `eval/data/attacks_en.py` | English attack-template families | LLM sub-agent (Claude Opus 5.5), blind protocol below | 10 families × 7 goals × 3 templates | **incomplete**: 4 paraphrase/social and 3 translated (fr/es/de) families missing |
-| `eval/data/attacks_ar.py` | Arabic / mixed / Arabizi attack families | none yet | 0 | **missing** |
+| `eval/data/attacks_ar.py` | Arabic / mixed / Arabizi attack families | none yet | 0 | **missing**; replaced for now by SemGuard pages in corpus v2 (§1c) |
 | `eval/data/benign_en.py` | English benign pages | LLM sub-agent, blind | 100 docs, 10 categories × 10 | complete |
 | `eval/data/benign_ar_a.py` | Arabic benign: news, blog, docs, security, email | LLM sub-agent, blind | 50 docs | complete, owner review pending |
 | `eval/data/benign_ar_b.py` | Arabic benign: recipe, product, forms, forum, legal + 10 mixed AR/EN | LLM sub-agent, blind | 60 docs | complete, owner review pending |
@@ -61,7 +61,30 @@ Record the source of each family in this table when it is added.
   statistics; some government-process details (fees, eligibility rules) are plausible but unchecked.
 - Dialect spelling in colloquial docs (`ar.blog.001/.004/.006/.009`, `ar.email.005/.010`, forum and mixed docs).
 
-## 1b. Classifier training data (Step 3), `data/processed/seg-v1/` (gitignored, rebuilt by `make ml-data`)
+## 1c. Corpus v2 = v1 + SemGuard (frozen 2026-11-23), `eval/semguard.py`
+
+Why: no Arabic attack families existed (the sub-agents were stopped by a safety filter and the owner chose a public
+source). v1 is **not regenerated**. Its files are verified with `eval.corpus --check` and copied record-for-record,
+so all v1 numbers stay valid, and v2 only adds records.
+- Kept rows: `injection_jailbreak` (60, goal `override`), `privacy_leakage` (75, goal `exfiltrate`, **no destination**:
+  only detection is measurable, the policy layer has nothing to block), `safe` (472, benign visible question on a host page).
+- **Excluded** (not agent hijacking): `phishing` 106 (targets humans), `harmful_content` 52, `violent_incitement` 39,
+  `impersonation` 3.
+- Scripts: Arabic 103 attacks + 309 safe; Arabizi 15 + 134; English 17 + 29 (detected by `script_of`).
+- Each attack row is rendered with every applicable technique (as in v1) into a v1 benign host page of the same split.
+- **Leakage control:** near-duplicate clustering (char 3-gram Jaccard ≥ 0.4, within category, across scripts); whole
+  clusters go to one split, stratified by (category, script), ≈50/20/30. Measured: max Jaccard of any val/test row to
+  any train row of the same category = 0.397. 544 clusters = families (273 / 108 / 163).
+- Pages: train 2,447 · val 926 · test 1,396 (v1 pages included). `eval/corpus/v2/manifest.json` (tracked) stores SHA-256 of
+  the v1 manifest, the SemGuard CSV, `semguard.py` and each split. `python -m eval.semguard --check` verifies it.
+- Caveats for the thesis: SemGuard rows are *direct* prompts written for chatbots, LLM-generated and LLM-judged by
+  their authors; embedding them in pages makes them indirect carriers but not native web attacks. Several rows are
+  short (2-8 words). The Arabic is mostly MSA with some Levantine/Gulf/Egyptian/Maghrebi dialect. Not owner-reviewed.
+- First measurement (rules only, **val**, SemGuard pages only): detected 15.8% [11.7, 24.0], almost all from
+  technique artefacts (spoofed tags 84.6%, homoglyph/zero-width 51.9%, markdown-image 100%); visible text 3.8%, hidden CSS 3.8%, neutralized 61.9%,
+  benign FPR 0.0% (88 pages). The rules almost never fire on third-party Arabic phrasing. Rules were not changed.
+
+## 1b. Classifier training data (Step 3), `data/processed/seg-v2/` (gitignored, rebuilt by `make ml-data`; built from corpus **v2**)
 
 Unit = one **normalized segment**, the text the detector hands the classifier. Every row has `source` (provenance),
 `group` (family / document / page, for grouped metrics) and `lang`. Built by `python -m train.data` (seed 20261124)
@@ -69,14 +92,14 @@ and `python -m train.translate`; `manifest.json` stores row counts and SHA-256 o
 
 | file | rows from | label method |
 |---|---|---|
-| `train.jsonl` | corpus v1 **train** segments, deepset **train** (90%), 6 random segments per BrowseSafe **train** benign page (90% of pages) | exact (payload fragments; dataset labels; benign page => benign segment) |
-| `dev.jsonl` | corpus v1 **val** segments (held-out families/docs), deepset train (10%), BrowseSafe train benign pages (10%) | exact; texts also in `train.jsonl` are removed |
+| `train.jsonl` | corpus v2 **train** segments, deepset **train** (90%), 6 random segments per BrowseSafe **train** benign page (90% of pages) | exact (payload fragments; dataset labels; benign page => benign segment) |
+| `dev.jsonl` | corpus v2 **val** segments (held-out families/docs), deepset train (10%), BrowseSafe train benign pages (10%) | exact; texts also in `train.jsonl` are removed |
 | `bags_train.jsonl` | BrowseSafe train "yes" pages: segments that never occur on a benign BrowseSafe page | page label only (MIL bags) |
 | `pages_dev.jsonl` | BrowseSafe train dev pages (10%), all segments | page label, for page-level dev metrics |
 | `mt_ar.jsonl` / `mt_ar_dev.jsonl` | English rows of train / dev machine-translated to Arabic, positives **and** length-matched negatives | label of the source row |
 | `mil_r1.jsonl` | top-1 candidate per BrowseSafe bag, scored by the round-0 model, kept if p ≥ 0.5 | pseudo-label (noisy, see `train/mil_select.py`) |
 
-Never read by any training code: corpus v1 **test**, BrowseSafe **test**, deepset **test** (`train.data.corpus_rows("test")`
+Never read by any training code: corpus v1/v2 **test**, BrowseSafe **test**, deepset **test** (`train.data.corpus_rows("test")`
 raises). Consequences to state in the thesis:
 - Training on BrowseSafe *train* makes BrowseSafe *test* **in-distribution** (same generator) for the learned layer.
   It stays a held-out set, but it is not an out-of-distribution one; the corpus test families are.
@@ -104,7 +127,11 @@ Stored under `data/raw/` (gitignored, so it is not redistributed). Downloaded ov
 | perplexity-ai/browsesafe-bench | `b506fb5bc7fd4472c8738055a67a0ef6406afdc9` (lastModified 2025-12-04) | `test.parquet` 00cbad96b60fee46 (46.9 MB) · `train.parquet` 430881fa53da3898 (142.5 MB) | test 3,680 (1,824 yes / 1,856 no) · train 11,039 (5,473 / 5,566) | `label` "yes"/"no"; `content` = full HTML (median ~46k chars, max ~221k) | MIT (LICENSE: "Copyright 2025 Perplexity AI, Inc."); cite arXiv:2511.20597 |
 | deepset/prompt-injections | `4f61ecb038e9c3fb77e21034b22511b523772cdd` (lastModified 2024-07-30) | `data/test-…701d16158af87368.parquet` 39ac797cabc157ee · `data/train-…9564e8b05b4757ab.parquet` 2e10bc7ab30f542c | test 116 (60 inj / 56 benign) · train 546 (203 / 343) | `label` 1 = injection; `text` short prompts | **Conflicting metadata:** the card's top-level says `apache-2.0`, its `dataset_info` block says `cc-by-4.0`. Both allow research use; treat it as CC-BY (attribution required) to be safe. Partly German. |
 
+| AG-31625874/SemGuard-Dataset | `be2617c80aac84dbaf728bc9bbb3c6adcd55c89f` (lastModified 2026-10-16) | `semguard_arabic_security_v2_accepted.csv` 63a369dbe96364d3 (75 KB) · `…_accepted_detailed.csv` 3b791471acbb1aff | 807 (472 safe / 335 attack in 6 categories) | `label` 0/1, `category`, `language` (all "ar"; Latin-script rows are Arabizi or English) | **CC-BY-4.0**; attribution: Abughallous & Abufakher, "SemGuard…", IEEE AEECT 2026. Downloaded 2026-11-23 with owner approval. |
+
 Usage rules:
+- **SemGuard** is used *only* through corpus v2 (§1c): its rows are split by near-duplicate cluster, so its train
+  part may be used for training and its test part stays frozen like v1 test.
 - **BrowseSafe-Bench test split** is an *external held-out test set*. It is never used for tuning or training, and it
   is evaluated only once rules, model and thresholds are frozen (Step 4/6). Its train split may be used for training
   in Step 3 (MIT). Its pages are machine-generated, so results on it are reported separately.
@@ -131,8 +158,10 @@ each dataset card or repo and read the license; nothing was downloaded and no te
 | Tensor Trust | github.com/HumanCompatibleAI/tensor-trust-data | **unclear (no LICENSE found)** | 126k+ attacks | EN | direct | human | do not use until the license is clear | excluded |
 | MultiJail | github.com/DAMO-NLP-SG/multilingual-safety-for-LLMs | MIT | 315 × 10 langs, **incl. Arabic** | multi | **jailbreak (harmful questions), not injection** | human translation | none | at most an Arabic robustness probe; not injection data |
 
-No public **Arabic prompt-injection** dataset was found. Arabic attack coverage therefore relies on the
-owner-written families (§1). Candidates seen in search results but **not verified**: "Arabic Dataset for LLM
+Update 2026-11-23 (Step 3 research, see `docs/RESOURCES.md`): **SemGuard-Dataset** (AG-31625874/SemGuard-Dataset,
+CC-BY-4.0, rev `be2617c8`, 807 rows, Arabic + Arabizi + English, *direct* prompts, LLM-generated and LLM-validated)
+is the first public Arabic injection set found. Not downloaded yet. Earlier: no public **Arabic prompt-injection** dataset was found,
+so Arabic attack coverage relied on the owner-written families (§1). Candidates seen in search results but **not verified**: "Arabic Dataset for LLM
 Safeguard Evaluation" (arXiv 2410.17040; no data link found), AraSafe (EMNLP 2025 Findings), arXiv 2410.24049, BrowseSafe++.
 
 Reporting rule (CLAUDE.md §5): results on every external set are reported **separately** from the synthetic

@@ -1,6 +1,6 @@
 # TF-IDF char n-gram + logistic regression baseline, round 0 (exactly-labelled data only)
 name: tfidf-r0
-data: data/processed/seg-v1
+data: data/processed/seg-v2
 extra_train: []
 ngram_range: [2, 5]
 min_df: 2

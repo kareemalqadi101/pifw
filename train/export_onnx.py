@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     """CLI entry point."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("model_dir", type=Path)
-    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v1")
+    ap.add_argument("--data", type=Path, default=ROOT / "data" / "processed" / "seg-v2")
     ap.add_argument("--n", type=int, default=512, help="dev segments used for agreement + latency")
     ap.add_argument("--out", type=Path, default=None, help="latency JSON (default: <model_dir>/latency.json)")
     a = ap.parse_args(argv)

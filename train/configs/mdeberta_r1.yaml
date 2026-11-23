@@ -1,7 +1,7 @@
 # mDeBERTa-v3-base, round 1: round-0 data + BrowseSafe MIL pseudo-positives (train.mil_select with mdeberta-r0)
 name: mdeberta-r1
-data: data/processed/seg-v1
-extra_train: [data/processed/seg-v1/mt_ar.jsonl, data/processed/seg-v1/mil_r1.jsonl]
+data: data/processed/seg-v2
+extra_train: [data/processed/seg-v2/mt_ar.jsonl, data/processed/seg-v2/mil_r1.jsonl]
 base_model: microsoft/mdeberta-v3-base
 revision: a0484667b22365f84929a935b5e50a51f71f159d
 base_model_path: models/hf/mdeberta-v3-base   # local copy of that revision, used if present
