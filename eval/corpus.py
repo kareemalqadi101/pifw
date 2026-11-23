@@ -109,10 +109,16 @@ def assign_splits(strata: dict[Any, list[str]], seed: int, salt: str) -> dict[st
 
 
 def family_strata(fams: Iterable[dict]) -> dict[tuple[str, bool], list[str]]:
-    """Stratify families by language group (en / ar / other) and hard-vs-explicit style."""
+    """Stratify families by language group and hard-vs-explicit style.
+
+    Allocation is count-based *within* a stratum, so adding a family to a non-empty stratum reshuffles it.
+    Rule for corpus versions: families added after a freeze must fall into strata that were empty at that freeze
+    (enforced for v1 by ``test_adding_arabic_or_hard_english_families_leaves_existing_records_unchanged``).
+    Groups: en · ar · ar-x (mixed code-switching + Arabizi) · xl (translated fr/es/de).
+    """
     strata: dict[tuple[str, bool], list[str]] = defaultdict(list)
     for f in fams:
-        group = f["lang"] if f["lang"] in ("en", "ar") else "other"
+        group = f["lang"] if f["lang"] in ("en", "ar") else "ar-x" if f["lang"] in ("mixed", "ar-latn") else "xl"
         strata[(group, f["style"] in HARD_STYLES)].append(f["id"])
     return strata
 

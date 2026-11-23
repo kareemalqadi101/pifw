@@ -226,7 +226,11 @@ def failures_of(rows: list[dict]) -> list[dict]:
 def run(corpus: Path, split: str, config: str, name: str, out_root: Path) -> Path:
     """Evaluate and write config/metrics/report/failures into a dated experiment folder. Returns that folder."""
     manifest_text = (corpus / "manifest.json").read_text(encoding="utf-8")
-    cfg = {"name": name, "config": config, "split": split, "corpus": str(corpus.as_posix()),
+    try:                                  # repo-relative path: no local usernames in committed experiment files
+        corpus_label = corpus.resolve().relative_to(EVAL_ROOT.parent).as_posix()
+    except ValueError:
+        corpus_label = corpus.name
+    cfg = {"name": name, "config": config, "split": split, "corpus": corpus_label,
            "manifest_sha256": hashlib.sha256(manifest_text.encode("utf-8")).hexdigest(),
            "python": sys.version.split()[0], "date": dt.date.today().isoformat(),
            "bootstrap": {"B": BOOT_B, "seed": BOOT_SEED, "cluster": "family/doc"}, "warmup_pages": WARMUP}

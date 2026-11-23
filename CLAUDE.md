@@ -51,12 +51,15 @@ extractor fixes (`<style>` class/id hiding, opacity<0.1, sub-2px fonts, `!import
 alt/title inside hidden parents now hidden), CLI UTF-8 output + exit codes 64/65/66 for errors, README, ruff clean.
 Environment: no `make` on the owner's Windows laptop; use `.venv\Scripts\python -m pytest -q` and
 `.venv\Scripts\ruff check pifw tests` (same as `make test` / `make lint`).
-Step 2 IN PROGRESS (2026-11-23): generator (`eval/corpus.py`, 20 techniques in `eval/techniques.py`), harness
-(`eval/run_eval.py`: detected vs neutralized, FPR, latency, family-cluster bootstrap CIs), validator and 20 tests done.
-Benign content complete (210 docs). Attack content INCOMPLETE: 10/17 EN families, 0 AR families (sub-agent generation
-was stopped by a safety filter; see docs/DATA.md). Corpus NOT frozen and NO attack metrics computed yet, by design.
-Early benign FPR on train+val only: 2.7% (all FPs = security articles quoting attacks); p95 latency 3.5 ms.
-Missing: rest of Step 2 (attack content, freeze v1, baseline report), ML classifier, real browser-agent integration,
+Step 2 DONE except Arabic attacks (2026-11-23): generator (`eval/corpus.py`, 20 techniques), harness
+(`eval/run_eval.py`: detected vs neutralized, FPR, latency, family-cluster bootstrap CIs), validator, 21 corpus tests.
+Corpus v1 FROZEN: 10 EN attack families + 210 benign docs (EN/AR/mixed); Arabic attack families are owner-written
+later via `eval/data/attacks_ar_TEMPLATE.py` (sub-agent generation was stopped by a safety filter; Claude does not
+write them). Rules-only baseline on TEST: detected 32.8% [26.9,44.0], neutralized 64.2%, benign FPR 7.9% [1.6,14.3]
+(security/docs), p95 4.1 ms. Error analysis (train+val only) in experiments/2026-11-23-rules-baseline-test/ANALYSIS.md.
+External sets BrowseSafe-Bench + deepset downloaded (data/raw/, pinned in docs/DATA.md), held out until Step 4 freezes.
+NEVER tune on the v1 test split or the external test sets.
+Missing: Arabic attack families (owner), ML classifier (Step 3, next), real browser-agent integration,
 baselines comparison, calibration of thresholds/weights, API/dashboard, thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

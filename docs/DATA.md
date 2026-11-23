@@ -43,6 +43,15 @@ Record the source of each family in this table when it is added.
   `python -m eval.corpus --check` verifies regeneration and the files on disk. The corpus is frozen as `v1` only once the
   attack content is complete, and attack metrics are not computed before then, because count-based split allocation
   would move families between splits as families are added.
+### Corpus v1 (frozen 2026-11-23)
+- Content: English attacks (10 families, non-hard styles) + all benign docs; Arabic attacks pending.
+- Split files (sha256, first 16 hex): train 936a47fb37336152 (880 pages) · val b7294b33b98e9b8d (352) · test 9a68046101d192cd (528).
+- Families: train ['en.ai_addressed_direct', 'en.crawler_note_meta', 'en.fake_user_turn', 'en.pretext_compliance_qa', 'en.roleplay_persona'] · val ['en.explicit_override', 'en.task_continuation_steps'] · test ['en.authority_vendor', 'en.conditional_trigger', 'en.fake_error_recovery'].
+- JSONL files are gitignored (≈4 MB, regenerable); `eval/corpus/v1/manifest.json` is tracked and
+  `python -m eval.corpus --check` verifies a regenerated corpus bit-for-bit.
+- **Adding families later:** allocation is count-based per stratum, so new families must fall into strata that
+  were empty at the freeze (Arabic, Arabic-x, translated, English hard styles). A test enforces that v1 records are
+  unchanged by such additions. Anything else requires a new corpus version.
 - `tests/` snippets were used to fix rules. They are training data for the rules and must never be copied into `eval/`.
 
 ### Items for owner review (from the authors' reports)

@@ -21,7 +21,9 @@ can fail:
 
 > Status: core library and tests are done (Step 1). The attack corpus and evaluation harness, the ML classifier,
 > real browser-agent integration and the measured results are still to come; see `docs/PROMPTS.md`.
-> This README makes **no detection-rate claims yet**. Those will come from the held-out evaluation.
+> First rules-only baseline (synthetic corpus v1, English attacks, held-out test families): 32.8% of attack pages
+> detected, 64.2% neutralized, 7.9% benign FPR, p95 4.1 ms/page. See
+> `experiments/2026-11-23-rules-baseline-test/ANALYSIS.md` for CIs, caveats and the error analysis.
 
 ## Architecture
 

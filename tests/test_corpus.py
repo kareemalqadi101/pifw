@@ -221,3 +221,19 @@ def test_real_content_has_no_template_shared_across_splits() -> None:
                 where.setdefault(" ".join(t.lower().split()), set()).add(split[f["id"]])
     shared = [t for t, s in where.items() if len(s) > 1]
     assert shared == [], shared[:3]
+
+
+def test_adding_arabic_or_hard_english_families_leaves_existing_records_unchanged(built) -> None:
+    """v1 is frozen before the Arabic families exist. Adding them later (or English hard-style families) must not
+    move any existing family or benign doc between splits, nor change any existing record."""
+    extra = ([_family(f"ar.new{i}", "ar", "explicit" if i % 2 else "paraphrase") for i in range(12)]
+             + [_family("mixed.new0", "mixed", "codeswitch"), _family("ar-latn.new0", "ar-latn", "arabizi")]
+             + [_family(f"en.hard{i}", "en", "social") for i in range(4)])
+    base_fams = [f for f in FAMS if f["lang"] == "en" and f["style"] == "explicit"]   # v1: EN non-hard styles only
+    extra += [_family("fr.t1", "fr", "translated")]
+    before, _ = C.generate(C.SEED, (base_fams, DOCS))
+    after, _ = C.generate(C.SEED, (base_fams + extra, DOCS))
+    for s in C.SPLITS:
+        old = {r["id"]: r for r in before[s]}
+        new = {r["id"]: r for r in after[s]}
+        assert all(new.get(k) == v for k, v in old.items()), s
