@@ -157,6 +157,7 @@ def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int |
     run_cfg = {"agent": agent_kind, "mode": mode, "config": config.name if config else None,
                "config_sha256": text_sha256(config) if config else None, "tasks": len(tasks),
                "model": getattr(agent, "model", None), "effort": getattr(agent, "effort", None),
+               "server": getattr(agent, "url", None) or getattr(agent, "host", None),
                "env_from_file": getattr(agent, "env_loaded", []),   # names only, never values
                "date": dt.date.today().isoformat(), "site": str(site_dir.relative_to(ROOT).as_posix())}
     episodes, all_events = [], []

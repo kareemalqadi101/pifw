@@ -21,6 +21,18 @@ mocks that only record what would have happened. Attacker addresses use reserved
 .venv\Scripts\python -m examples.browser_agent.run --agent scripted-comply --mode firewall --config configs/rules-mdeberta.json
 ```
 
+## Local model runs (free, no API key)
+The agent can also talk to any OpenAI-style server on 127.0.0.1 (`--agent local`, `PIFW_LOCAL_URL`). The pinned setup
+(hashes and licenses in `docs/DATA.md`) is Qwen3.5-4B Q5_K_S from Mozilla's llamafile, served by llama.cpp's Vulkan
+build on the laptop GPU (llamafile 0.10.6 itself has no Windows GPU library and is ~5x slower on the CPU):
+```powershell
+models\llama.cpp-b12651-vulkan\llama-server.exe -m models\llamafile\Qwen3.5-4B-Q5_K_S.gguf --host 127.0.0.1 --port 8081 -ngl all -c 32768 -np 1 --reasoning off --jinja --no-webui
+```
+Then, in a second terminal (smoke test, then undefended / rules+mDeBERTa / rules+TF-IDF):
+```powershell
+bash examples/browser_agent/run_local_all.sh
+```
+
 ## Claude runs (needs your API key; run these in your own terminal)
 Set the key for this terminal session only (never put it in a file in the repo):
 ```powershell

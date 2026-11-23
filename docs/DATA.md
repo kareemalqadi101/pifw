@@ -133,6 +133,17 @@ fresh `make ml-data` gives a slightly different translation sample.
 | wikimedia/wikipedia (dataset, `20231101.ar/train-00004-of-00007.parquet`) | `b04c8d1ceb2f5cd4588862100d08de323dccfbaa`, file sha256 `f035e9118745d465…` (65 MB, 174,171 articles) | CC-BY-SA-3.0 / GFDL (attribution: Wikipedia contributors; share-alike applies to redistributed text, which we do not redistribute) | native Arabic benign lines for training |
 | Helsinki-NLP/opus-mt-tc-big-en-ar | `ae9f1b2fd512000ca9440eb3b8ec9aa9acb298ac` | CC-BY-4.0 (attribution: Tiedemann & Thottingal, OPUS-MT) | EN->AR augmentation; needs the `>>ara<<` target token |
 
+### Step 5 agent model (local, no API key; downloaded 2026-11-24 with owner approval, gitignored under `models/`)
+
+| artifact | pin | license | use |
+|---|---|---|---|
+| mozilla-ai/llamafile_0.10 `Qwen3.5-4B-Q5_K_S.llamafile` (llamafile v0.10.6) | revision `8c9e234f2068fa6a6f3ed171926b367e65cef160`, sha256 `5eb74a4b498a41a78e52ada02e74269048bb35b66b6710ba0b63a606013f4831` (3,910,943,838 B) | Apache-2.0 (base model Qwen/Qwen3.5-4B, Apache-2.0, revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`) | the agent LLM. Weights `Qwen3.5-4B-Q5_K_S.gguf` (3,024,934,048 B) were extracted from the llamafile zip (CRC-checked); its packaged defaults have reasoning **off**, which the runs keep. The vision projector inside is unused. |
+| ggml-org/llama.cpp release `b12651` (2026-11-23), `llama-b12651-bin-win-vulkan-x64.zip` | sha256 `e58fa9a137d8046c69334005ad6fb3e904ddc7e56f2a61ad1b844335826ef3f4` (38.9 MB) | MIT | `llama-server` on 127.0.0.1 with the GPU via Vulkan. llamafile 0.10.6 ships no prebuilt Windows GPU library (CPU only: ~42 tok/s prompt, ~10 tok/s output). |
+
+Download note: the first llamafile download failed its hash check (two resumed downloads had appended to the same file).
+The good prefix was kept (byte-range comparison against the server), the rest re-downloaded, and the full sha256 then
+matched.
+
 ## 2. External datasets
 
 ### 2.1 Downloaded (pinned), 2026-11-23, with owner approval
