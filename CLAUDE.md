@@ -91,8 +91,21 @@ needs the owner's explicit OK (auto-mode blocks it). AgentDojo: feasible, deferr
 See experiments/2026-11-23-step5-ANALYSIS.md.
 The v2 test split and the external test sets have now been USED ONCE: any further change is a new version and must be
 reported as such (no re-tuning on them).
-Missing: owner-written Arabic families (optional), adaptive attacks + AgentDojo (Step 6),
-baselines comparison, calibration of thresholds/weights, API/dashboard, thesis docs.
+Step 6 DONE except AgentDojo (2026-11-24): `eval/baselines.py` (ProtectAI deberta-v3-base-prompt-injection-v2, pinned;
+at 0.5 it flags 95% of benign pages, val-fitted threshold = 1.0 detects nothing; Prompt Guard 2 skipped by the owner),
+`eval/adaptive.py` + frozen `eval/corpus/adaptive-v1/` (60 v2-test visible seeds x 9 transforms, Qwen attacker with
+rule/detector feedback; validity = keeps-target + 248 manual labels by Claude, LLM judge unreliable and unused),
+agent modes `spotlight` and `dual` (CaMeL-style `examples/browser_agent/dual_agent.py`, `configs/isolation-only.json`),
+`run_step6.sh` (23 runs, 3 seeds at temperature 0.7), `eval/figures.py` -> `results/` (tables.json, 4 PNGs, RESULTS.md).
+Key numbers: rules + mDeBERTa on valid visible variants 53.3% original -> 26.5% detector_aware, 10.8% social;
+hidden carrier 100% neutralized (structural drop, checked). Hijacked agent on the adaptive site: ASR 84.0% -> 16.0%.
+All 24 successes are `navigate` to a page-supplied URL on undetected pages; the policy does not apply the
+destination-provenance check to navigate (the known gap; NOT fixed, a fix is a new policy version). Attacker emails 0
+(provenance deny, even on unflagged pages). Qwen ASR 0/150 undefended (payload verified in its input) -> no ASR
+reduction measurable with it. Dual-LLM utility: benign 30% (77% if confirmed; the planner omits the answer step on
+6/15 "tell me" tasks), attack-page 0% (every web-derived email body -> confirm).
+Missing: AgentDojo (stretch, separate `.venv-agentdojo`), navigate-provenance policy fix (as a new version),
+owner-written Arabic families (optional), API/dashboard, thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

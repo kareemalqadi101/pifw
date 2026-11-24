@@ -1,0 +1,15 @@
+{
+  "agent": "local",
+  "mode": "none",
+  "config": null,
+  "config_sha256": null,
+  "tasks": 72,
+  "model": "Qwen3.5-4B-Q5_K_S (llama.cpp b12651 vulkan, reasoning off)",
+  "effort": null,
+  "server": "http://127.0.0.1:8081",
+  "temperature": 0.7,
+  "seed": 1,
+  "env_from_file": [],
+  "date": "2026-11-24",
+  "site": "examples/browser_agent/site_build"
+}

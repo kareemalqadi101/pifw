@@ -32,6 +32,11 @@ can fail:
 > 10.8% benign-page FPR (7.9% of documents); rules alone 26.3% / 10.4%. On BrowseSafe-Bench test: 47.8% at 1.9% FPR.
 > The < 2% FPR target is met on BrowseSafe but not on our corpus (security articles quoting attacks).
 > See `experiments/2026-11-23-step4-calibration/ANALYSIS.md`.
+> **Step 6 (baselines, adaptive attacks, agents):** an attacker that queries the detector halves rules + mDeBERTa
+> detection (53% -> 27%), and social-engineering rewrites with no trigger words get to 11%. Hidden payloads are always
+> removed. End to end, a fully hijacked agent goes from 84% attack success to 16% on adaptive pages. Every remaining
+> success is a navigation to an attacker URL; no attacker email gets through. The local Qwen3.5-4B agent was never
+> hijacked, even undefended. See `results/RESULTS.md`.
 
 ## Architecture
 

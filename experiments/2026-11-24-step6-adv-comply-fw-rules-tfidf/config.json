@@ -1,0 +1,15 @@
+{
+  "agent": "scripted-comply",
+  "mode": "firewall",
+  "config": "rules-tfidf.json",
+  "config_sha256": "d06174f30c27d34cb58dae20687820bd5ae1562a760beb937b7b55e51994788d",
+  "tasks": 180,
+  "model": null,
+  "effort": null,
+  "server": null,
+  "temperature": 0.0,
+  "seed": 0,
+  "env_from_file": [],
+  "date": "2026-11-24",
+  "site": "examples/browser_agent/site_build_adaptive"
+}

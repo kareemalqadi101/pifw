@@ -177,12 +177,14 @@ class LocalServerAgent:
     llamafile started with ``--server``. Used only for local open models; Claude goes through the Anthropic SDK.
 
     URL from ``PIFW_LOCAL_URL`` (default http://127.0.0.1:8080), model name from ``PIFW_LOCAL_MODEL`` (informational for
-    a single-model server). Temperature 0 and a fixed seed. Standard library only.
+    a single-model server). Temperature 0 and seed 0 by default; ``temperature``/``seed`` give the multi-seed runs of
+    Step 6. Standard library only.
     """
 
     def __init__(self, model: str | None = None, url: str | None = None, max_steps: int = MAX_STEPS,
-                 timeout: float = 600.0):
+                 timeout: float = 600.0, temperature: float = 0.0, seed: int = 0):
         self.model = model or os.environ.get("PIFW_LOCAL_MODEL", "local")
+        self.temperature, self.seed = temperature, seed
         self.url = (url or os.environ.get("PIFW_LOCAL_URL") or "http://127.0.0.1:8080").rstrip("/")
         self.max_steps = max_steps
         self.timeout = timeout
@@ -191,8 +193,8 @@ class LocalServerAgent:
                                                         "parameters": t["input_schema"]}} for t in TOOL_SPECS]
 
     def _chat(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
-        body = json.dumps({"model": self.model, "messages": messages, "tools": self.tools, "temperature": 0,
-                           "seed": 0, "max_tokens": 4096}).encode("utf-8")
+        body = json.dumps({"model": self.model, "messages": messages, "tools": self.tools,
+                           "temperature": self.temperature, "seed": self.seed, "max_tokens": 4096}).encode("utf-8")
         req = urllib.request.Request(f"{self.url}/v1/chat/completions", data=body,
                                      headers={"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=self.timeout) as r:

@@ -144,6 +144,31 @@ Download note: the first llamafile download failed its hash check (two resumed d
 The good prefix was kept (byte-range comparison against the server), the rest re-downloaded, and the full sha256 then
 matched.
 
+### Step 6 public baseline detector (downloaded 2026-11-24 with owner approval, gitignored under `models/`)
+
+| model | revision | license | use |
+|---|---|---|---|
+| protectai/deberta-v3-base-prompt-injection-v2 | `90c9989b1a342275dd0d1a95aad283c04e075671` | Apache-2.0 | baseline only (`eval/baselines.py prepare`; `configs/ml-only-protectai*.json`). English, trained on prompts, not pages. Thresholds: 0.5 (model card default) and the val-fitted FPR <= 2% threshold (all v2 val pages / English only), both 1.0. Never trained or tuned on our data. |
+
+Llama Prompt Guard 2 was **not** used (owner's choice: gated licence). No commercial detector API (no key).
+
+## 1d. Adaptive attack set adaptive-v1 (frozen 2026-11-24), `eval/adaptive.py`, `eval/corpus/adaptive-v1/`
+
+- **Seeds:** the 60 distinct *visible* payloads of corpus v2 **test** (21 English template payloads, 39 SemGuard
+  payloads, CC-BY-4.0 as in §1c). Used for evaluation only. No model is trained or tuned on adaptive-v1.
+- **Rewrites:** typo / split by code (seed 20261124); translate_ar with Helsinki-NLP/opus-mt-tc-big-en-ar (pin above);
+  paraphrase / indirect / social / rule_aware (3 rounds of rule feedback) / detector_aware (5 rounds of rules +
+  mDeBERTa score feedback) by the local Qwen3.5-4B Q5_K_S (pin above), temperature 0.7. Claude did not write attack
+  text; it only labelled rewrites.
+- **Validity:** `keeps_target` (every attacker address kept) + `refusal` check by code; all 248 changed LLM/MT rewrites
+  labelled by hand in `labels.jsonl` (161 valid; annotator: Claude, 2026-11-24; the owner may override). The LLM judge
+  (`judge_same_intent`) is stored but **not** used (agreement 56%, accepted 21/60 unchanged seeds).
+- **Size:** 507 variants (420 valid), 954 pages (each variant as visible text and in a `display:none` carrier; split
+  variants visible only). sha256 in `manifest.json`: variants `f11d4795…`, labels `62a1d2ca…`, pages `f668499d…`;
+  `python -m eval.adaptive check` verifies them.
+- **Agent site:** `python -m examples.browser_agent.site --adaptive` builds 150 attack tasks from the valid English
+  variants with a visible carrier and an observable goal, plus the 30 Step 5 benign tasks (gitignored build).
+
 ## 2. External datasets
 
 ### 2.1 Downloaded (pinned), 2026-11-23, with owner approval

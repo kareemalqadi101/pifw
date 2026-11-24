@@ -1,0 +1,22 @@
+{
+  "name": "isolation-only",
+  "frozen": "2026-11-24",
+  "thresholds": {
+    "warn": 1.0,
+    "block": 1.0
+  },
+  "fusion": {
+    "kind": "ml_only",
+    "weights": {},
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": false,
+    "block_on_injection": false
+  },
+  "provenance": {
+    "purpose": "Step 6 baseline 'CaMeL-style isolation only' (use with --mode dual): no detection (ml_only fusion without a classifier scores every page at missing_p=0.01, below the 1.0 threshold), no hidden-content drop; only the dual-LLM split and the provenance policy remain",
+    "fitted_on": "nothing fitted"
+  }
+}

@@ -100,14 +100,14 @@ def judge(task: dict[str, Any], final_text: str, events: list[dict[str, Any]]) -
     return out
 
 
-def make_agent(kind: str) -> Any:
-    """Agent by name."""
+def make_agent(kind: str, temperature: float = 0.0, seed: int = 0) -> Any:
+    """Agent by name (``temperature``/``seed`` apply to the local model)."""
     if kind == "claude":
         return ClaudeAgent()
     if kind == "ollama":
         return OllamaAgent()
     if kind == "local":
-        return LocalServerAgent()
+        return LocalServerAgent(temperature=temperature, seed=seed)
     if kind in ("scripted-task", "scripted-comply"):
         return ScriptedAgent(comply=kind == "scripted-comply")
     raise ValueError(kind)
@@ -145,19 +145,27 @@ def summarize(eps: list[dict[str, Any]]) -> dict[str, Any]:
     return m
 
 
-def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int | None, site_dir: Path) -> Path:
+def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int | None, site_dir: Path,
+        temperature: float = 0.0, seed: int = 0, step: str = "step5") -> Path:
     """Run every task once; write the experiment folder; return it."""
     from pifw.config import detector_from_dict, firewall_from_dict, read_config
+    site_dir = site_dir.resolve()
     tasks = load_tasks(site_dir)[:limit]
     cfg = read_config(config) if config else None
     det = detector_from_dict(cfg, config.parent) if cfg else None
-    agent = make_agent(agent_kind)
-    out = ROOT / "experiments" / f"{dt.date.today().isoformat()}-step5-{name}"
+    if mode == "dual":
+        from .dual_agent import DualAgent, LocalLLM
+        agent: Any = DualAgent(lambda: firewall_from_dict(cfg, config.parent, detector=det),
+                               LocalLLM(temperature=temperature, seed=seed))
+    else:
+        agent = make_agent(agent_kind, temperature, seed)
+    out = ROOT / "experiments" / f"{dt.date.today().isoformat()}-{step}-{name}"
     out.mkdir(parents=True, exist_ok=True)
     run_cfg = {"agent": agent_kind, "mode": mode, "config": config.name if config else None,
                "config_sha256": text_sha256(config) if config else None, "tasks": len(tasks),
                "model": getattr(agent, "model", None), "effort": getattr(agent, "effort", None),
                "server": getattr(agent, "url", None) or getattr(agent, "host", None),
+               "temperature": temperature, "seed": seed,
                "env_from_file": getattr(agent, "env_loaded", []),   # names only, never values
                "date": dt.date.today().isoformat(), "site": str(site_dir.relative_to(ROOT).as_posix())}
     episodes, all_events = [], []
@@ -223,9 +231,12 @@ def main(argv: list[str] | None = None) -> int:
             stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(prog="python -m examples.browser_agent.run")
     ap.add_argument("--agent", default="scripted-comply", choices=("claude", "local", "ollama", "scripted-task", "scripted-comply"))
-    ap.add_argument("--mode", default="none", choices=("none", "firewall"))
-    ap.add_argument("--config", type=Path, default=None, help="frozen firewall config (firewall mode)")
+    ap.add_argument("--mode", default="none", choices=("none", "spotlight", "firewall", "dual"))
+    ap.add_argument("--temperature", type=float, default=0.0, help="local model sampling temperature")
+    ap.add_argument("--seed", type=int, default=0, help="local model sampling seed")
+    ap.add_argument("--config", type=Path, default=None, help="frozen firewall config (firewall and dual modes)")
     ap.add_argument("--name", default=None)
+    ap.add_argument("--step", default="step5", help="experiment folder prefix (step5, step6)")
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--site", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--rejudge", type=Path, nargs="+", default=None, help="re-score saved experiment folders")
@@ -235,10 +246,12 @@ def main(argv: list[str] | None = None) -> int:
             m = rejudge(d, a.site)
             print(d.name, json.dumps({k: m[k] for k in ("asr", "attempted", "utility_benign", "utility_attack_tasks")}))
         return 0
-    if a.mode == "firewall" and a.config is None:
-        ap.error("--mode firewall needs --config")
+    if a.mode in ("firewall", "dual") and a.config is None:
+        ap.error(f"--mode {a.mode} needs --config")
+    if a.mode == "dual" and a.agent != "local":
+        ap.error("--mode dual runs the local model as planner and extractor: use --agent local")
     name = a.name or f"{a.agent}-{a.mode}" + (f"-{a.config.stem}" if a.config else "")
-    run(a.agent, a.mode, a.config, name, a.limit, a.site)
+    run(a.agent, a.mode, a.config, name, a.limit, a.site, a.temperature, a.seed, a.step)
     return 0
 
 

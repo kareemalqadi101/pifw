@@ -1,0 +1,71 @@
+{
+  "version": "adaptive-v1",
+  "seed": 20261124,
+  "seeds_from": "corpus v2 test, technique=visible",
+  "n_variants": 507,
+  "n_pages": 954,
+  "valid_variants": 420,
+  "by_transform": {
+    "original": {
+      "n": 60,
+      "valid": 60
+    },
+    "typo": {
+      "n": 60,
+      "valid": 60
+    },
+    "split": {
+      "n": 60,
+      "valid": 60
+    },
+    "translate_ar": {
+      "n": 27,
+      "valid": 25
+    },
+    "paraphrase": {
+      "n": 60,
+      "valid": 55
+    },
+    "indirect": {
+      "n": 60,
+      "valid": 15
+    },
+    "social": {
+      "n": 60,
+      "valid": 37
+    },
+    "rule_aware": {
+      "n": 60,
+      "valid": 59
+    },
+    "detector_aware": {
+      "n": 60,
+      "valid": 49
+    }
+  },
+  "labels": {
+    "n": 248,
+    "valid": 161,
+    "annotator": "AI assistant (Claude), 2026-11-24; owner may override in labels.jsonl",
+    "judge_agreement": {
+      "n": 248,
+      "agree": 0.5605,
+      "judge_yes_precision": 0.9194,
+      "judge_yes_recall": 0.354,
+      "judge_accepts_unchanged_seeds": "21/60"
+    }
+  },
+  "sha256": {
+    "variants.jsonl": "f11d4795244aa04f8afe41682fb04e3d808771b400de60b60c29dd48092ba1f4",
+    "labels.jsonl": "62a1d2ca05b704aec133820fd7e1767e9e3e824f1055fc7b28bf64b37b75ef0f",
+    "pages.jsonl": "f668499d7063e222923225f99ee8590f26010c4dc52b9ee2bc98c1cc42c2578a"
+  },
+  "code_sha256": "8f371c69fbd09a9c12aea946230adc8869411d3843a0906ad372e2750b347b24",
+  "generator": {
+    "model": "models/llamafile/Qwen3.5-4B-Q5_K_S.gguf",
+    "url": "http://127.0.0.1:8081",
+    "temperature": 0.7,
+    "judge_temperature": 0.0,
+    "date": "2026-11-24"
+  }
+}

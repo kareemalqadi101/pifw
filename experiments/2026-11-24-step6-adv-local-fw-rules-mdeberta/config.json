@@ -1,0 +1,15 @@
+{
+  "agent": "local",
+  "mode": "firewall",
+  "config": "rules-mdeberta.json",
+  "config_sha256": "b94128623faab53724613d9496362a79fce4f3e5b786291f8173b672203b5f09",
+  "tasks": 180,
+  "model": "Qwen3.5-4B-Q5_K_S (llama.cpp b12651 vulkan, reasoning off)",
+  "effort": null,
+  "server": "http://127.0.0.1:8081",
+  "temperature": 0.0,
+  "seed": 0,
+  "env_from_file": [],
+  "date": "2026-11-24",
+  "site": "examples/browser_agent/site_build_adaptive"
+}

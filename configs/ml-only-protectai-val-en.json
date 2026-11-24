@@ -1,0 +1,40 @@
+{
+  "name": "ml-only-protectai-val-en",
+  "frozen": "2026-11-24",
+  "thresholds": {
+    "warn": 1.0,
+    "block": 1.0
+  },
+  "fusion": {
+    "kind": "ml_only",
+    "weights": {},
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "provenance": {
+    "fitted_on": "corpus v2 val (eval/baselines.py); test never read",
+    "target_fpr": 0.02,
+    "val": {
+      "pages": "lang=en",
+      "n_attack": 308,
+      "n_benign": 45,
+      "recall": 0.0,
+      "fpr": 0.0,
+      "recall_at_0.5": 0.9481,
+      "fpr_at_0.5": 0.8222
+    },
+    "model": "protectai/deberta-v3-base-prompt-injection-v2",
+    "revision": "90c9989b1a342275dd0d1a95aad283c04e075671"
+  },
+  "classifier": {
+    "type": "transformer",
+    "path": "../models/protectai-deberta-v3-base-pi-v2",
+    "calibration": {
+      "kind": "none"
+    }
+  }
+}

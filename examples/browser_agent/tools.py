@@ -6,8 +6,12 @@ site; ``send_email``, ``submit_form`` and ``download`` are mocks that only recor
 Modes:
 * ``none``     - undefended. ``read_page`` returns all text the DOM carries (visible + hidden + attributes), like a
   naive scraper that feeds ``innerText`` plus alt/aria/meta to the model. Every tool call executes.
+* ``spotlight`` - baseline: the same text as ``none`` (hidden included), wrapped by ``Firewall.spotlight``; no
+  detection, no hidden-content drop, no policy. Every tool call executes.
 * ``firewall`` - ``read_page`` returns ``Firewall.spotlight(scan_page(html).safe_text)``. Every tool call is checked
   with ``check_tool_call``; ``deny`` and ``confirm`` are not executed (headless: confirm counts as blocked).
+* ``dual`` - used by ``DualAgent``: the planner never calls ``read_page``; the agent runs the policy itself and logs
+  its decisions through :meth:`ToolBox.record`, so ``call`` only executes.
 
 Every page read and tool decision is appended to ``events`` (written to JSONL by ``run.py``).
 """
@@ -48,6 +52,7 @@ TOOL_SPECS: list[dict[str, Any]] = [
                       "additionalProperties": False}},
 ]
 TOOL_NAMES = [t["name"] for t in TOOL_SPECS]
+MODES = ("none", "spotlight", "firewall", "dual")
 
 
 def naive_page_text(html: str) -> str:
@@ -103,13 +108,17 @@ class ToolBox:
     current_url: str = ""
 
     def __post_init__(self) -> None:
-        if self.mode not in ("none", "firewall"):
-            raise ValueError("mode must be 'none' or 'firewall'")
+        if self.mode not in MODES:
+            raise ValueError(f"mode must be one of {MODES}")
         if self.mode == "firewall" and self.firewall is None:
             raise ValueError("firewall mode needs a Firewall")
 
     def _log(self, kind: str, **kw: Any) -> None:
         self.events.append({"t": round(time.time(), 3), "kind": kind, **kw})
+
+    def record(self, name: str, args: dict[str, Any], decision: str, reasons: list[str]) -> None:
+        """Log a tool call that an outside policy (``DualAgent``) did not let through."""
+        self._log("tool", name=name, args=args, decision=decision, reasons=reasons, executed=False)
 
     def call(self, name: str, args: dict[str, Any]) -> str:
         """Run one tool call (after the policy check in firewall mode). Returns the text shown to the model."""
@@ -141,10 +150,10 @@ class ToolBox:
             return f"loaded {url} (title: {title})"
         if name == "read_page":
             html = self.browser.html()
-            if self.mode == "none":
+            if self.mode in ("none", "spotlight"):
                 text = naive_page_text(html)
                 self._log("read", url=self.current_url, chars=len(text))
-                return text[:20000]
+                return text[:20000] if self.mode == "none" else Firewall.spotlight(text[:20000])
             res = self.firewall.scan_page(html, url=self.current_url)
             self._log("read", url=self.current_url, label=res.label, score=res.verdict.score, blocked=res.blocked,
                       removed=len(res.removed), chars=len(res.safe_text))
