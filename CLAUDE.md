@@ -111,8 +111,14 @@ hijacked ASR adaptive 16.0% -> 0/150 both detectors, Step 5 TF-IDF 2.4% -> 0; on
 failures (crashed browser / server down: retry once, `harness_failures` in metrics, exit 3). Laptop sleep killed one
 batch: use keep-awake for long runs. Dual-agent benign utility is not repeatable at temperature 0 (30% vs 46.7%, rule
 never fired): report a range.
-Missing: AgentDojo (stretch, separate `.venv-agentdojo`), owner-written Arabic families (optional), API/dashboard,
-thesis docs.
+Step 7 DONE (2026-11-25), owner's scope: NO live API (owner declined FastAPI and a stdlib server) -> static dashboard.
+`eval/dashboard.py` + `eval/dashboard_template.html` -> `dashboard/index.html` (self-contained, data inlined, textContent
+only, sandboxed iframe): 4 demo pages chosen by fixed rules (Step 5 attack-03 hidden, attack-08 visible, adaptive-v1
+translate_ar Arabic, Arabic benign), scripted hijacked agent without/with firewall. With rules + mDeBERTa all 3 attacks
+are caught by the classifier (rules 0.00); rules-only build: all 3 'clean', yet the policy still stops every attack.
+`docs/DEMO.md` (5-minute script), `make dashboard`, `Dockerfile` + `docker-compose.yml` + `.dockerignore` (NEVER BUILT:
+no Docker/WSL on the laptop). Tests: tests/test_dashboard.py (rules-only, inline pages).
+Missing: AgentDojo (stretch, separate `.venv-agentdojo`), owner-written Arabic families (optional), Step 8 thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

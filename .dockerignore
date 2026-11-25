@@ -1,0 +1,7 @@
+# keep the build context small: only pyproject, README, pifw/ and dashboard/ are copied
+*
+!pyproject.toml
+!README.md
+!pifw/
+!dashboard/
+**/__pycache__

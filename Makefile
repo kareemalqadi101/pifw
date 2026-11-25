@@ -1,4 +1,4 @@
-.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test
+.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test dashboard
 test:
 	python -m pytest -q
 cov:
@@ -37,3 +37,6 @@ step4-test:
 	for c in rules-default rules-calibrated ml-only-mdeberta rules-mdeberta rules-tfidf; do python -m eval.external --config-file configs/$$c.json; done
 	python -m eval.fpr_breakdown --split test configs/rules-default.json configs/ml-only-mdeberta.json configs/rules-mdeberta.json configs/rules-tfidf.json
 	python -m eval.latency
+# Step 7: precompute the static demo dashboard -> dashboard/index.html (needs the ml extra for rules-mdeberta)
+dashboard:
+	python -m eval.dashboard

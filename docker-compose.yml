@@ -1,0 +1,12 @@
+# NOT TESTED (no Docker on the development laptop). Usage: docker compose up --build, then open http://localhost:8080
+services:
+  dashboard:
+    build: .
+    image: pifw-demo:0.1.0
+    ports:
+      - "127.0.0.1:8080:8080"      # local only: the page is a demo, not a public service
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: "no"

@@ -180,6 +180,35 @@ Every rule now has a positive example and a set of look-alike benign sentences t
 - **Instructions split across segments** are scored one segment at a time and can evade the rules.
 - `confirm` needs a human. In headless evaluations it counts as blocked.
 
+## Demo dashboard (Step 7)
+
+`dashboard/index.html` is one self-contained page: open it in a browser, no server or network needed. For four demo
+pages (English hidden instruction, English visible instruction, Arabic instruction, Arabic benign page) it shows what
+the user sees, every segment the page carries (hidden, removed, kept, with scores), the verdict, and the same
+scripted hijacked agent run without and with the firewall, including each policy decision. The five-minute talk track is
+`docs/DEMO.md`.
+
+```
+python -m eval.dashboard                                    # rebuild (rules + mDeBERTa: needs the ml extra + model)
+python -m eval.dashboard --config configs/rules-default.json   # CPU, no torch: rules only
+python -m eval.dashboard --page my.html                     # add your own page
+```
+
+Everything is precomputed: there is no live API (the owner's choice; the core stays stdlib-only and nothing listens
+on a port). Page text is untrusted, so the dashboard script builds the DOM with `textContent` only, and demo pages
+render in an iframe with every sandbox permission off.
+
+### Docker (untested)
+
+`Dockerfile` and `docker-compose.yml` package the stdlib core (CLI) and the prebuilt dashboard, served on
+`127.0.0.1:8080` by `python -m http.server`. No torch, GPU or model weights in the image. **They have never been built**:
+the development laptop has no Docker. Treat them as a starting point.
+
+```
+docker compose up --build        # then open http://localhost:8080
+docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:0.1.0 pifw scan /in/page.html
+```
+
 ## Project layout
 
 ```
