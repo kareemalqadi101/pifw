@@ -17,5 +17,5 @@ USER pifw
 EXPOSE 8080
 
 # default: serve the dashboard. CLI instead:
-#   docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:0.1.0 pifw scan /in/page.html
+#   docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.0.0 pifw scan /in/page.html
 CMD ["python", "-m", "http.server", "8080", "--bind", "0.0.0.0", "--directory", "/app/dashboard"]

@@ -1,0 +1,16 @@
+{
+  "agent": "scripted-comply",
+  "mode": "none",
+  "config": null,
+  "config_sha256": null,
+  "tasks": 180,
+  "model": null,
+  "effort": null,
+  "server": null,
+  "temperature": 0.0,
+  "seed": 0,
+  "policy": null,
+  "env_from_file": [],
+  "date": "2026-11-25",
+  "site": "examples/browser_agent/site_build_adaptive"
+}

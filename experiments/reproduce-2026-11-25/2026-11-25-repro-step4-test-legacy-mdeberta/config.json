@@ -1,0 +1,16 @@
+{
+  "name": "repro-step4-test-legacy-mdeberta",
+  "config": "file:legacy-mdeberta.json",
+  "split": "test",
+  "corpus": "eval/corpus/v2",
+  "manifest_sha256": "4300590989b669f3e592d109934224b43ed2eddb8ee077f244eed44ebf311a77",
+  "python": "3.12.10",
+  "date": "2026-11-25",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "config_sha256": "95a4a0ca3e7935a1546226581028e4ab00dda0f3fb44dc13d50e8e9c7634bdfa"
+}

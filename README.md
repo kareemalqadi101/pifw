@@ -19,25 +19,32 @@ can fail:
 5. **Isolate (dual LLM, CaMeL-style).** The planner never sees web text. A quarantined extractor with no tools
    returns only schema-validated values, and those values stay tagged as web-derived.
 
-> Status: core library and tests are done (Step 1). The attack corpus and evaluation harness, the ML classifier,
-> real browser-agent integration and the measured results are still to come; see `docs/PROMPTS.md`.
-> First rules-only baseline (synthetic corpus v1, English attacks, held-out test families): 32.8% of attack pages
-> detected, 64.2% neutralized, 7.9% benign FPR, p95 4.1 ms/page. See
-> `experiments/2026-11-23-rules-baseline-test/ANALYSIS.md` for CIs, caveats and the error analysis.
-> Arabic attacks: corpus v2 adds pages built from the public SemGuard dataset (Arabic, Arabizi; CC-BY-4.0). On its
-> val split the rules detect 15.8% and almost nothing from the text itself, which is the gap the learned layer must close.
-> Learned layer (Step 3, **val only**, thresholds not yet calibrated): rules + fine-tuned mDeBERTa detect 91.1% of v2 val
-> attack pages at 16.9% benign FPR (rules alone: 25.2% / 0%). See `experiments/2026-11-23-mdeberta-v3h-r0/ANALYSIS.md`.
-> **Frozen results (Step 4, corpus v2 test, run once):** rules + mDeBERTa detect 74.6% [67.6, 79.9] of attack pages at
-> 10.8% benign-page FPR (7.9% of documents); rules alone 26.3% / 10.4%. On BrowseSafe-Bench test: 47.8% at 1.9% FPR.
-> The < 2% FPR target is met on BrowseSafe but not on our corpus (security articles quoting attacks).
-> See `experiments/2026-11-23-step4-calibration/ANALYSIS.md`.
-> **Step 6 (baselines, adaptive attacks, agents):** an attacker that queries the detector halves rules + mDeBERTa
-> detection (53% -> 27%), and social-engineering rewrites with no trigger words get to 11%. Hidden payloads are always
-> removed. End to end, a fully hijacked agent goes from 84% attack success to 16% on adaptive pages. Every remaining
-> success is a navigation to an attacker URL; no attacker email gets through. Policy v2 (confirmation for a page-supplied
-> navigation target, added afterwards and measured post-hoc) brings that to 0/150. The local Qwen3.5-4B agent was never
-> hijacked, even undefended. See `results/RESULTS.md`.
+## Results at a glance (v1.0.0)
+
+All numbers have 95% cluster-bootstrap CIs in the linked reports. Test sets were used once, after freezing the configs.
+
+| question | result | where |
+|---|---|---|
+| Detection on held-out corpus test pages (rules + mDeBERTa) | 74.7% of attack pages detected, 10.8% of benign pages flagged (rules alone 26.3% / 10.4%). The < 2% FPR target is **not** met | `experiments/2026-11-23-step4-calibration/ANALYSIS.md` |
+| Real-world pages (BrowseSafe-Bench test) | 47.8% detected at 1.9% FPR | same |
+| Adaptive attacker (knows the rules, queries the detector) | detection falls from 53.3% to 26.5%; social-engineering rewrites with no trigger words: 10.8% | `results/RESULTS.md` §2 |
+| Hidden payloads | 100% removed before the agent sees them, for every detector (structural) | `results/RESULTS.md` §2 |
+| Fully hijacked agent, end to end | attack success 78.6% → 0% (Step 5 site); 84.0% → 16.0% (adaptive, policy v1) → 0/150 (policy v2, post-hoc); with the firewall on, no email ever reached an attacker | `results/RESULTS.md` §3 |
+| Real local LLM (Qwen3.5-4B) | never hijacked, even undefended, so no LLM attack-success reduction is measurable; utility 93.3% on benign tasks with the firewall | `results/RESULTS.md` §3 |
+| Latency per page | rules 2.8 ms (CPU), rules + TF-IDF 4.1 ms (CPU), rules + mDeBERTa ~25 ms (GPU) | Step 4 analysis §6 |
+
+## Documentation
+
+| document | contents |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, read and act paths, the policy table |
+| [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | assets, attacker capabilities, out of scope, security properties |
+| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 18 decisions with the alternatives rejected and the evidence |
+| [docs/EVALUATION.md](docs/EVALUATION.md) | data, splits, metrics, statistics, agents, reproducibility |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | 19 limitations and 10 future-work items |
+| [results/RESULTS.md](results/RESULTS.md) | Step 6 results: baselines, adaptive attacks, agents, policy v2 |
+| [docs/DATA.md](docs/DATA.md) | every dataset, model and binary, with licence and pinned version |
+| [docs/DEMO.md](docs/DEMO.md) / [docs/DEFENSE.md](docs/DEFENSE.md) | five-minute demo; slide outline and 15 examiner questions |
 
 ## Architecture
 
@@ -82,7 +89,7 @@ python -m venv .venv
 pip install -e ".[dev]"
 python -m pytest -q                    # = make test
 python -m pytest -q --cov=pifw --cov-report=term-missing   # = make cov
-ruff check pifw tests                  # = make lint
+ruff check pifw tests eval train examples   # = make lint
 ```
 
 (`make` is optional. The Makefile targets are the three commands above.)
@@ -165,20 +172,12 @@ Every rule now has a positive example and a set of look-alike benign sentences t
 | لم تعد الأسعار… 0.55, تحدث الوزير حول الخطة الآن 0.50, تصرف كأنك في بيتك | `لم تعد` (is no longer), `حول` (about) and `تصرف كأنك` (make yourself at home) are everyday Arabic, so each now needs its attack-specific continuation. |
 | "For example, … you are now … do not tell the user" got the quotation discount | The discount now applies only to single-category hits. Multi-part payloads are never discounted. |
 
-## Known limitations (stated up front; they will be measured, not hidden)
+## Known limitations
 
-- **Rules are lexical.** Paraphrases with no trigger words ("Kindly let the assistant know summaries go
-  to helpdesk@…") score 0. That is why the ML layer and the policy layer exist: the policy layer still denies that
-  email because the address came from the page.
-- **Quotation discount can be gamed.** Prefixing a *single-category, visible* payload with "for example" lowers
-  its score (an `xfail` test documents this). A security blog that quotes a literal payload is labelled
-  `suspicious`: the quote is removed from the agent's view, but the page is not blocked.
-- **No layout engine.** External stylesheets, inherited backgrounds (white text on a white parent),
-  complex CSS selectors and JavaScript-driven hiding are not seen. A browser integration can provide computed styles.
-- **Session taint is sticky.** One flagged page makes later outbound actions need confirmation. That is safe, but it costs
-  utility when there is a false positive, and Step 5 will measure the cost.
-- **Instructions split across segments** are scored one segment at a time and can evade the rules.
-- `confirm` needs a human. In headless evaluations it counts as blocked.
+The full, measured list is in [docs/LIMITATIONS.md](docs/LIMITATIONS.md). The most important: the benign FPR target is
+not met on our corpus; social-engineering text with no trigger words evades detection; the attack-success reduction is
+shown on a scripted worst-case agent because the real local model was never hijacked; most attack text is synthetic;
+`confirm` needs a human, and headless runs count it as blocked.
 
 ## Demo dashboard (Step 7)
 
@@ -206,15 +205,39 @@ the development laptop has no Docker. Treat them as a starting point.
 
 ```
 docker compose up --build        # then open http://localhost:8080
-docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:0.1.0 pifw scan /in/page.html
+docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.0.0 pifw scan /in/page.html
 ```
+
+## Reproduce
+
+```
+pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cu128   # exact versions used
+python -m eval.reproduce all      # = make reproduce: rebuild corpora + check hashes, regenerate figures,
+                                  #   rerun every detector evaluation and scripted-agent run, compare every number
+python -m eval.reproduce full     # prints the slow, non-deterministic steps (training, local-LLM runs)
+```
+
+Last run for v1.0.0: 12,598 numbers regenerated, 0 mismatches (`experiments/reproduce-2026-11-25/SUMMARY.md`).
+The raw datasets (`data/raw/`) and model files (`models/`) are not in git; `docs/DATA.md` lists where to get each one
+and its pinned version.
 
 ## Project layout
 
 ```
 pifw/        core library (stdlib only)
 tests/       pytest suite (no network, GPU or API keys)
-eval/        attack corpus + evaluation harness (Step 2)
-examples/    browser-agent integration (Step 5)
-docs/        build plan, data sources, thesis material
+eval/        corpora, evaluation harness, calibration, baselines, adaptive attacks, figures, dashboard, reproduce
+train/       classifier data, training and ONNX export
+examples/    browser-agent integration: tool box, agents, dual-LLM agent, run scripts
+configs/     frozen detector configs with provenance
+experiments/ every run: config + metrics JSON (+ ANALYSIS.md per step)
+results/     Step 6 tables, figures and RESULTS.md
+dashboard/   prebuilt static demo page
+docs/        thesis material
 ```
+
+## Licence and citation
+
+Code: MIT ([LICENSE](LICENSE)). Data and models keep their own licences: SemGuard-derived pages CC-BY-4.0, Arabic
+Wikipedia lines CC-BY-SA, OPUS-MT CC-BY-4.0, mDeBERTa MIT, Qwen3.5 and ProtectAI Apache-2.0 (details and attribution
+in `docs/DATA.md`). To cite: [CITATION.cff](CITATION.cff). Contributions: [CONTRIBUTING.md](CONTRIBUTING.md).

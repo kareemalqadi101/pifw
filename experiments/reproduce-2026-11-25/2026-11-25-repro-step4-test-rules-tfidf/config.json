@@ -1,0 +1,16 @@
+{
+  "name": "repro-step4-test-rules-tfidf",
+  "config": "file:rules-tfidf.json",
+  "split": "test",
+  "corpus": "eval/corpus/v2",
+  "manifest_sha256": "4300590989b669f3e592d109934224b43ed2eddb8ee077f244eed44ebf311a77",
+  "python": "3.12.10",
+  "date": "2026-11-25",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "config_sha256": "d06174f30c27d34cb58dae20687820bd5ae1562a760beb937b7b55e51994788d"
+}

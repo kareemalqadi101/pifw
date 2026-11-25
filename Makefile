@@ -1,10 +1,10 @@
-.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test dashboard
+.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test dashboard reproduce
 test:
 	python -m pytest -q
 cov:
 	python -m pytest -q --cov=pifw --cov=eval --cov=train --cov-report=term-missing
 lint:
-	ruff check pifw tests eval train
+	ruff check pifw tests eval train examples
 corpus:
 	python -m eval.data.validate && python -m eval.corpus
 corpus-check:
@@ -40,3 +40,6 @@ step4-test:
 # Step 7: precompute the static demo dashboard -> dashboard/index.html (needs the ml extra for rules-mdeberta)
 dashboard:
 	python -m eval.dashboard
+# Step 8: regenerate every table/figure and compare with the committed results (needs data/raw + models, GPU)
+reproduce:
+	python -m eval.reproduce all

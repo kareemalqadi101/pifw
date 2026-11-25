@@ -4,9 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pifw"
-version = "0.1.0"
+version = "1.0.0"
 description = "Prompt-injection firewall for web-browsing LLM agents (EN/AR)"
 requires-python = ">=3.10"
+license = { text = "MIT" }
+readme = "README.md"
 dependencies = []
 
 [project.optional-dependencies]
@@ -14,6 +16,9 @@ llm = ["anthropic>=0.40"]
 ml = ["scikit-learn", "torch", "transformers", "accelerate", "sentencepiece", "protobuf", "pyyaml", "onnx", "onnxruntime", "numpy"]   # GPU torch: see README
 dev = ["pytest", "pytest-cov", "ruff"]
 data = ["pyarrow"]   # reading external datasets (parquet) in eval/; never imported by pifw/
+eval = ["matplotlib"]   # results/ figures (eval/figures.py)
+agent = ["playwright"]  # examples/browser_agent (then: playwright install chromium)
+# exact versions of everything used for the reported results: requirements-lock.txt
 
 [project.scripts]
 pifw = "pifw.__main__:main"

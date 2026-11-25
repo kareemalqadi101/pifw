@@ -118,7 +118,15 @@ translate_ar Arabic, Arabic benign), scripted hijacked agent without/with firewa
 are caught by the classifier (rules 0.00); rules-only build: all 3 'clean', yet the policy still stops every attack.
 `docs/DEMO.md` (5-minute script), `make dashboard`, `Dockerfile` + `docker-compose.yml` + `.dockerignore` (NEVER BUILT:
 no Docker/WSL on the laptop). Tests: tests/test_dashboard.py (rules-only, inline pages).
-Missing: AgentDojo (stretch, separate `.venv-agentdojo`), owner-written Arabic families (optional), Step 8 thesis docs.
+Step 8 DONE (2026-11-25), FROZEN as v1.0.0: docs/ARCHITECTURE, THREAT_MODEL, DESIGN_DECISIONS (D1-D18), EVALUATION,
+LIMITATIONS (19 + 10 future work), DEFENSE (slides + 15 examiner Q&A); README rewritten (results table, doc index,
+reproduce, licence); LICENSE MIT (owner), CITATION.cff (given name only, owner's choice), CONTRIBUTING.md,
+requirements-lock.txt (pip freeze), pyproject 1.0.0 + eval/agent extras. `eval/reproduce.py` (= make reproduce): tiers
+check / figures / detectors / agents compare every number with the reference runs (timing skipped) -> exit 1 on any
+mismatch; `full` prints training + local-LLM commands. adaptive-v1 variants.jsonl + labels.jsonl are now TRACKED
+(non-regenerable; were gitignored before). Coverage pifw 96% (ml.py 78%: torch paths).
+After v1.0.0: no new features; any change is a new version reported next to the frozen numbers.
+Optional, not done: AgentDojo, owner-written Arabic families.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

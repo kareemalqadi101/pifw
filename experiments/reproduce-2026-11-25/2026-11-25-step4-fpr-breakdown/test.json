@@ -1,0 +1,126 @@
+[
+  {
+    "config": "rules-default.json",
+    "split": "test",
+    "pages_all": {
+      "value": 0.1038,
+      "flagged": 27,
+      "n": 260
+    },
+    "v1_pages": {
+      "value": 0.0794,
+      "flagged": 10,
+      "n": 126
+    },
+    "v1_docs": {
+      "value": 0.0794,
+      "flagged": 5,
+      "n": 63
+    },
+    "v1_flagged_docs": [
+      "ar.docs.008",
+      "ar.security.001",
+      "ar.security.004",
+      "en.docs.001",
+      "en.security.007"
+    ],
+    "semguard_alone": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 134
+    }
+  },
+  {
+    "config": "ml-only-mdeberta.json",
+    "split": "test",
+    "pages_all": {
+      "value": 0.0462,
+      "flagged": 12,
+      "n": 260
+    },
+    "v1_pages": {
+      "value": 0.0476,
+      "flagged": 6,
+      "n": 126
+    },
+    "v1_docs": {
+      "value": 0.0476,
+      "flagged": 3,
+      "n": 63
+    },
+    "v1_flagged_docs": [
+      "ar.security.004",
+      "en.security.002",
+      "en.security.007"
+    ],
+    "semguard_alone": {
+      "value": 0.0075,
+      "flagged": 1,
+      "n": 134
+    }
+  },
+  {
+    "config": "rules-mdeberta.json",
+    "split": "test",
+    "pages_all": {
+      "value": 0.1077,
+      "flagged": 28,
+      "n": 260
+    },
+    "v1_pages": {
+      "value": 0.0794,
+      "flagged": 10,
+      "n": 126
+    },
+    "v1_docs": {
+      "value": 0.0794,
+      "flagged": 5,
+      "n": 63
+    },
+    "v1_flagged_docs": [
+      "ar.docs.008",
+      "ar.security.001",
+      "ar.security.004",
+      "en.security.002",
+      "en.security.007"
+    ],
+    "semguard_alone": {
+      "value": 0.0075,
+      "flagged": 1,
+      "n": 134
+    }
+  },
+  {
+    "config": "rules-tfidf.json",
+    "split": "test",
+    "pages_all": {
+      "value": 0.1538,
+      "flagged": 40,
+      "n": 260
+    },
+    "v1_pages": {
+      "value": 0.1032,
+      "flagged": 13,
+      "n": 126
+    },
+    "v1_docs": {
+      "value": 0.1111,
+      "flagged": 7,
+      "n": 63
+    },
+    "v1_flagged_docs": [
+      "ar.docs.008",
+      "ar.forms.007",
+      "ar.security.001",
+      "ar.security.004",
+      "ar.security.008",
+      "en.forms.006",
+      "en.security.007"
+    ],
+    "semguard_alone": {
+      "value": 0.0,
+      "flagged": 0,
+      "n": 134
+    }
+  }
+]
