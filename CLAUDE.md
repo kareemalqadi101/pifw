@@ -127,6 +127,11 @@ mismatch; `full` prints training + local-LLM commands. adaptive-v1 variants.json
 (non-regenerable; were gitignored before). Coverage pifw 96% (ml.py 78%: torch paths).
 After v1.0.0: no new features; any change is a new version reported next to the frozen numbers.
 Optional, not done: AgentDojo, owner-written Arabic families.
+After v1.0.0 (2026-11-25, uncommitted until the owner asks): Claude backend for the browsing agent and the dual-LLM
+mode (`--agent claude --model claude-haiku-5-5`, `ClaudeLLM` in dual_agent.py, `run_haiku.sh`, `summarize.py`), and a
+fix for the dual agent's token usage (it reported the running total per task; results unaffected). Haiku runs were made
+by the owner in their own terminal but NOT analysed (owner chose to skip): there are NO Haiku results; claim none.
+Session quirk: this session's tools see a one-way copy of the disk (owner's new files, incl. .env, are invisible here).
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

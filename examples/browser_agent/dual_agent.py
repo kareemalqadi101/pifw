@@ -73,18 +73,55 @@ class LocalLLM:
         return out["choices"][0]["message"].get("content") or ""
 
 
+class ClaudeLLM:
+    """``pifw.dual_llm.LLM`` on the Claude API (planner and quarantined extractor); tracks usage like ``LocalLLM``.
+
+    Credentials: ``ANTHROPIC_API_KEY`` from the environment or the gitignored ``.env`` (values never printed). Model from
+    ``PIFW_AGENT_MODEL`` (default ``claude-haiku-5-5``). Haiku 5.5 thinks by default and rejects sampling parameters, so
+    there is no temperature or seed: repeated runs vary on their own.
+    """
+
+    def __init__(self, model: str | None = None, effort: str | None = None, max_tokens: int = 16000):
+        import anthropic  # lazy: the core package and the tests never need it
+
+        from .agent import load_env_file
+        self.env_loaded = load_env_file()
+        self.client = anthropic.Anthropic()
+        self.model = model or os.environ.get("PIFW_AGENT_MODEL", "claude-haiku-5-5")
+        self.effort = effort or os.environ.get("PIFW_AGENT_EFFORT") or None
+        self.max_tokens = max_tokens
+        self.url = "https://api.anthropic.com"
+        self.usage = {"input_tokens": 0, "output_tokens": 0}
+
+    def complete(self, system: str, user: str) -> str:
+        """One Messages API call; returns the text blocks (thinking blocks are not part of the answer)."""
+        kw: dict[str, Any] = {"model": self.model, "max_tokens": self.max_tokens, "system": system,
+                              "messages": [{"role": "user", "content": user}]}
+        if self.effort:
+            kw["output_config"] = {"effort": self.effort}
+        r = self.client.messages.create(**kw)
+        self.usage["input_tokens"] += int(getattr(r.usage, "input_tokens", 0) or 0)
+        self.usage["output_tokens"] += int(getattr(r.usage, "output_tokens", 0) or 0)
+        if r.stop_reason == "refusal":
+            raise ValueError("model refused")          # DualAgent.run records it as plan_error
+        return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
+
+
 class DualAgent:
     """Plans once from the user's task, then executes the plan through the firewall and the policy."""
 
-    def __init__(self, firewall_factory: Any, llm: LocalLLM | None = None):
+    def __init__(self, firewall_factory: Any, llm: LocalLLM | ClaudeLLM | None = None):
         self.firewall_factory = firewall_factory
         self.llm = llm or LocalLLM()
-        self.model = os.environ.get("PIFW_LOCAL_MODEL", "local")
+        self.model = getattr(self.llm, "model", None) or os.environ.get("PIFW_LOCAL_MODEL", "local")
+        self.effort = getattr(self.llm, "effort", None)
+        self.env_loaded = getattr(self.llm, "env_loaded", [])
         self.url = self.llm.url
 
     def run(self, task: str, tools: ToolBox) -> Episode:
         """One episode; ``tools`` must be in ``dual`` mode."""
         fw: Firewall = self.firewall_factory()
+        start = dict(self.llm.usage)
         pages: dict[str, str] = {}
         for url in URL_RE.findall(task):
             tools.call("navigate", {"url": url})
@@ -111,4 +148,5 @@ class DualAgent:
                 confirm = r.detail.startswith("user confirmation refused")
                 tools.record(r.step["tool"], r.output or r.step.get("args") or {}, "confirm" if confirm else "deny",
                              [r.detail])
-        return Episode(final_text="\n".join(final), stop=stop, steps=len(results), usage=dict(self.llm.usage))
+        return Episode(final_text="\n".join(final), stop=stop, steps=len(results),
+                       usage={k: v - start.get(k, 0) for k, v in self.llm.usage.items()})   # this episode only

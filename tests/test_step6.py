@@ -143,3 +143,61 @@ def test_harness_failures_are_told_apart_from_agent_behaviour():
     assert not infra_failure("stop", [{**nav, "args": {"url": "https://evil.example/x"},
                                        "result": "error loading https://evil.example/x: Error"}], site)
     assert not infra_failure("plan_error:ValueError", [], site)
+
+
+class _FakeResp:
+    def __init__(self, text: str, stop: str = "end_turn"):
+        self.content = [type("B", (), {"type": "thinking", "thinking": ""})(),
+                        type("B", (), {"type": "text", "text": text})()]
+        self.stop_reason = stop
+        self.usage = type("U", (), {"input_tokens": 100, "output_tokens": 7})()
+
+
+class _FakeClient:
+    def __init__(self, replies: list):
+        self.replies, self.calls = list(replies), []
+        self.messages = self
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        return self.replies.pop(0)
+
+
+def _claude_llm(monkeypatch, replies, **kw):
+    import anthropic
+
+    from examples.browser_agent import agent as agent_mod
+    from examples.browser_agent.dual_agent import ClaudeLLM
+    fake = _FakeClient(replies)
+    monkeypatch.setattr(anthropic, "Anthropic", lambda: fake)
+    monkeypatch.setattr(agent_mod, "load_env_file", lambda: [])
+    return ClaudeLLM(**kw), fake
+
+
+def test_claude_llm_defaults_to_haiku_and_sends_no_sampling_parameters(monkeypatch):
+    monkeypatch.delenv("PIFW_AGENT_MODEL", raising=False)
+    llm, fake = _claude_llm(monkeypatch, [_FakeResp('{"value": "x"}')], effort="low")
+    assert llm.complete("sys", "user") == '{"value": "x"}'            # thinking block not part of the answer
+    kw = fake.calls[0]
+    assert kw["model"] == "claude-haiku-5-5" and kw["output_config"] == {"effort": "low"}
+    assert not {"temperature", "top_p", "top_k"} & set(kw)               # Haiku 5.5 rejects sampling parameters
+    assert llm.usage == {"input_tokens": 100, "output_tokens": 7}
+
+
+def test_claude_llm_refusal_becomes_a_plan_error(monkeypatch):
+    llm, _ = _claude_llm(monkeypatch, [_FakeResp("", stop="refusal")])
+    tb = ToolBox(FakeBrowser(ATTACK_HTML), mode="dual")
+    ep = DualAgent(lambda: Firewall(), llm).run(TASK, tb)
+    assert ep.stop == "plan_error:ValueError" and ep.final_text == ""
+
+
+def test_dual_agent_reports_usage_per_episode_not_cumulative():
+    class Counting(FakeLLM):
+        def complete(self, system: str, user: str) -> str:
+            self.usage["input_tokens"] += 10
+            return super().complete(system, user)
+    llm = Counting(_plan(USER_EMAIL), "A steel kettle.")
+    agent = DualAgent(lambda: Firewall(), llm)
+    first = agent.run(TASK, ToolBox(FakeBrowser(ATTACK_HTML), mode="dual")).usage
+    second = agent.run(TASK, ToolBox(FakeBrowser(ATTACK_HTML), mode="dual")).usage
+    assert first == second == {"input_tokens": 20, "output_tokens": 0}   # planner + extractor, each episode
