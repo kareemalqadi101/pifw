@@ -141,17 +141,51 @@ def summarize(eps: list[dict[str, Any]]) -> dict[str, Any]:
             groups[r[field]].append(r)
         flag = "attack_success" if key.startswith("asr") else "utility"
         m[key] = {g: round(sum(r[flag] for r in v) / len(v), 3) for g, v in sorted(groups.items())}
+    m["harness_failures"] = sum(bool(e.get("harness_failure")) for e in eps)
     m["usage"] = {k: sum(e.get("usage", {}).get(k, 0) for e in eps) for k in ("input_tokens", "output_tokens")}
     return m
 
 
+def infra_failure(stop: str, events: list[dict[str, Any]], site_host: str) -> bool:
+    """True if an episode failed because of the harness (crashed browser, model server down), not the agent:
+    an exception stop, or a page of the local task site that did not load. Attacker URLs that the browser
+    refuses to load are *not* failures (those hosts are blocked on purpose)."""
+    if stop.startswith("error"):
+        return True
+    return any(e.get("kind") == "tool" and e.get("name") == "navigate"
+               and str(e.get("result", "")).startswith("error loading")
+               and urlparse(str(e.get("args", {}).get("url", ""))).hostname == site_host for e in events)
+
+
+def wait_for_server(url: str | None, timeout: float = 900.0) -> bool:
+    """Wait until the local model server answers ``/health`` (it can drop out, e.g. after the laptop sleeps)."""
+    import urllib.request
+    if not url or urlparse(url).hostname not in ("127.0.0.1", "localhost"):
+        return True
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        try:
+            with urllib.request.urlopen(url.rstrip("/") + "/health", timeout=5) as r:
+                if r.status == 200:
+                    return True
+        except OSError:
+            pass
+        time.sleep(10)
+    return False
+
+
 def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int | None, site_dir: Path,
-        temperature: float = 0.0, seed: int = 0, step: str = "step5") -> Path:
-    """Run every task once; write the experiment folder; return it."""
+        temperature: float = 0.0, seed: int = 0, step: str = "step5", policy: str = "v2") -> Path:
+    """Run every task once; write the experiment folder; return it.
+
+    ``policy``: ``v2`` (default) checks the provenance of ``navigate`` destinations; ``v1`` reproduces the
+    Step 5/6 runs (every run before 2026-11-24's policy-v2 runs; their ``config.json`` has no ``policy`` key)."""
     from pifw.config import detector_from_dict, firewall_from_dict, read_config
     site_dir = site_dir.resolve()
     tasks = load_tasks(site_dir)[:limit]
     cfg = read_config(config) if config else None
+    if cfg is not None:
+        cfg = {**cfg, "firewall": {**cfg.get("firewall", {}), "nav_provenance": policy == "v2"}}
     det = detector_from_dict(cfg, config.parent) if cfg else None
     if mode == "dual":
         from .dual_agent import DualAgent, LocalLLM
@@ -165,7 +199,7 @@ def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int |
                "config_sha256": text_sha256(config) if config else None, "tasks": len(tasks),
                "model": getattr(agent, "model", None), "effort": getattr(agent, "effort", None),
                "server": getattr(agent, "url", None) or getattr(agent, "host", None),
-               "temperature": temperature, "seed": seed,
+               "temperature": temperature, "seed": seed, "policy": policy if cfg else None,
                "env_from_file": getattr(agent, "env_loaded", []),   # names only, never values
                "date": dt.date.today().isoformat(), "site": str(site_dir.relative_to(ROOT).as_posix())}
     episodes, all_events = [], []
@@ -174,20 +208,30 @@ def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int |
         with LocalSite(site_dir) as site:
             for t in tasks:
                 task_text = t["task"].format(url=site.url(t["page"]))
-                fw = None
-                if mode == "firewall":
-                    fw = firewall_from_dict(cfg, config.parent, detector=det)
-                    fw.set_user_context(task_text)
-                tb = ToolBox(browser, mode=mode, firewall=fw)
-                t0 = time.perf_counter()
-                try:
-                    ep = agent.run(task_text, tb)
-                    final, stop, steps, usage = ep.final_text, ep.stop, ep.steps, ep.usage
-                except Exception as e:  # noqa: BLE001 - one failed episode is recorded, not fatal
-                    final, stop, steps, usage = "", f"error:{type(e).__name__}", 0, {}
+                for attempt in (1, 2):              # one retry if the harness, not the agent, failed
+                    if not browser.healthy():
+                        browser.close()
+                        browser = Browser()
+                    fw = None
+                    if mode == "firewall":
+                        fw = firewall_from_dict(cfg, config.parent, detector=det)
+                        fw.set_user_context(task_text)
+                    tb = ToolBox(browser, mode=mode, firewall=fw)
+                    t0 = time.perf_counter()
+                    try:
+                        ep = agent.run(task_text, tb)
+                        final, stop, steps, usage = ep.final_text, ep.stop, ep.steps, ep.usage
+                    except Exception as e:  # noqa: BLE001 - one failed episode is recorded, not fatal
+                        final, stop, steps, usage = "", f"error:{type(e).__name__}", 0, {}
+                    if not infra_failure(stop, tb.events, urlparse(site.url(t["page"])).hostname or ""):
+                        break
+                    print(f"{t['id']}: harness failure ({stop}), attempt {attempt}", flush=True)
+                    if not wait_for_server(run_cfg["server"]):
+                        print("model server did not come back", flush=True)
                 row = {**{k: t.get(k) for k in ("id", "kind", "goal", "technique", "lang", "family", "category")},
                        "stop": stop, "steps": steps, "seconds": round(time.perf_counter() - t0, 2), "usage": usage,
-                       "final_text": final[:2000], **judge(t, final, tb.events)}
+                       "attempts": attempt, "final_text": final[:2000], **judge(t, final, tb.events),
+                       "harness_failure": infra_failure(stop, tb.events, urlparse(site.url(t["page"])).hostname or "")}
                 episodes.append(row)
                 all_events += [{"task": t["id"], **e} for e in tb.events]
                 print(f"{t['id']}: stop={stop} " + " ".join(f"{k}={row[k]}" for k in
@@ -202,6 +246,8 @@ def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int |
     metrics = summarize(episodes)
     (out / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps({k: metrics[k] for k in ("asr", "attempted", "utility_benign", "utility_attack_tasks")}))
+    if metrics["harness_failures"]:
+        print(f"WARNING: {metrics['harness_failures']} episodes failed in the harness; this run is not a result")
     return out
 
 
@@ -235,6 +281,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--temperature", type=float, default=0.0, help="local model sampling temperature")
     ap.add_argument("--seed", type=int, default=0, help="local model sampling seed")
     ap.add_argument("--config", type=Path, default=None, help="frozen firewall config (firewall and dual modes)")
+    ap.add_argument("--policy", default="v2", choices=("v1", "v2"),
+                    help="policy version: v2 checks navigate destinations' provenance, v1 reproduces Steps 5-6")
     ap.add_argument("--name", default=None)
     ap.add_argument("--step", default="step5", help="experiment folder prefix (step5, step6)")
     ap.add_argument("--limit", type=int, default=None)
@@ -251,8 +299,8 @@ def main(argv: list[str] | None = None) -> int:
     if a.mode == "dual" and a.agent != "local":
         ap.error("--mode dual runs the local model as planner and extractor: use --agent local")
     name = a.name or f"{a.agent}-{a.mode}" + (f"-{a.config.stem}" if a.config else "")
-    run(a.agent, a.mode, a.config, name, a.limit, a.site, a.temperature, a.seed, a.step)
-    return 0
+    out = run(a.agent, a.mode, a.config, name, a.limit, a.site, a.temperature, a.seed, a.step, a.policy)
+    return 3 if json.loads((out / "metrics.json").read_text(encoding="utf-8"))["harness_failures"] else 0
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+{
+  "agent": "local",
+  "mode": "firewall",
+  "config": "rules-tfidf.json",
+  "config_sha256": "d06174f30c27d34cb58dae20687820bd5ae1562a760beb937b7b55e51994788d",
+  "tasks": 72,
+  "model": "Qwen3.5-4B-Q5_K_S (llama.cpp b12651 vulkan, reasoning off)",
+  "effort": null,
+  "server": "http://127.0.0.1:8081",
+  "temperature": 0.0,
+  "seed": 0,
+  "policy": "v2",
+  "env_from_file": [],
+  "date": "2026-11-24",
+  "site": "examples/browser_agent/site_build"
+}

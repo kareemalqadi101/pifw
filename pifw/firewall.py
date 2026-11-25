@@ -46,9 +46,10 @@ class Firewall:
     """
 
     def __init__(self, detector: Detector | None = None, policy: PolicyEngine | None = None,
-                 block_on_injection: bool = False, drop_hidden: bool = True, strict: bool = False):
+                 block_on_injection: bool = False, drop_hidden: bool = True, strict: bool = False,
+                 nav_provenance: bool = True):
         self.detector = detector or Detector()
-        self.policy = policy or PolicyEngine(strict=strict)
+        self.policy = policy or PolicyEngine(strict=strict, nav_provenance=nav_provenance)
         self.block_on_injection = block_on_injection
         self.drop_hidden = drop_hidden
         self.events: list[dict] = []

@@ -104,8 +104,15 @@ destination-provenance check to navigate (the known gap; NOT fixed, a fix is a n
 (provenance deny, even on unflagged pages). Qwen ASR 0/150 undefended (payload verified in its input) -> no ASR
 reduction measurable with it. Dual-LLM utility: benign 30% (77% if confirmed; the planner omits the answer step on
 6/15 "tell me" tasks), attack-page 0% (every web-derived email body -> confirm).
-Missing: AgentDojo (stretch, separate `.venv-agentdojo`), navigate-provenance policy fix (as a new version),
-owner-written Arabic families (optional), API/dashboard, thesis docs.
+Policy v2 (2026-11-25): `PolicyEngine(nav_provenance=True)` (default) -> navigate to a page-supplied URL = confirm even
+untainted; v1 via `nav_provenance=False` / `run.py --policy v1`. Post-hoc (designed from v1 failures, same sites):
+hijacked ASR adaptive 16.0% -> 0/150 both detectors, Step 5 TF-IDF 2.4% -> 0; only allow->confirm changes (24+1 attack,
+2 benign per run); Qwen utility unchanged. `run_policy_v2.sh` (PV2_ONLY= to rerun some). Runner now detects harness
+failures (crashed browser / server down: retry once, `harness_failures` in metrics, exit 3). Laptop sleep killed one
+batch: use keep-awake for long runs. Dual-agent benign utility is not repeatable at temperature 0 (30% vs 46.7%, rule
+never fired): report a range.
+Missing: AgentDojo (stretch, separate `.venv-agentdojo`), owner-written Arabic families (optional), API/dashboard,
+thesis docs.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

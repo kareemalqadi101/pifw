@@ -20,7 +20,7 @@ from typing import Any
 from .detector import BLOCK_T, WARN_T, Detector, Fusion
 from .firewall import Firewall
 
-FIREWALL_KEYS = {"drop_hidden", "block_on_injection", "strict"}
+FIREWALL_KEYS = {"drop_hidden", "block_on_injection", "strict", "nav_provenance"}
 
 
 def load_classifier(spec: dict[str, Any] | None, base_dir: Path) -> Any:

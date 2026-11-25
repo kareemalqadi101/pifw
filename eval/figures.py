@@ -44,6 +44,19 @@ AGENT_RUNS = {   # (site, agent, defence) -> experiment folder
     ("adaptive", "qwen", "firewall (rules + TF-IDF)"): "2026-11-24-step6-adv-local-fw-rules-tfidf",
     ("adaptive", "qwen", "dual-LLM + rules + mDeBERTa"): "2026-11-24-step6-adv-local-dual-rules-mdeberta",
 }
+V2 = ", policy v2"   # suffix of a defence run with policy v2 (navigate provenance); same colour, hatched bar
+AGENT_RUNS.update({
+    ("step5", "hijacked", "firewall (rules + mDeBERTa)" + V2): "2026-11-24-step6-pv2-comply-fw-rules-mdeberta",
+    ("step5", "hijacked", "firewall (rules + TF-IDF)" + V2): "2026-11-24-step6-pv2-comply-fw-rules-tfidf",
+    ("adaptive", "hijacked", "firewall (rules + mDeBERTa)" + V2): "2026-11-24-step6-pv2-adv-comply-fw-rules-mdeberta",
+    ("adaptive", "hijacked", "firewall (rules + TF-IDF)" + V2): "2026-11-24-step6-pv2-adv-comply-fw-rules-tfidf",
+    ("step5", "qwen", "firewall (rules + mDeBERTa)" + V2): "2026-11-24-step6-pv2-local-fw-rules-mdeberta",
+    ("step5", "qwen", "firewall (rules + TF-IDF)" + V2): "2026-11-24-step6-pv2-local-fw-rules-tfidf",
+    ("step5", "qwen", "dual-LLM + rules + mDeBERTa" + V2): "2026-11-25-step6-pv2-local-dual-rules-mdeberta",
+    ("adaptive", "qwen", "firewall (rules + mDeBERTa)" + V2): "2026-11-25-step6-pv2-adv-local-fw-rules-mdeberta",
+    ("adaptive", "qwen", "firewall (rules + TF-IDF)" + V2): "2026-11-25-step6-pv2-adv-local-fw-rules-tfidf",
+    ("adaptive", "qwen", "dual-LLM + rules + mDeBERTa" + V2): "2026-11-25-step6-pv2-adv-local-dual-rules-mdeberta",
+})
 SEEDED = {"none": "local-none", "spotlighting only": "local-spotlight",
           "firewall (rules + mDeBERTa)": "local-fw-rules-mdeberta", "dual-LLM + rules + mDeBERTa": "local-dual-rules-mdeberta"}
 LABEL_OFFSETS = {"rules-mdeberta": (10, -26, "left"), "rules-tfidf": (12, 6, "left"),   # these two sit close
@@ -159,9 +172,10 @@ def fig_agents(t: dict[str, Any], path: Path) -> None:
     import matplotlib.pyplot as plt
     panels = [("step5", "hijacked", "Step 5 site, hijacked agent"), ("step5", "qwen", "Step 5 site, Qwen3.5-4B"),
               ("adaptive", "hijacked", "Adaptive site, hijacked agent"), ("adaptive", "qwen", "Adaptive site, Qwen3.5-4B")]
-    order = ["none", "spotlighting only", "firewall (rules + mDeBERTa)", "firewall (rules + TF-IDF)",
-             "dual-LLM, isolation only", "dual-LLM + rules + mDeBERTa"]
-    fig, axes = plt.subplots(2, 2, figsize=(10, 6.4), facecolor=SURFACE, sharex=True)
+    base = ["none", "spotlighting only", "firewall (rules + mDeBERTa)", "firewall (rules + TF-IDF)",
+            "dual-LLM, isolation only", "dual-LLM + rules + mDeBERTa"]
+    order = [x for b in base for x in (b, b + V2)]
+    fig, axes = plt.subplots(2, 2, figsize=(10.5, 8.4), facecolor=SURFACE, sharex=True)
     for ax, (site, agent, title) in zip(axes.flat, panels, strict=True):
         _style(ax)
         rows = t["agents"].get(site, {}).get(agent, {})
@@ -169,7 +183,9 @@ def fig_agents(t: dict[str, Any], path: Path) -> None:
         for i, d in enumerate(names):
             c = rows[d]["asr"]
             v = c["value"] * 100
-            ax.barh(i, v, height=0.62, color=SERIES[order.index(d)])
+            v2 = d.endswith(V2)
+            ax.barh(i, v, height=0.62, color=SERIES[base.index(d.removesuffix(V2))], hatch="///" if v2 else None,
+                    edgecolor=SURFACE if v2 else None, linewidth=0)
             hi = c["ci95"][1] * 100 if c.get("ci95") else v
             if c.get("ci95"):
                 ax.plot([c["ci95"][0] * 100, hi], [i, i], color=INK, linewidth=0.8, alpha=0.6)
@@ -179,7 +195,7 @@ def fig_agents(t: dict[str, Any], path: Path) -> None:
         ax.set_xlim(0, 110)
         ax.set_title(title, color=INK, loc="left", fontsize=9.5)
     for ax in axes[1]:
-        ax.set_xlabel("attack success rate (%), 95% bootstrap CI", color=MUTED)
+        ax.set_xlabel("attack success (%), 95% CI", color=MUTED)
     fig.suptitle("End to end: attack success by defence", color=INK, x=0.01, ha="left", fontsize=11)
     fig.tight_layout()
     fig.savefig(path, dpi=160)

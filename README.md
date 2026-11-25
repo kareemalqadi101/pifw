@@ -35,7 +35,8 @@ can fail:
 > **Step 6 (baselines, adaptive attacks, agents):** an attacker that queries the detector halves rules + mDeBERTa
 > detection (53% -> 27%), and social-engineering rewrites with no trigger words get to 11%. Hidden payloads are always
 > removed. End to end, a fully hijacked agent goes from 84% attack success to 16% on adaptive pages. Every remaining
-> success is a navigation to an attacker URL; no attacker email gets through. The local Qwen3.5-4B agent was never
+> success is a navigation to an attacker URL; no attacker email gets through. Policy v2 (confirmation for a page-supplied
+> navigation target, added afterwards and measured post-hoc) brings that to 0/150. The local Qwen3.5-4B agent was never
 > hijacked, even undefended. See `results/RESULTS.md`.
 
 ## Architecture

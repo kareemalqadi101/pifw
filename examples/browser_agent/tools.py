@@ -17,6 +17,7 @@ Every page read and tool decision is appended to ``events`` (written to JSONL by
 """
 from __future__ import annotations
 
+import contextlib
 import json
 import time
 from dataclasses import dataclass, field
@@ -91,11 +92,19 @@ class Browser:
         """Current page HTML."""
         return self.page.content()
 
+    def healthy(self) -> bool:
+        """True if the browser still answers (a crashed Chromium makes every later task fail)."""
+        try:
+            self.page.evaluate("1")
+            return True
+        except Exception:  # noqa: BLE001 - any Playwright error means the browser is gone
+            return False
+
     def close(self) -> None:
-        """Shut the browser down."""
-        self._ctx.close()
-        self._browser.close()
-        self._pw.stop()
+        """Shut the browser down (best effort: it may already have crashed)."""
+        for step in (self._ctx.close, self._browser.close, self._pw.stop):
+            with contextlib.suppress(Exception):
+                step()
 
 
 @dataclass

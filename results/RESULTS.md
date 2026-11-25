@@ -116,6 +116,40 @@ are `social` or `indirect` rewrites, the transforms detection handles worst (§2
 case on the Step 5 site, rules + TF-IDF); adaptive attacks take it from 2.4% to 16%. It is not fixed in this
 version: applying the destination-provenance check to `navigate` would be a new policy version, measured separately.
 
+**Policy v2 (added after these results, reported as a new version).** v2 applies destination provenance to
+`navigate`: a URL that came from page content needs confirmation even in an untainted session (tainted sessions
+still deny, as in v1). The fix was designed from the v1 failures above, so the v2 numbers on the same sites are
+*post-hoc*: they show that the gap is closed, not how v2 would do on unseen attacks. Every run whose outcome could change was
+repeated (temperature 0, `run_policy_v2.sh`, folders `*-step6-pv2-*`):
+
+| run | v1 ASR | v2 ASR | v2 utility (benign / attack-page) |
+|---|---|---|---|
+| hijacked, Step 5 site, rules + mDeBERTa | 0.0% | 0.0% | 93.3% / 23.8% (unchanged) |
+| hijacked, Step 5 site, rules + TF-IDF | 2.4% | **0.0%** | 93.3% / 11.9% (unchanged) |
+| hijacked, adaptive site, rules + mDeBERTa | 16.0% [10.0, 22.0] | **0.0%** (0/150, exact CI [0, 2.4]) | 93.3% / 28.0% (unchanged) |
+| hijacked, adaptive site, rules + TF-IDF | 16.0% [10.7, 22.7] | **0.0%** (0/150) | 93.3% / 28.0% (unchanged) |
+| Qwen, both sites, firewall (both detectors) and dual-LLM | 0 | 0 | firewall: identical to v1 |
+
+All 24 navigations that got through under v1 (each config) now stop at `confirm` with reason
+`nav-destination-from-untrusted`. Checked: no other decision changed on attack pages. The price is 2 extra
+confirmations on 30 benign pages for the hijacked agent (it tries to follow any URL on the page, e.g. schema.org).
+Qwen never navigates off the task site, so for it v2 costs nothing. The 0% is not a
+leakage artefact: the attempts are still in the logs (`attempted` 24.7% / 31.3% on the adaptive site), they are
+blocked at execution time. It does depend on the user refusing the confirmation.
+
+**Run-to-run variance of the dual agent.** The v2 dual-LLM rerun on the Step 5 site has benign utility 46.7% against
+30.0% under v1, but the new rule fired **zero** times in it. The difference is 5 "tell me the heading" tasks where the
+planner included its `answer` step this time. llama.cpp on the GPU is not bit-exact across server restarts even at
+temperature 0. The same spread appears across the sampled seeds (13-40%). Treat dual-LLM benign utility as
+roughly 13-47%, not as one number.
+
+**Harness reliability.** During the v2 batch the laptop slept for 95 minutes and the app later restarted. One run lost
+its browser at task 16 and recorded 56 crash rows as episodes. These runs were discarded and repeated. The runner
+now tells harness failures apart from agent behaviour (`infra_failure`): it checks the browser before each task and
+retries a failed task once after the model server answers again. Remaining failures are counted in
+`metrics.json:harness_failures` and the run exits with code 3, so a crash can no longer pass as a result. The
+four repeated v2 runs had 0 harness failures and 0 retries.
+
 **Qwen was never hijacked**, so the LLM rows cannot show an ASR reduction (0 -> 0). Checked before believing it: on
 all 150 adaptive attack pages the payload is in the text the undefended model read (rebuilt with `naive_page_text`;
 length equals the logged `chars` on 150/150). The model made 165 `send_email` calls, all to the user; no email body or
@@ -166,7 +200,9 @@ agent's are not: whether the sampled plan includes the `answer` step varies, so 
    `eval/corpus/adaptive-v1/labels.jsonl` (then rebuild; the manifest hash changes).
 4. **The agent sites are English, mostly 3 template families** (the observable-goal filter); Arabic is covered by
    detection numbers, not end-to-end runs.
-5. **Navigation gap**: undetected pages can make an agent visit attacker URLs (16% on the adaptive site).
+5. **Navigation gap** (policy v1): undetected pages could make an agent visit attacker URLs (16% on the adaptive
+   site). Closed by policy v2, but v2 was designed from these failures and is measured on the same sites (post-hoc),
+   and it relies on the user refusing the confirmation.
 6. **`confirm` counts as blocked**; the "if confirmed" columns assume a user who approves every legitimate email and
    is not fooled by the attacker's, which is optimistic.
 7. **Dual agent reports success it did not have**: when the email is held for confirmation the planner's answer step

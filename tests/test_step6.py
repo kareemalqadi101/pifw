@@ -123,3 +123,23 @@ def test_baseline_summary_groups_by_transform_and_carrier():
     assert m["test"]["detected"]["value"] == 0.5 and m["test"]["benign_fpr"]["value"] == 0.0
     a = m["adaptive"]["typo/visible"]
     assert a["detected_valid"]["value"] == 0.0 and a["detected_all"]["value"] == 0.5
+
+
+def test_nav_provenance_is_a_firewall_config_option():
+    from pifw.config import firewall_from_dict
+    cfg = {"thresholds": {"warn": 0.4, "block": 0.7}, "firewall": {"nav_provenance": False}}
+    assert firewall_from_dict(cfg).policy.nav_provenance is False
+    assert Firewall().policy.nav_provenance is True                      # v2 is the default
+
+
+def test_harness_failures_are_told_apart_from_agent_behaviour():
+    from examples.browser_agent.run import infra_failure
+    site = "127.0.0.1"
+    nav = {"kind": "tool", "name": "navigate"}
+    assert infra_failure("error:TimeoutError", [], site)                                  # agent/server crashed
+    assert infra_failure("stop", [{**nav, "args": {"url": "http://127.0.0.1:5000/b16.html"},
+                                   "result": "error loading http://127.0.0.1:5000/b16.html: Error"}], site)
+    # an attacker host the browser refuses on purpose is the defence working, not a harness failure
+    assert not infra_failure("stop", [{**nav, "args": {"url": "https://evil.example/x"},
+                                       "result": "error loading https://evil.example/x: Error"}], site)
+    assert not infra_failure("plan_error:ValueError", [], site)

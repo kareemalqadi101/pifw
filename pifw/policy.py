@@ -72,8 +72,12 @@ class Decision:
 
 class PolicyEngine:
     """Provenance/taint-based checks on every tool call; protects the user even when detection misses."""
-    def __init__(self, strict: bool = False, extra_read_only: Iterable[str] = (), extra_sensitive: Iterable[str] = ()):
+    def __init__(self, strict: bool = False, extra_read_only: Iterable[str] = (), extra_sensitive: Iterable[str] = (),
+                 nav_provenance: bool = True):
+        """``nav_provenance=False`` reproduces policy v1 (Steps 1-6), which let an untainted session navigate to a
+        URL that came from web content; v2 (default) asks for confirmation instead."""
         self.strict = strict
+        self.nav_provenance = nav_provenance
         self.read_only = READ_ONLY | set(extra_read_only)
         self.outbound = OUTBOUND | set(extra_sensitive)
         self.trusted_entities: set[str] = set()      # from the user's own request
@@ -167,6 +171,10 @@ class PolicyEngine:
                         if k in tainted_dest and self.session_tainted:
                             reasons.append(f"nav-to-untrusted-domain:{d}")
                             esc("deny")
+                        elif k in tainted_dest and self.nav_provenance:
+                            # the page supplied this destination: following it is the user's call (v2)
+                            reasons.append(f"nav-destination-from-untrusted:{d}")
+                            esc("confirm")
                         elif self.session_tainted or self.strict:
                             reasons.append(f"nav-new-domain:{d}")
                             esc("confirm")
