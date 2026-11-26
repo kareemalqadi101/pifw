@@ -133,7 +133,7 @@ fix for the dual agent's token usage (it reported the running total per task; re
 by the owner in their own terminal but NOT analysed (owner chose to skip): there are NO Haiku results; claim none.
 Session quirk: this session's tools see a one-way copy of the disk (owner's new files, incl. .env, are invisible here).
 2026-11-26: v1.0.1 pushed to GitHub by the owner. Project copied to D:/pifw (own .venv from requirements-lock.txt, tests pass);
-work continues in D:/pifw, the C:/Users/karee/Downloads/pifw copy is now behind. Unreleased, uncommitted CLI speed-up (no
+work continues in D:/pifw, the C:/Users/karee/Downloads/pifw copy is now behind. CLI speed-up (committed, no
 number changes): `pifw scan` takes several files / wildcards (expanded itself, for Windows) and `--config` (scan and
 check-tool) so the classifier loads once (about 7 s: torch+transformers imports, tokenizer, 1 GB weights; loading straight
 to the GPU in fp16 gives identical weights but no speed-up); 72 site pages in 9.9 s. `pytest -m "not slow"` / make
@@ -145,6 +145,10 @@ JSON-only POST, 5 MB cap, CSP, fresh Firewall per request around one shared Dete
 `start.bat <n> [file]`; CRLF via .gitattributes). Tests: tests/test_app.py. No detection/policy code changed.
 Thesis docs updated for it: D19 (DESIGN_DECISIONS), ARCHITECTURE module table, THREAT_MODEL section on the
 server's attack surface, DEMO optional live part, DEFENSE Q16, LIMITATIONS 19 (no deployable API).
+2026-11-27 progress saved: commits 2a62c1e, 78e745a, 8982c24, 3ea8c48, 276d5a2 (plus this note) are on top of v1.0.1 in
+D:/pifw and NOT pushed; the owner pushes (`cd D:\pifw; git push`). Last full run: 380 passed, 1 xfailed, ruff clean.
+Next (owner to choose): confirm the deadline, push, optionally tag v1.1.0 for the live-scan page; still optional:
+AgentDojo, owner-written Arabic families, a faster `make reproduce`.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 
