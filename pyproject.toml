@@ -26,6 +26,9 @@ pifw = "pifw.__main__:main"
 [tool.setuptools]
 packages = ["pifw"]
 
+[tool.setuptools.package-data]
+pifw = ["app.html", "app.js"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 markers = ["slow: rebuilds a corpus or imports the Claude SDK (skip with -m \"not slow\" for a quick run)"]

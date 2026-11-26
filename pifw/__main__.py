@@ -1,5 +1,6 @@
 """CLI:  python -m pifw scan page.html [more.html ...] [--config C] [--url U] [--json] [--text]
          python -m pifw check-tool send_email --args '{"to":"a@b.com"}' --user "..." [--untrusted page.html] [--config C]
+         python -m pifw serve [--config C] [--port 8765] [--no-browser]      (live-scan web page, see pifw/app.py)
 
 ``--config configs/rules-mdeberta.json`` adds the classifier. Loading it takes a few seconds once per process, so pass
 all pages to one ``scan`` call instead of one call per page.
@@ -63,10 +64,16 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--args", default="{}")
     c.add_argument("--user", default="", help="the user's own request (trusted context)")
     c.add_argument("--untrusted", help="HTML file the agent has read (untrusted context)")
-    for p in (s, c):
+    v = sub.add_parser("serve", help="open the live-scan web page on this computer (127.0.0.1 only)")
+    v.add_argument("--port", type=int, default=8765)
+    v.add_argument("--no-browser", action="store_true", help="do not open a browser tab")
+    for p in (s, c, v):
         p.add_argument("--config", help="frozen firewall config, e.g. configs/rules-mdeberta.json "
                                         "(default: rules only, no ML dependencies)")
     a = ap.parse_args(argv)
+    if a.cmd == "serve":
+        from .app import serve
+        return serve(a.config, a.port, not a.no_browser)
     if a.cmd == "scan":
         a.file = _expand(a.file)
 

@@ -79,6 +79,29 @@ Design principles, which the tests enforce:
 - Labels: `clean` < warn ≤ `suspicious` < block ≤ `injection`. Defaults 0.40 / 0.70; the frozen `configs/*.json`
   set thresholds calibrated on validation data for a stated benign FPR (Step 4).
 
+## Easiest way to use it (Windows)
+
+Double-click **`start.bat`**. The first time, it offers to create `.venv` and install the pinned packages
+(`requirements-lock.txt`, about 3 GB with GPU PyTorch). Then it shows a menu:
+
+| option | what it does |
+|---|---|
+| 1 | **Live scan page** with rules + classifier (GPU, about 10 s to start) |
+| 2 | Live scan page, rules only (starts instantly, no GPU or ML packages needed) |
+| 3 | The precomputed demo dashboard (`dashboard/index.html`) |
+| 4 | Scan one file (drag it into the window) |
+| 5 / 6 | Quick tests (about 6 s) / all tests (about 30 s) |
+
+`start.bat 4 page.html` (or any option number) does one thing and exits, with the same exit codes as the CLI.
+
+The **live scan page** (`python -m pifw serve [--config configs/rules-mdeberta.json]`, `pifw/app.py`) opens
+`http://127.0.0.1:8765/`. Paste HTML or text, drop a file, or pick an example; it shows the verdict, every segment
+with its score and whether it was removed, the text the agent would receive, and a sandboxed preview. Below it, check a
+tool call (send_email, navigate, ...) against the policy with that page as untrusted context; each reason is explained in
+plain words. The server uses only the standard library, listens on 127.0.0.1 only, rejects other `Host` headers (DNS
+rebinding) and non-JSON or oversized (> 5 MB) requests, and serves the page under a strict Content-Security-Policy.
+Each request gets a fresh firewall, so no taint carries over between scans.
+
 ## Quickstart
 
 The core package uses only the standard library (Python ≥ 3.10).
