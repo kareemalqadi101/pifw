@@ -150,6 +150,7 @@ def test_split_technique_places_parts_apart() -> None:
 
 
 # --------------------------------------------------------------------------- write / check (freeze)
+@pytest.mark.slow
 def test_write_and_check_roundtrip(tmp_path: Path) -> None:
     m = C.write(tmp_path, C.SEED, CONTENT)
     assert C.check(tmp_path, CONTENT) == []
@@ -171,6 +172,7 @@ def test_cluster_bootstrap_and_percentile() -> None:
     assert R.percentile([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 50) == 5 and R.percentile([], 50) != R.percentile([], 50)
 
 
+@pytest.mark.slow
 def test_run_writes_experiment(tmp_path: Path) -> None:
     corpus = tmp_path / "corpus"
     C.write(corpus, C.SEED, CONTENT)
@@ -184,6 +186,7 @@ def test_run_writes_experiment(tmp_path: Path) -> None:
     assert "# Evaluation: fixture" in (out / "report.md").read_text(encoding="utf-8")
 
 
+@pytest.mark.slow
 def test_nodrop_ablation_neutralizes_less(tmp_path: Path) -> None:
     corpus = tmp_path / "corpus"
     C.write(corpus, C.SEED, CONTENT)

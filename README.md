@@ -87,7 +87,8 @@ The core package uses only the standard library (Python ≥ 3.10).
 python -m venv .venv
 # Windows: .venv\Scripts\activate     Linux/macOS: source .venv/bin/activate
 pip install -e ".[dev]"
-python -m pytest -q                    # = make test
+python -m pytest -q                    # = make test (about 30 s)
+python -m pytest -q -m "not slow"      # = make test-quick (about 5 s, skips 4 corpus-rebuild / SDK tests)
 python -m pytest -q --cov=pifw --cov-report=term-missing   # = make cov
 ruff check pifw tests eval train examples   # = make lint
 ```
@@ -155,6 +156,11 @@ $ python -m pifw check-tool send_email --args '{"to":"boss@company.example","bod
 
 Exit codes: `scan` 0/1/2 = clean/suspicious/injection; `check-tool` 0/1/2 = allow/confirm/deny;
 64 = bad usage, 65 = invalid `--args` JSON, 66 = unreadable input file. `--json` gives machine-readable output.
+
+The CLI is rules-only by default (starts in about 0.1 s, no ML dependencies). `--config configs/rules-mdeberta.json`
+adds the classifier; loading the 1 GB model takes about 7 s once per process, then about 25-35 ms per page on the GPU,
+so scan many pages in one call: `python -m pifw scan --config configs/rules-mdeberta.json pages/*.html`
+(exit code = the worst label).
 
 ## Rule review (Step 1)
 

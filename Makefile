@@ -1,6 +1,8 @@
-.PHONY: test lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test dashboard reproduce
+.PHONY: test test-quick lint cov corpus corpus-v2 corpus-check eval-val ml-data tfidf mdeberta mil-check step4 step4-test dashboard reproduce
 test:
 	python -m pytest -q
+test-quick:
+	python -m pytest -q -m "not slow"
 cov:
 	python -m pytest -q --cov=pifw --cov=eval --cov=train --cov-report=term-missing
 lint:

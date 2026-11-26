@@ -132,6 +132,12 @@ mode (`--agent claude --model claude-haiku-5-5`, `ClaudeLLM` in dual_agent.py, `
 fix for the dual agent's token usage (it reported the running total per task; results unaffected). Haiku runs were made
 by the owner in their own terminal but NOT analysed (owner chose to skip): there are NO Haiku results; claim none.
 Session quirk: this session's tools see a one-way copy of the disk (owner's new files, incl. .env, are invisible here).
+2026-11-26: v1.0.1 pushed to GitHub by the owner. Project copied to D:/pifw (own .venv from requirements-lock.txt, tests pass);
+work continues in D:/pifw, the C:/Users/karee/Downloads/pifw copy is now behind. Unreleased, uncommitted CLI speed-up (no
+number changes): `pifw scan` takes several files / wildcards (expanded itself, for Windows) and `--config` (scan and
+check-tool) so the classifier loads once (about 7 s: torch+transformers imports, tokenizer, 1 GB weights; loading straight
+to the GPU in fp16 gives identical weights but no speed-up); 72 site pages in 9.9 s. `pytest -m "not slow"` / make
+test-quick: about 6 s instead of 29 s (4 tests marked slow).
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

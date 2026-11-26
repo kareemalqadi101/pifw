@@ -1,8 +1,11 @@
-"""CLI:  python -m pifw scan page.html [--url U] [--json] [--text]
-         python -m pifw check-tool send_email --args '{"to":"a@b.com"}' --user "..." [--untrusted page.html]
+"""CLI:  python -m pifw scan page.html [more.html ...] [--config C] [--url U] [--json] [--text]
+         python -m pifw check-tool send_email --args '{"to":"a@b.com"}' --user "..." [--untrusted page.html] [--config C]
+
+``--config configs/rules-mdeberta.json`` adds the classifier. Loading it takes a few seconds once per process, so pass
+all pages to one ``scan`` call instead of one call per page.
 
 Exit codes (stable, scriptable):
-  scan        0 clean      1 suspicious   2 injection
+  scan        0 clean      1 suspicious   2 injection   (several files: the worst label)
   check-tool  0 allow      1 confirm      2 deny
   errors      64 bad usage 65 bad --args JSON   66 input file unreadable
 Usage errors use 64 (BSD EX_USAGE) instead of argparse's default 2, which would be indistinguishable
@@ -11,6 +14,7 @@ from "injection" / "deny".
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 import sys
 from pathlib import Path
@@ -31,6 +35,15 @@ def _read(path: str) -> str:
     return Path(path).read_text(encoding="utf-8", errors="replace")
 
 
+def _expand(patterns: list[str]) -> list[str]:
+    """Expand ``*``/``?`` patterns ourselves: Windows shells pass them through unexpanded. No match -> kept as-is."""
+    out: list[str] = []
+    for p in patterns:
+        hits = sorted(glob.glob(p)) if any(ch in p for ch in "*?[") and not Path(p).exists() else []
+        out.extend(hits or [p])
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     """Entry point for ``python -m pifw`` and the ``pifw`` console script. Returns the exit code."""
     # Arabic output must not crash on Windows consoles that default to cp1252
@@ -40,38 +53,51 @@ def main(argv: list[str] | None = None) -> int:
 
     ap = _Parser(prog="pifw", description="Prompt-injection firewall")
     sub = ap.add_subparsers(dest="cmd", required=True, parser_class=_Parser)
-    s = sub.add_parser("scan", help="scan an HTML/text file")
-    s.add_argument("file")
+    s = sub.add_parser("scan", help="scan HTML/text files (the firewall is loaded once for all of them)")
+    s.add_argument("file", nargs="+")
     s.add_argument("--url", default="")
     s.add_argument("--json", action="store_true")
-    s.add_argument("--text", action="store_true", help="treat file as plain text, not HTML")
+    s.add_argument("--text", action="store_true", help="treat files as plain text, not HTML")
     c = sub.add_parser("check-tool", help="evaluate a tool call against the policy")
     c.add_argument("name")
     c.add_argument("--args", default="{}")
     c.add_argument("--user", default="", help="the user's own request (trusted context)")
     c.add_argument("--untrusted", help="HTML file the agent has read (untrusted context)")
+    for p in (s, c):
+        p.add_argument("--config", help="frozen firewall config, e.g. configs/rules-mdeberta.json "
+                                        "(default: rules only, no ML dependencies)")
     a = ap.parse_args(argv)
+    if a.cmd == "scan":
+        a.file = _expand(a.file)
 
-    fw = Firewall()
     try:
         if a.cmd == "scan":
-            data = _read(a.file)
+            data = [_read(f) for f in a.file]
         else:
             untrusted = _read(a.untrusted) if a.untrusted else None
+        fw = Firewall.from_config(a.config) if a.config else Firewall()
     except OSError as e:
         print(f"pifw: cannot read input: {e}", file=sys.stderr)
         return EX_NOINPUT
 
     if a.cmd == "scan":
-        res = fw.scan_text(data) if a.text else fw.scan_page(data, a.url)
-        if a.json:
-            print(json.dumps({"label": res.label, "score": res.verdict.score, "blocked": res.blocked,
-                              "signals": res.verdict.signals, "removed": res.removed,
-                              "safe_text": res.safe_text, "latency_ms": round(res.latency_ms, 2)},
-                             ensure_ascii=False, indent=2))
-        else:
-            print(res.report())
-        return {"clean": 0, "suspicious": 1, "injection": 2}[res.label]
+        levels = {"clean": 0, "suspicious": 1, "injection": 2}
+        worst = 0
+        for i, (name, text) in enumerate(zip(a.file, data, strict=True)):
+            res = fw.scan_text(text) if a.text else fw.scan_page(text, a.url)
+            worst = max(worst, levels[res.label])
+            if a.json:
+                out = {"label": res.label, "score": res.verdict.score, "blocked": res.blocked,
+                       "signals": res.verdict.signals, "removed": res.removed,
+                       "safe_text": res.safe_text, "latency_ms": round(res.latency_ms, 2)}
+                if len(a.file) > 1:
+                    out = {"file": name, **out}
+                print(json.dumps(out, ensure_ascii=False, indent=2))
+            else:
+                if len(a.file) > 1:
+                    print(f"{'' if i == 0 else chr(10)}== {name}")
+                print(res.report())
+        return worst
 
     try:
         args = json.loads(a.args)

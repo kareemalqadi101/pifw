@@ -174,6 +174,7 @@ def _claude_llm(monkeypatch, replies, **kw):
     return ClaudeLLM(**kw), fake
 
 
+@pytest.mark.slow
 def test_claude_llm_defaults_to_haiku_and_sends_no_sampling_parameters(monkeypatch):
     monkeypatch.delenv("PIFW_AGENT_MODEL", raising=False)
     llm, fake = _claude_llm(monkeypatch, [_FakeResp('{"value": "x"}')], effort="low")

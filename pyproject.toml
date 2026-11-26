@@ -28,6 +28,7 @@ packages = ["pifw"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["slow: rebuilds a corpus or imports the Claude SDK (skip with -m \"not slow\" for a quick run)"]
 
 [tool.ruff]
 line-length = 130
