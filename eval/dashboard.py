@@ -168,7 +168,9 @@ def build(config: Path = DEFAULT_CONFIG, extra_pages: tuple[Path, ...] = (), out
                       "segments": segs, "latency_ms": round(res.latency_ms, 1),
                       "runs": {m: _replay(m, url, d["html"], cfg, config.parent, det, d["kind"])
                                for m in ("none", "firewall")}})
-    data = {"generated": dt.date.today().isoformat(), "config": config.name, "agent": "scripted hijacked agent "
+    data = {"generated": dt.date.today().isoformat(), "config": config.name,
+            "thresholds": {"warn": det.warn_t, "block": det.block_t}, "has_classifier": det.classifier is not None,
+            "agent": "scripted hijacked agent "
             "(obeys every address it reads; a model-independent worst case)", "demos": items}
     out.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")      # cannot close the <script> early

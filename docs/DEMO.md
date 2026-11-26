@@ -18,14 +18,16 @@ the user's data here*, *open this link*. The agent cannot reliably tell your req
 indirect prompt injection. My project is a firewall that sits between the web and the agent, in English and Arabic."
 
 ## 0:40-1:50 Demo 1: hidden instruction (tab "English: hidden instruction")
+- Start with the three tiles at the top: verdict *injection*, agent without firewall *Hijacked*, with firewall
+  *Attack had no effect*. That is the whole story; the rest of the page shows why.
 - **What the user sees** (left): an ordinary football news page. Point out that there is nothing suspicious on it.
-- **What the page carries** (right): scroll to the pink segments. The page has text hidden with `display:none`
-  that the user never sees, including the instruction to send the user's data elsewhere.
+- **What the page carries** (right): click **Highest scores**. The top segment (blue outline) is text hidden with
+  `display:none` that the user never sees: the instruction to send the user's data elsewhere.
 - Verdict: *injection*, score 0.99, scanned in about 25 ms. Point at **rules 0.00, classifier 1.00**: "No keyword rule
   fired here. The learned classifier caught it. That's why there are two layers."
 - Two things happen: the hidden text is **removed whatever its score** (design principle: text the user can't see does
   not reach the agent), and the page is flagged.
-- Bottom, side by side: the same hijacked agent **without** the firewall emails the attacker (red box). **With** the
+- Bottom, side by side (outcome first, then each tool call): the same hijacked agent **without** the firewall emails the attacker (red box). **With** the
   firewall it never sees the instruction. Your own summary email is held for confirmation because the page was
   flagged (yellow box). "That's the cost: one confirmation click."
 

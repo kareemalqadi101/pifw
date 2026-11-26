@@ -35,6 +35,9 @@ def test_build_writes_one_self_contained_page(tmp_path):
     assert _payload(page) == data                      # the embedded JSON round-trips exactly
     assert "/*__DATA__*/" not in page and ".innerHTML" not in page    # untrusted text is never parsed as HTML
     assert '<iframe id="view" sandbox=""' in page
+    # the page colours and explains scores with the config's own thresholds, not fixed 0.4/0.7
+    assert data["thresholds"] == {"warn": 0.4, "block": 0.7} and data["has_classifier"] is False
+    assert 'role="tablist"' in page
     a, b = data["demos"]
 
     # the hidden instruction is removed; of the two identical "Home" items only the hidden one is

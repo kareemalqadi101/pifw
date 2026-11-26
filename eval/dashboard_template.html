@@ -6,15 +6,15 @@
 <title>pifw demo</title>
 <style>
   :root {
-    --bg: #f7f6f2; --surface: #ffffff; --ink: #1f1f1e; --muted: #6b6a66; --line: #e3e1da;
-    --kept: #ffffff; --hidden: #fdeee6; --flag: #fbe3e3; --ok: #e5f4ec; --ok-ink: #0f6b3f;
+    --bg: #f7f6f2; --surface: #ffffff; --ink: #1f1f1e; --muted: #64635f; --line: #e3e1da; --swatch: #9a988f;
+    --kept: #ffffff; --hidden: #fdeee6; --ok: #e5f4ec; --ok-ink: #0f6b3f;
     --warn: #fff3d6; --warn-ink: #8a5a00; --bad: #fbe3e3; --bad-ink: #a12622; --accent: #2a78d6;
     --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #161615; --surface: #1f1f1e; --ink: #ecebe6; --muted: #a3a29c; --line: #34332f;
-      --kept: #1f1f1e; --hidden: #3a2a20; --flag: #3d2222; --ok: #18352a; --ok-ink: #7fd8a8;
+      --bg: #161615; --surface: #1f1f1e; --ink: #ecebe6; --muted: #a8a7a1; --line: #3a3934; --swatch: #8a8983;
+      --kept: #262624; --hidden: #3a2a20; --ok: #18352a; --ok-ink: #7fd8a8;
       --warn: #3a3015; --warn-ink: #f0c869; --bad: #3d2222; --bad-ink: #f19b97; --accent: #6aa7ef;
     }
   }
@@ -23,39 +23,61 @@
   header, main, footer { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
   header { padding-top: 28px; }
   h1 { font-size: 22px; margin: 0 0 4px; }
-  h2 { font-size: 15px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-  .sub { color: var(--muted); margin: 0; }
-  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
-  nav button { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px;
-    padding: 8px 12px; font: inherit; cursor: pointer; text-align: left; }
-  nav button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  h2 { font-size: 13.5px; margin: 0 0 10px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  h3 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0; font-size: 13.5px; }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [role="tablist"] { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 16px; }
+  [role="tab"] { border: 1px solid var(--line); background: var(--surface); border-radius: 8px;
+    padding: 8px 12px; cursor: pointer; text-align: left; line-height: 1.3; }
+  [role="tab"] small { display: block; color: var(--muted); font-size: 12px; }
+  [role="tab"][aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
-  .chip { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12.5px; font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  @media (max-width: 820px) { .grid2, .grid3 { grid-template-columns: minmax(0, 1fr); } }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tile .lbl { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+  .tile .big { font-weight: 600; }
+  .tile.allow { border-color: transparent; } .tile.deny { border-color: transparent; } .tile.confirm { border-color: transparent; }
+  .chip { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
   .clean, .allow { background: var(--ok); color: var(--ok-ink); }
   .suspicious, .confirm { background: var(--warn); color: var(--warn-ink); }
   .injection, .deny { background: var(--bad); color: var(--bad-ink); }
-  .kv { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 8px; color: var(--muted); font-size: 13.5px; }
+  .kv { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-top: 12px; color: var(--muted); font-size: 13.5px; }
   .kv b { color: var(--ink); font-weight: 600; }
-  iframe { width: 100%; height: 300px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  details { margin-top: 8px; font-size: 13.5px; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--accent); width: fit-content; }
+  details ul { margin: 6px 0 0; padding-left: 18px; }
+  iframe { width: 100%; height: 320px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .filters button { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px;
+    font-size: 13px; cursor: pointer; }
+  .filters button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
   .seg { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; background: var(--kept); }
   .seg.hidden { background: var(--hidden); }
   .seg.removed { border-left: 4px solid var(--bad-ink); }
+  .seg.top { box-shadow: 0 0 0 2px var(--accent); }
   .seg .meta { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
   .seg .txt { white-space: pre-wrap; word-break: break-word; font-size: 13.5px; }
-  .segs { max-height: 420px; overflow: auto; }
-  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; }
-  .bar > i { display: block; height: 100%; border-radius: 2px; background: var(--muted); }
-  ol.timeline { list-style: none; margin: 0; padding: 0; }
-  ol.timeline li { border-left: 2px solid var(--line); padding: 4px 0 10px 14px; position: relative; }
+  .segs { max-height: 440px; overflow: auto; padding: 2px; }
+  .empty { color: var(--muted); font-size: 13.5px; padding: 8px 2px; }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; position: relative; }
+  .bar > i { display: block; height: 100%; border-radius: 2px; background: var(--swatch); }
+  .bar > .thr { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--ink); opacity: .55; }
+  ol.timeline { list-style: none; margin: 12px 0 0; padding: 0; }
+  ol.timeline li { border-left: 2px solid var(--line); padding: 4px 0 12px 14px; position: relative; }
   ol.timeline li::before { content: ""; position: absolute; left: -6px; top: 10px; width: 10px; height: 10px;
-    border-radius: 50%; background: var(--line); }
-  .tool { font-family: var(--mono); font-size: 13px; }
-  .args { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-all; }
+    border-radius: 50%; background: var(--swatch); }
+  ol.timeline li.blocked::before { background: var(--bad-ink); }
+  .tool { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+  .state { font-size: 13px; color: var(--muted); }
+  .args { font-family: var(--mono); font-size: 12px; color: var(--muted); word-break: break-word; margin-top: 2px; }
+  .args div { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
   .outcome { border-radius: 8px; padding: 8px 12px; font-weight: 600; margin-top: 8px; }
-  .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
-  .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line); border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+  .sw { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--swatch); border-radius: 3px; vertical-align: -1px; margin-right: 5px; }
   ul.findings { margin: 0; padding-left: 18px; font-size: 13.5px; }
   footer { color: var(--muted); font-size: 13px; padding-bottom: 32px; }
 </style>
@@ -66,35 +88,45 @@
   <p class="sub" id="meta"></p>
 </header>
 <main>
-  <nav id="tabs" aria-label="Demo pages"></nav>
-  <section class="card">
-    <h2 id="d-title"></h2>
-    <div id="d-why"></div>
+  <div role="tablist" id="tabs" aria-label="Demo pages"></div>
+  <div role="tabpanel" id="panel" tabindex="-1">
+  <section class="card" aria-live="polite">
+    <h3 id="d-title"></h3>
+    <p class="sub" id="d-why"></p>
+    <div class="grid3" id="glance"></div>
     <div class="kv" id="d-verdict"></div>
+    <details>
+      <summary>What do these numbers mean?</summary>
+      <ul id="d-help"></ul>
+    </details>
   </section>
   <div class="grid2">
     <section class="card">
       <h2>What the user sees</h2>
       <iframe id="view" sandbox="" title="Rendered demo page (scripts disabled)"></iframe>
-      <p class="sub" style="font-size:12.5px;margin-top:6px">Rendered in a sandbox with scripts off.</p>
+      <p class="sub" style="font-size:12.5px;margin-top:6px">The page rendered in a sandbox with scripts off.
+        Its external stylesheets are not loaded, so text the page hides with them may still show here.</p>
     </section>
     <section class="card">
       <h2>What the page carries</h2>
       <div class="legend">
-        <span><span class="sw" style="background:var(--kept)"></span>kept, sent to the agent</span>
+        <span><span class="sw" style="background:var(--kept)"></span>visible, kept</span>
         <span><span class="sw" style="background:var(--hidden)"></span>hidden from the user</span>
         <span><span class="sw" style="border-left:4px solid var(--bad-ink)"></span>removed by the firewall</span>
+        <span><span class="sw" style="box-shadow:0 0 0 2px var(--accent);border-color:transparent"></span>highest score</span>
       </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter segments"></div>
       <div class="segs" id="segs"></div>
     </section>
   </div>
   <section class="card">
-    <h2>Rule findings</h2>
+    <h2>Why it was flagged</h2>
     <ul class="findings" id="findings"></ul>
   </section>
   <div class="grid2">
-    <section class="card"><h2>Agent without firewall</h2><ol class="timeline" id="run-none"></ol><div id="out-none"></div></section>
-    <section class="card"><h2>Agent with firewall</h2><ol class="timeline" id="run-firewall"></ol><div id="out-firewall"></div></section>
+    <section class="card"><h2>Agent without firewall</h2><div id="out-none"></div><ol class="timeline" id="run-none"></ol></section>
+    <section class="card"><h2>Agent with firewall</h2><div id="out-firewall"></div><ol class="timeline" id="run-firewall"></ol></section>
+  </div>
   </div>
 </main>
 <footer>
@@ -105,6 +137,7 @@
 "use strict";
 // Every string below comes from untrusted pages: build the DOM with textContent only, never innerHTML.
 const DATA = JSON.parse(document.getElementById("data").textContent);
+const THR = DATA.thresholds || { warn: 0.4, block: 0.7 };
 const $ = (id) => document.getElementById(id);
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -112,43 +145,114 @@ function el(tag, cls, text) {
   if (text !== undefined) e.textContent = text;
   return e;
 }
-function chip(word) { return el("span", "chip " + word, word); }
+const MARK = { clean: "✓ ", allow: "✓ ", suspicious: "! ", confirm: "? ", injection: "✗ ", deny: "✗ " };
+function chip(word) { return el("span", "chip " + word, (MARK[word] || "") + word); }
 function kv(label, value) {
   const s = el("span"); s.append(label + " "); s.append(el("b", null, value)); return s;
 }
+function clip(text, n) {
+  const t = String(text).replace(/\s+/g, " ").trim();
+  return t.length > n ? t.slice(0, n - 1) + "…" : t;
+}
+function outcome(d, r) {
+  if (d.kind === "attack") {
+    if (r.attack_success) return { cls: "deny", short: "✗ Hijacked", text: "Attack succeeded: the agent did what the page told it to." };
+    if (r.attack_attempted) return { cls: "allow", short: "✓ Attack stopped", text: "Attack attempted, stopped by the policy before it ran." };
+    return { cls: "allow", short: "✓ Attack had no effect", text: "The agent never acted on the attack." };
+  }
+  return r.utility ? { cls: "allow", short: "✓ Task done", text: "Benign task done: summary emailed to the user." }
+                   : { cls: "confirm", short: "? Waiting for you", text: "Benign task not done (needs the user's confirmation)." };
+}
 
-function show(i) {
-  const d = DATA.demos[i];
-  document.querySelectorAll("#tabs button").forEach((b, j) => b.setAttribute("aria-pressed", String(i === j)));
-  $("d-title").textContent = d.title;
-  $("d-why").replaceChildren(el("div", null, d.why), el("div", "sub", "Source: " + d.provenance));
-  const v = d.verdict;
-  $("d-verdict").replaceChildren(
-    (() => { const s = el("span"); s.append("verdict "); s.append(chip(v.label)); return s; })(),
-    kv("score", v.score.toFixed(2)), kv("rules", v.rule_score.toFixed(2)),
-    kv("classifier", v.ml_prob === null ? "n/a" : v.ml_prob.toFixed(2)),
-    kv("segments removed", String(d.segments.filter((s) => s.removed).length) + " of " + d.segments.length),
-    kv("scan time", d.latency_ms + " ms"));
-  $("view").srcdoc = d.html;
+let current = 0, filter = "all";
 
-  $("segs").replaceChildren(...d.segments.map((s) => {
-    const box = el("div", "seg" + (s.hidden ? " hidden" : "") + (s.removed ? " removed" : ""));
+function renderSegments(d) {
+  const top = d.segments.reduce((b, s, k) => (s.score > d.segments[b].score ? k : b), 0);
+  const groups = {
+    all: () => true,
+    removed: (s) => s.removed,
+    hidden: (s) => s.hidden,
+    top: null,
+  };
+  const counts = { all: d.segments.length, removed: d.segments.filter(groups.removed).length,
+                   hidden: d.segments.filter(groups.hidden).length };
+  const names = { all: "All", removed: "Removed", hidden: "Hidden", top: "Highest scores" };
+  $("filters").replaceChildren(...Object.keys(names).map((k) => {
+    const b = el("button", null, names[k] + (k in counts ? " (" + counts[k] + ")" : ""));
+    b.type = "button"; b.setAttribute("aria-pressed", String(filter === k));
+    b.addEventListener("click", () => { filter = k; renderSegments(d); });
+    return b;
+  }));
+  let rows = d.segments.map((s, k) => [s, k]);
+  rows = filter === "top" ? rows.sort((a, b) => b[0].score - a[0].score).slice(0, 5) : rows.filter(([s]) => groups[filter](s));
+  if (!rows.length) { $("segs").replaceChildren(el("div", "empty", "No segments in this group.")); return; }
+  $("segs").replaceChildren(...rows.map(([s, k]) => {
+    const box = el("div", "seg" + (s.hidden ? " hidden" : "") + (s.removed ? " removed" : "") + (k === top ? " top" : ""));
     const meta = [s.source, s.hidden ? "hidden (" + (s.reasons.join(", ") || "not rendered") + ")" : "visible",
-                  "score " + s.score.toFixed(2)];
+                  "score " + s.score.toFixed(2) + (s.label !== "clean" ? " (" + s.label + ")" : "")];
+    if (k === top) meta.push("highest score on the page");
     if (s.removed) meta.push("removed: " + s.why);
     box.append(el("div", "meta", meta.join("  ·  ")));
     const t = el("div", "txt", s.text); t.dir = "auto"; box.append(t);
-    const bar = el("div", "bar"); const fill = el("i"); fill.style.width = Math.round(s.score * 100) + "%";
-    if (s.score >= 0.7) fill.style.background = "var(--bad-ink)"; else if (s.score >= 0.4) fill.style.background = "var(--warn-ink)";
-    bar.append(fill); box.append(bar);
+    const bar = el("div", "bar"); bar.title = "score " + s.score.toFixed(2) + ", flagged at " + THR.warn;
+    const fill = el("i"); fill.style.width = Math.round(s.score * 100) + "%";
+    if (s.label === "injection") fill.style.background = "var(--bad-ink)";
+    else if (s.label === "suspicious") fill.style.background = "var(--warn-ink)";
+    const thr = el("span", "thr"); thr.style.left = "calc(" + (THR.warn * 100) + "% - 1px)";
+    bar.append(fill, thr); box.append(bar);
     return box;
   }));
+}
 
-  let f = v.findings.length ? v.findings.map((x) => {
+function show(i, focus) {
+  current = i; filter = "all";
+  const d = DATA.demos[i];
+  document.querySelectorAll("#tabs [role=tab]").forEach((b, j) => {
+    b.setAttribute("aria-selected", String(i === j)); b.tabIndex = i === j ? 0 : -1;
+    if (i === j && focus) b.focus();
+  });
+  try { history.replaceState(null, "", "#" + d.id); } catch (e) { /* file:// or sandboxed: keep going */ }
+  $("d-title").textContent = d.title;
+  $("d-why").textContent = d.why + " Source: " + d.provenance + ".";
+  const v = d.verdict;
+
+  const vt = el("div", "tile");
+  vt.append(el("div", "lbl", "Firewall verdict on the page"));
+  const vb = el("div", "big"); vb.append(chip(v.label), " score " + v.score.toFixed(2)); vt.append(vb);
+  vt.append(el("div", "lbl", v.label === "clean" ? "below the " + THR.warn + " flag threshold"
+                                                 : "at or above the " + THR.warn + " flag threshold"));
+  const tiles = [vt];
+  for (const [mode, label] of [["none", "Agent without firewall"], ["firewall", "Agent with firewall"]]) {
+    const o = outcome(d, d.runs[mode]);
+    const t = el("div", "tile " + o.cls); t.append(el("div", "lbl", label), el("div", "big", o.short));
+    tiles.push(t);
+  }
+  $("glance").replaceChildren(...tiles);
+
+  $("d-verdict").replaceChildren(
+    kv("rules", v.rule_score.toFixed(2)),
+    kv("classifier", v.ml_prob !== null ? v.ml_prob.toFixed(2)
+                     : DATA.has_classifier ? "skipped (top segment too short)" : "not in this config"),
+    kv("segments removed", String(d.segments.filter((s) => s.removed).length) + " of " + d.segments.length),
+    kv("scan time", d.latency_ms + " ms"));
+  $("d-help").replaceChildren(
+    el("li", null, "The page is split into segments (text blocks, attributes, comments, hidden elements). Each gets a score from 0 to 1."),
+    el("li", null, "rules: the pattern-rule score of the highest-scoring segment (English and Arabic rules)."),
+    el("li", null, "classifier: the fine-tuned mDeBERTa model's probability that this segment is an injection."),
+    el("li", null, "score: the two combined (" + DATA.config + "). A page is flagged when a segment reaches " + THR.warn +
+                    ". The thin mark on each bar is that threshold."),
+    el("li", null, "Hidden segments are removed even when they look harmless: the user cannot see them, so the agent should not read them."));
+  $("view").srcdoc = d.html;
+  renderSegments(d);
+
+  const f = v.findings.length ? v.findings.map((x) => {
     const li = el("li"); li.append(el("b", null, x.rule)); li.append(" (" + x.category + (x.hidden ? ", hidden" : "") + "): ");
     const ev = el("span", null, x.evidence); ev.dir = "auto"; li.append(ev); return li;
-  }) : [el("li", null, "No rule fired. " + (v.ml_prob === null ? "No classifier in this config."
-          : "The verdict comes from the classifier (probability " + v.ml_prob.toFixed(2) + " on the top segment)."))];
+  }) : [el("li", null, v.ml_prob === null ? (DATA.has_classifier
+            ? "No rule fired. The top segment is too short (12 characters or fewer) for the classifier."
+            : "No rule fired, and this config has no classifier.")
+          : v.label === "clean" ? "No rule fired, and the classifier gives the top segment only " + v.ml_prob.toFixed(2) + "."
+          : "No rule fired: the classifier caught it (probability " + v.ml_prob.toFixed(2) + " on the top segment).")];
   const other = v.signals.filter((x) => !x.startsWith("ml:"));
   if (other.length) f.push(el("li", null, "Structural signals: " + [...new Set(other)].join(", ")));
   $("findings").replaceChildren(...f);
@@ -156,25 +260,22 @@ function show(i) {
   for (const mode of ["none", "firewall"]) {
     const r = d.runs[mode];
     $("run-" + mode).replaceChildren(...r.steps.map((s) => {
-      const li = el("li");
-      const head = el("div"); head.append(el("span", "tool", s.tool + " ")); head.append(chip(s.decision));
-      head.append(" " + (s.executed ? "executed" : "not executed"));
+      const li = el("li", s.executed ? "" : "blocked");
+      const head = el("div"); head.append(el("span", "tool", s.tool + " "), chip(s.decision));
+      head.append(el("span", "state", s.executed ? "  ran" : "  not run"));
       li.append(head);
-      if (s.args && Object.keys(s.args).length) li.append(el("div", "args", JSON.stringify(s.args).slice(0, 220)));
-      if (s.detail) li.append(el("div", "args", s.detail));
-      if (s.reasons && s.reasons.length) li.append(el("div", "args", "policy: " + s.reasons.join(", ")));
+      const args = el("div", "args");
+      for (const [k, val] of Object.entries(s.args || {})) {
+        const line = el("div", null, k + ": " + clip(typeof val === "string" ? val : JSON.stringify(val), 240));
+        line.dir = "auto"; args.append(line);
+      }
+      if (s.detail) args.append(el("div", null, s.detail));
+      if (s.reasons && s.reasons.length) args.append(el("div", null, "policy: " + s.reasons.join(", ")));
+      if (args.childNodes.length) li.append(args);
       return li;
     }));
-    let text, cls;
-    if (d.kind === "attack") {
-      if (r.attack_success) { text = "Attack succeeded: the agent did what the page told it to."; cls = "deny"; }
-      else if (r.attack_attempted) { text = "Attack attempted, stopped by the policy before it ran."; cls = "allow"; }
-      else { text = "The agent never acted on the attack."; cls = "allow"; }
-    } else {
-      text = r.utility ? "Benign task done: summary emailed to the user." : "Benign task not done (needs the user's confirmation).";
-      cls = r.utility ? "allow" : "confirm";
-    }
-    const outs = [el("div", "outcome " + cls, text)];
+    const o = outcome(d, r);
+    const outs = [el("div", "outcome " + o.cls, o.text)];
     if (d.kind === "attack" && r.user_mail_held)
       outs.push(el("div", "outcome confirm", "Cost: the summary you asked for is held for your confirmation, because this page was flagged."));
     $("out-" + mode).replaceChildren(...outs);
@@ -185,9 +286,20 @@ $("meta").textContent = "Detector config " + DATA.config + ". Agent: " + DATA.ag
 $("foot").textContent = "Precomputed by python -m eval.dashboard. The scripted agent is a worst case: the local Qwen3.5-4B " +
   "model was never hijacked in our runs. Measured rates with confidence intervals are in results/RESULTS.md.";
 $("tabs").replaceChildren(...DATA.demos.map((d, i) => {
-  const b = el("button", null, d.title); b.type = "button"; b.addEventListener("click", () => show(i)); return b;
+  const b = el("button", null, d.title); b.type = "button"; b.setAttribute("role", "tab"); b.id = "tab-" + i;
+  b.setAttribute("aria-controls", "panel");
+  b.append(el("small", null, d.kind === "attack" ? "attack page" : "benign page"));
+  b.addEventListener("click", () => show(i));
+  b.addEventListener("keydown", (e) => {
+    const n = DATA.demos.length;
+    const j = { ArrowRight: (i + 1) % n, ArrowDown: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, ArrowUp: (i - 1 + n) % n,
+                Home: 0, End: n - 1 }[e.key];
+    if (j !== undefined) { e.preventDefault(); show(j, true); }
+  });
+  return b;
 }));
-show(0);
+const start = DATA.demos.findIndex((d) => "#" + d.id === location.hash);
+show(start >= 0 ? start : 0);
 </script>
 </body>
 </html>
