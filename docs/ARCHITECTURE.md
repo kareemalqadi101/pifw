@@ -1,8 +1,8 @@
 # Architecture
 
 pifw sits between untrusted content (web pages, emails, tool output) and an LLM agent. It has two jobs: **control what
-the agent reads**, and **control what the agent does**. The core package `pifw/` is about 1,800 lines of Python with no
-third-party dependencies; everything heavy (PyTorch, transformers, Playwright) lives outside it, behind optional extras
+the agent reads**, and **control what the agent does**. The core package `pifw/` is about 2,100 lines of Python with no
+third-party dependencies (about 1,700 for the firewall itself, the rest the CLI and the local live-scan page); everything heavy (PyTorch, transformers, Playwright) lives outside it, behind optional extras
 and lazy imports.
 
 ```
@@ -30,7 +30,8 @@ and lazy imports.
 | `policy.py` | 208 | Execution-time checks on **every** tool call, independent of detection: secrets in arguments, data smuggled in URL query values, destinations whose provenance is the web, actions after taint, sensitive and destructive tools. Returns `allow` / `confirm` / `deny` with machine-readable reasons. | `PolicyEngine`, `ToolCall`, `Decision` |
 | `dual_llm.py` | 327 | CaMeL-style isolation: the planner sees only the user's request and variable names; a quarantined extractor (no tools) answers one question per page into a declared schema; values are stored with their provenance and resolved only at tool-call time, where the policy sees `arg_sources`. | `Planner`, `QuarantinedExtractor`, `Schema`, `VarStore`, `DualLLMRunner` |
 | `config.py` | 70 | Builds a `Firewall` from a frozen JSON config (`configs/*.json`): thresholds, fusion, calibrated classifier, firewall options (`drop_hidden`, `block_on_injection`, `strict`, `nav_provenance`). | `load()` |
-| `__main__.py` | 93 | CLI: `pifw scan` (exit 0/1/2 = clean/suspicious/injection) and `pifw check-tool` (0/1/2 = allow/confirm/deny). | |
+| `__main__.py` | 129 | CLI: `pifw scan` (one or more files or wildcards, one firewall load; exit 0/1/2 = clean/suspicious/injection, the worst label), `pifw check-tool` (0/1/2 = allow/confirm/deny), `pifw serve`; `--config` selects a frozen config. | |
+| `app.py` (+ `app.html`, `app.js`) | 236 | Local live-scan page for demos and manual testing (added after v1.0.1). stdlib `http.server` on 127.0.0.1: `GET /`, `GET /api/info`, `POST /api/scan`, `POST /api/check-tool`. One `Detector` is loaded once and shared; every request gets a fresh `Firewall`, so no taint or user context carries over. Host-header check, JSON-only POSTs, 5 MB body cap, strict CSP; the page builds the DOM with `textContent` only and previews pages in a sandboxed iframe. | `Engine`, `serve()` |
 
 ## The two paths
 
@@ -66,4 +67,5 @@ on a page and the user never mentioned (`observe_untrusted` minus `set_user_cont
 | `examples/browser_agent/` | Playwright tool box with firewall hooks, agents (scripted, local OpenAI-style server, Claude, Ollama), the dual-LLM agent, the judge | `playwright`; a local model server for the LLM agents |
 | `configs/` | frozen detector configs with their provenance (what they were fitted on) | |
 | `results/` | Step 6 tables, figures and `RESULTS.md` | |
-| `dashboard/` | the prebuilt static demo page | |
+| `dashboard/` | the prebuilt static demo page (precomputed scans and agent replays) | |
+| `start.bat` | Windows launcher: first-run setup, menu for the live-scan page, dashboard, file scan and tests | the venv |

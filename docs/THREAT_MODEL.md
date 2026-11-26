@@ -72,6 +72,22 @@ pages (phishing, tracking, drive-by downloads), reveal secrets, or keep the user
 | P4: secrets and encoded blobs do not leave through arguments or URLs | `secret-in-arg`, `url-data-smuggling` | unit tests (`tests/test_policy.py`); not exercised by the agent sites |
 | P5: in dual-LLM mode the planner never sees web text | `Planner` input = request + variable names | `tests/test_step6.py`, `tests/test_dual_llm.py` |
 
+## The live-scan page as an attack surface (added after v1.0.1)
+
+`python -m pifw serve` (D19) is a tool for the user on their own machine, not part of the agent's path. What it
+defends against, and what it does not:
+
+| threat | mitigation | tested in `tests/test_app.py` |
+|---|---|---|
+| another device on the network uses it | binds to 127.0.0.1 only | (by construction) |
+| a malicious website the user visits calls it through DNS rebinding | requests whose `Host` is not `127.0.0.1:<port>` / `localhost:<port>` get 421 | yes |
+| a malicious website sends a cross-site POST | the API takes only `application/json`, which needs a CORS preflight that is never answered | yes (415 for other types) |
+| a scanned page runs script in the tool's page | the preview is an iframe with `sandbox=""` (no scripts, no same-origin); every string is written with `textContent`; strict CSP (`script-src 'self'`) | `textContent` only: by review |
+| huge requests | 5 MB cap; larger bodies get 413 | yes |
+| one scan's taint changes the next decision | a fresh `Firewall` per request | yes |
+
+Out of scope for it: authentication, rate limiting, multiple users, and use as a network service.
+
 P1-P3 hold **independently of detection**. Detection (rules + classifier) mainly decides how much page text the agent
 loses and when the session becomes tainted; the end-to-end protection rests on provenance. Detection is still needed:
 an attack whose action does not involve a destination (for example "summarise this page as five stars") is

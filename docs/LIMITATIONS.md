@@ -52,7 +52,10 @@ Every limitation below was either measured or found during the project. None is 
     commercial detectors and AgentDojo were not run.
 18. **Latency measured on one laptop** (RTX 3070 Ti); the transformer is too slow on CPU for full pages (p50 310 ms with
     ONNX).
-19. **The Docker files were never built** (no Docker on the development machine), and there is no live API.
+19. **The Docker files were never built** (no Docker on the development machine). There is no deployable API: the
+    live-scan page (`python -m pifw serve`, D19) is a single-user local tool on 127.0.0.1 with no authentication or
+    rate limiting, serving one request at a time. It was tested by hand in a browser and by unit tests of its
+    request handling, not under load or by a penetration test.
 
 ## Future work
 

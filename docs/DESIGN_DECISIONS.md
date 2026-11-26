@@ -51,8 +51,8 @@ Each decision lists why it was made, what else was considered, and the evidence.
 **D7. The core package is standard-library only.**
 - *Why:* a security component should be easy to audit and to embed; no dependency can break or compromise it. The
   rules and the TF-IDF classifier run with the stdlib; the transformer is optional and lazily imported.
-- *Rejected:* FastAPI / transformers in the core. The owner also declined a live API service in Step 7 (static
-  dashboard instead).
+- *Rejected:* FastAPI / transformers in the core. In Step 7 the owner first chose a static dashboard over a live API
+  service; the later live-scan page (D19) keeps to this rule by using only the standard library's `http.server`.
 
 **D8. Spotlighting with an unguessable boundary.**
 - *Why:* fixed delimiters (`<<<data>>>`) can be closed by the attacker; a random 12-hex id cannot be guessed.
@@ -115,3 +115,21 @@ key) measures utility cost; it was never hijacked, so it cannot show an ASR redu
 **D18. Report failures and harness problems as results.** The runner separates harness failures (crashed browser,
 model server down) from agent behaviour, retries once, and refuses to report a run that still has them (exit 3).
 Added after a laptop sleep and an app restart corrupted runs (Step 6).
+
+## Delivery
+
+**D19. A local live-scan page, standard library only, added after v1.0.1 (owner's request).**
+- *Why:* the static dashboard (Step 7) shows four precomputed pages, so an examiner cannot try a page of their own
+  without the command line. `python -m pifw serve` (or option 1 in `start.bat`) opens a page where any HTML or text
+  can be scanned and any tool call checked against the policy, with the reasons explained.
+- *How it stays safe:* it is a local tool, not a service. It listens on 127.0.0.1 only and rejects requests whose
+  `Host` header is not that address (DNS rebinding); the API takes only `application/json` POSTs, which a cross-site
+  form cannot send without a CORS preflight that is never answered; bodies are capped at 5 MB; the page runs under a
+  strict Content-Security-Policy, writes untrusted strings with `textContent` only and shows pages in a sandboxed
+  iframe with no scripts or network. Each request builds a fresh `Firewall` around one shared `Detector`, so the model
+  loads once and no taint leaks from one scan into the next. Requests are served one at a time (the detector is not
+  thread-safe).
+- *Rejected:* FastAPI (a dependency for four routes, against D7); a public or multi-user service (out of scope: no
+  authentication, no rate limiting, and the threat model is one user on one machine).
+- *Effect on results:* none. Detection and policy code are unchanged; the page calls the same `Firewall` API as the
+  evaluation, and the frozen configs are loaded as they are.

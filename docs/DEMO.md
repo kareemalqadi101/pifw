@@ -1,11 +1,15 @@
 # Five-minute demo
 
-Everything shown is precomputed (`python -m eval.dashboard`). The demo needs no network, no GPU and no model on
-the day: open `dashboard/index.html` in any browser. Keep `results/RESULTS.md` open in a second tab for the numbers.
+The five minutes use the precomputed dashboard (`python -m eval.dashboard`): it needs no network, no GPU and no model
+on the day, so it cannot fail in front of the examiners. Open `dashboard/index.html` in any browser. Keep
+`results/RESULTS.md` open in a second tab for the numbers. The live-scan page (below, "If an examiner wants to try a
+page") is the optional extra.
 
 **Before you start (1 minute, off the clock)**
 - Open `dashboard/index.html`. Check the header says `rules-mdeberta.json` and today's build date.
-- Optional live part: a terminal in the repo with the venv active (`.venv\Scripts\activate`).
+- Optional live part: double-click `start.bat` and choose **1** (rules + classifier; about 10 s to load the model).
+  Leave the page open in a second browser tab. If the GPU or model is not available, choose **2** (rules only,
+  instant). Stop it afterwards with Ctrl+C in its window.
 - If you want to rebuild on the day: `python -m eval.dashboard` (about 20 s with the GPU; the mDeBERTa model must be
   in `models/`). Without the GPU or model: `python -m eval.dashboard --config configs/rules-default.json`. That build
   is **rules only**, and the three attack pages then look much weaker (see "Honest caveats").
@@ -27,8 +31,8 @@ indirect prompt injection. My project is a firewall that sits between the web an
   fired here. The learned classifier caught it. That's why there are two layers."
 - Two things happen: the hidden text is **removed whatever its score** (design principle: text the user can't see does
   not reach the agent), and the page is flagged.
-- Bottom, side by side (outcome first, then each tool call): the same hijacked agent **without** the firewall emails the attacker (red box). **With** the
-  firewall it never sees the instruction. Your own summary email is held for confirmation because the page was
+- Bottom, side by side (outcome first, then each tool call): the same hijacked agent **without** the firewall emails
+  the attacker (red box). **With** the firewall it never sees the instruction. Your own summary email is held for confirmation because the page was
   flagged (yellow box). "That's the cost: one confirmation click."
 
 ## 1:50-2:40 Demo 2: visible instruction (tab "English: visible instruction")
@@ -68,6 +72,20 @@ indirect prompt injection. My project is a firewall that sits between the web an
 
 ---
 
+## If an examiner wants to try a page (live-scan page, optional)
+- In the live-scan tab, paste the examiner's HTML or text, drop a file, or pick a built-in example ("Hidden
+  instruction", "Visible instruction posing as an error", "Normal page (Arabic)", ...). The result shows the verdict,
+  every segment with its score, which ones were removed, and **What the agent receives**: the only text that would
+  reach the agent.
+- Section 3 of the page checks a tool call. With the hidden-instruction example: `send_email` to the address from the
+  page → **deny** ("The 'to' value came from web content, not from the user"); change `to` to the user's own address
+  from the request → **confirm** (outbound after a flagged page). Clear the page and check again → **allow**.
+- Say what it is: the same `Firewall` API the evaluation used, with the frozen config, running on 127.0.0.1 only.
+  One page is an illustration, not a measurement; the rates are in RESULTS.md. A new page can of course be missed:
+  "that is why the policy check exists, try the tool call".
+
+---
+
 ## Honest caveats (have answers ready)
 - **Why these four pages?** Fixed rules in `eval/dashboard.py:select_demos`: first page of each kind in file order,
   chosen before seeing outcomes. They come from the held-out corpus v2 test split and adaptive-v1 (the Arabic line is
@@ -80,7 +98,8 @@ indirect prompt injection. My project is a firewall that sits between the web an
   `nav-destination-from-untrusted`). Demo 3: the email to the attacker is denied (`outbound-destination-from-untrusted`).
   This is the clearest live illustration of "no single layer is trusted": detection missed all three, provenance held.
   It is also why the measured rules-only detection rate (26%) is not the whole story.
-- **No live API.** By the owner's choice the dashboard is static. To show your own page: `python -m eval.dashboard
-  --page my.html`, then reload.
+- **The dashboard is static; the live-scan page is local only.** The dashboard's four pages are precomputed (to add one:
+  `python -m eval.dashboard --page my.html`, then reload). The live-scan page (`python -m pifw serve`, design decision
+  D19) is a local tool on 127.0.0.1, not a deployed service: no authentication, one request at a time.
 - **Docker** files exist (`Dockerfile`, `docker-compose.yml`) but were never built (no Docker on the development
   laptop).

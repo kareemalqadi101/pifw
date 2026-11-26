@@ -139,10 +139,12 @@ check-tool) so the classifier loads once (about 7 s: torch+transformers imports,
 to the GPU in fp16 gives identical weights but no speed-up); 72 site pages in 9.9 s. `pytest -m "not slow"` / make
 test-quick: about 6 s instead of 29 s (4 tests marked slow).
 2026-11-26 (committed): dashboard UI/UX pass (outcome tiles first, config thresholds on bars, segment filters,
-ARIA tabs + URL hash). Then (uncommitted) a live-scan app the owner asked for ("Both": live page + launcher), reversing
+ARIA tabs + URL hash). Then a live-scan app the owner asked for ("Both": live page + launcher), reversing
 the Step 7 no-server choice: `python -m pifw serve` (pifw/app.py + app.html/app.js, stdlib, 127.0.0.1 only, Host check,
 JSON-only POST, 5 MB cap, CSP, fresh Firewall per request around one shared Detector) and `start.bat` (menu + one-shot
 `start.bat <n> [file]`; CRLF via .gitattributes). Tests: tests/test_app.py. No detection/policy code changed.
+Thesis docs updated for it: D19 (DESIGN_DECISIONS), ARCHITECTURE module table, THREAT_MODEL section on the
+server's attack surface, DEMO optional live part, DEFENSE Q16, LIMITATIONS 19 (no deployable API).
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

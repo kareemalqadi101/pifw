@@ -39,12 +39,12 @@ All numbers have 95% cluster-bootstrap CIs in the linked reports. Test sets were
 |---|---|
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, read and act paths, the policy table |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | assets, attacker capabilities, out of scope, security properties |
-| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 18 decisions with the alternatives rejected and the evidence |
+| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 19 decisions with the alternatives rejected and the evidence (D19: the live-scan page) |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | data, splits, metrics, statistics, agents, reproducibility |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | 19 limitations and 10 future-work items |
 | [results/RESULTS.md](results/RESULTS.md) | Step 6 results: baselines, adaptive attacks, agents, policy v2 |
 | [docs/DATA.md](docs/DATA.md) | every dataset, model and binary, with licence and pinned version |
-| [docs/DEMO.md](docs/DEMO.md) / [docs/DEFENSE.md](docs/DEFENSE.md) | five-minute demo; slide outline and 15 examiner questions |
+| [docs/DEMO.md](docs/DEMO.md) / [docs/DEFENSE.md](docs/DEFENSE.md) | five-minute demo (+ live-scan page); slide outline and 16 examiner questions |
 
 ## Architecture
 
@@ -222,9 +222,10 @@ python -m eval.dashboard --config configs/rules-default.json   # CPU, no torch: 
 python -m eval.dashboard --page my.html                     # add your own page
 ```
 
-Everything is precomputed: there is no live API (the owner's choice; the core stays stdlib-only and nothing listens
-on a port). Page text is untrusted, so the dashboard script builds the DOM with `textContent` only, and demo pages
-render in an iframe with every sandbox permission off.
+Everything in the dashboard is precomputed, so it needs nothing running. Page text is untrusted, so the dashboard
+script builds the DOM with `textContent` only, and demo pages render in an iframe with every sandbox permission off.
+To scan pages of your own interactively, use the local live-scan page instead (`python -m pifw serve`, see
+"Easiest way to use it" above; design decision D19). It is a local tool on 127.0.0.1, not a deployable API.
 
 ### Docker (untested)
 

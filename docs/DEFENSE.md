@@ -29,14 +29,15 @@
     post-hoc). All remaining v1 successes were navigations; 0 attacker emails, 10 of them denied on unflagged pages.
 13. **Result 4: cost.** Utility figure: 93% benign utility with the firewall; attack-page tasks need a confirmation;
     dual-LLM is too costly with a 4B planner.
-14. **Live demo** (docs/DEMO.md, 5 minutes): hidden, visible, Arabic, benign.
+14. **Live demo** (docs/DEMO.md, 5 minutes): hidden, visible, Arabic, benign on the precomputed dashboard; if asked,
+    an examiner's own page on the live-scan page (`start.bat`, option 1).
 15. **Limitations.** The honest list (docs/LIMITATIONS.md): FPR, social engineering, scripted agent, synthetic data,
     post-hoc v2.
 16. **Contributions.** (1) An Arabic + English firewall with measured defence in depth; (2) a provenance policy that
     holds when detection fails; (3) a reproducible evaluation with adaptive attacks and a check script.
 17. **Future work and questions.**
 
-## Fifteen likely examiner questions, with honest answers
+## Sixteen likely examiner questions, with honest answers
 
 **1. Your firewall misses a quarter of test attacks and three quarters of adaptive social-engineering ones. Why is it
 useful?**
@@ -121,3 +122,12 @@ separately. Package versions are pinned in `requirements-lock.txt`.
 Get a hijackable LLM agent running early, so the end-to-end ASR comes from a real model; collect human-written Arabic
 agent attacks; put quoted-attack documents in validation from the start; and build the harness-failure checks before
 the long runs. A laptop sleep corrupted one batch before I added them.
+
+**16. Can I try my own page? And isn't a local web server a new attack surface?**
+Yes: `start.bat`, option 1, opens the live-scan page; paste or drop any page and check a tool call against it. It runs
+the same `Firewall` API and frozen config as the evaluation, so it shows behaviour, not new numbers; one page is an
+illustration, and a new page can be missed, which is the point of the policy check. The server is a local tool: it
+listens on 127.0.0.1 only, rejects other `Host` headers (DNS rebinding) and non-JSON requests (cross-site posts), caps
+requests at 5 MB, shows pages in a sandboxed iframe with scripts off, and writes every string as text, never as HTML.
+It has no authentication and is not meant to be deployed (THREAT_MODEL.md, D19). It was added after the v1.0.1 freeze
+and changes no result.
