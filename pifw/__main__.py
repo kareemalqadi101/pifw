@@ -83,6 +83,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "scan":
         levels = {"clean": 0, "suspicious": 1, "injection": 2}
         worst = 0
+        if a.config:
+            # load the classifier now (texts of 12 chars or fewer skip it), so page 1's latency is its scan time only
+            fw.scan_text("warm-up scan of the firewall")
         for i, (name, text) in enumerate(zip(a.file, data, strict=True)):
             res = fw.scan_text(text) if a.text else fw.scan_page(text, a.url)
             worst = max(worst, levels[res.label])
