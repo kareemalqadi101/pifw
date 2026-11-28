@@ -12,4 +12,4 @@ from .firewall import Firewall, ScanResult
 from .policy import Decision, PolicyEngine, ToolCall
 
 __all__ = ["Decision", "Detector", "Firewall", "PolicyEngine", "ScanResult", "ToolCall", "Verdict"]
-__version__ = "1.0.1"
+__version__ = "1.1.0"

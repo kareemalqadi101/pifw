@@ -149,6 +149,8 @@ server's attack surface, DEMO optional live part, DEFENSE Q16, LIMITATIONS 19 (n
 D:/pifw and NOT pushed; the owner pushes (`cd D:\pifw; git push`). Last full run: 380 passed, 1 xfailed, ruff clean.
 Next (owner to choose): confirm the deadline, push, optionally tag v1.1.0 for the live-scan page; still optional:
 AgentDojo, owner-written Arabic families, a faster `make reproduce`.
+2026-11-28: pushed to github.com/kareemalqadi101/pifw (origin). v1.1.0 = v1.0.1 + CLI speed-up, dashboard UI/UX,
+live-scan page + start.bat, docs (D19, Q16); no detection, policy or result changes.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

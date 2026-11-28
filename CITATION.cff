@@ -9,8 +9,8 @@ abstract: >-
   removal, English and Arabic de-obfuscation and rules, a fine-tuned multilingual classifier, a provenance-based
   execution-time policy and an optional dual-LLM (CaMeL-style) mode, with a reproducible evaluation including
   adaptive attacks. Final-year graduation project.
-version: 1.0.1
-date-released: 2026-11-26
+version: 1.1.0
+date-released: 2026-11-28
 license: MIT
 keywords:
   - prompt injection

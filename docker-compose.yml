@@ -2,7 +2,7 @@
 services:
   dashboard:
     build: .
-    image: pifw-demo:1.0.1
+    image: pifw-demo:1.1.0
     ports:
       - "127.0.0.1:8080:8080"      # local only: the page is a demo, not a public service
     read_only: true

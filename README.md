@@ -235,7 +235,7 @@ the development laptop has no Docker. Treat them as a starting point.
 
 ```
 docker compose up --build        # then open http://localhost:8080
-docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.0.1 pifw scan /in/page.html
+docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.1.0 pifw scan /in/page.html
 ```
 
 ## Reproduce
