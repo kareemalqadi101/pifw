@@ -151,6 +151,10 @@ Next (owner to choose): confirm the deadline, push, optionally tag v1.1.0 for th
 AgentDojo, owner-written Arabic families, a faster `make reproduce`.
 2026-11-28: pushed to github.com/kareemalqadi101/pifw (origin). v1.1.0 = v1.0.1 + CLI speed-up, dashboard UI/UX,
 live-scan page + start.bat, docs (D19, Q16); no detection, policy or result changes.
+2026-11-28: tag v1.1.0 pushed; GitHub release 'pifw 1.1.0' published (Latest); repository made PUBLIC by the owner's
+request after a history check (no secrets, .env, data or models; commit author email is public, owner accepted).
+Pushing works from Claude's shell now (credentials stored). Next: confirm the deadline; optional AgentDojo, owner-written
+Arabic families, faster `make reproduce`.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 
