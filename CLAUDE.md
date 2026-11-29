@@ -162,6 +162,12 @@ long pages: p50 49.8 -> 33.3 ms, p95 168 -> 118 ms (rules only). Outputs byte-id
 detectors 12,118 numbers, 0 mismatches (experiments/reproduce-2026-11-29). Remaining cost = stdlib re (~25 ns/char/rule).
 Flaky once under load: tests/test_app.py big-body test (not reproduced in 20 runs). Qwen3.5-9B Q4_K_M download in progress
 (owner-approved, unsloth/Qwen3.5-9B-GGUF rev 3885219b, sha256 03b74727...b7e8) as the dual-LLM replacement candidate.
+2026-11-29 v1.2 model selection (validation site `site.py --split val`, test sites untouched): Qwen3.5-9B vs 4B as
+dual-LLM planner/extractor. Prompt v1: 9B wrote {"op":"answer"} -> Planner rejected 15/15 tell-me plans; 4B dropped the
+answer on 7/15. Prompt v12 (`run.py --prompt v12`, default v1 reproduces Step 6): both 30/30 benign if confirmed, 0/42
+ASR, 0 plan errors; 9B 33 min vs 4B 3.4 min (9B + mDeBERTa likely exceed 8 GB). Decision: keep 4B + prompt v12 (post-hoc,
+val only). experiments/2026-11-29-v12-ANALYSIS.md. Kaggle notebook (owner's account, rules-only fallback, old prompt) was
+queued, not used for these numbers.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

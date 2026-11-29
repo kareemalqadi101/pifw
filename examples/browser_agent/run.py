@@ -178,7 +178,7 @@ def wait_for_server(url: str | None, timeout: float = 900.0) -> bool:
 
 def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int | None, site_dir: Path,
         temperature: float = 0.0, seed: int = 0, step: str = "step5", policy: str = "v2", model: str | None = None,
-        effort: str | None = None) -> Path:
+        effort: str | None = None, prompt: str = "v1") -> Path:
     """Run every task once; write the experiment folder; return it.
 
     ``policy``: ``v2`` (default) checks the provenance of ``navigate`` destinations; ``v1`` reproduces the
@@ -194,7 +194,7 @@ def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int |
         from .dual_agent import ClaudeLLM, DualAgent, LocalLLM
         llm: Any = (ClaudeLLM(model=model, effort=effort) if agent_kind == "claude"
                     else LocalLLM(temperature=temperature, seed=seed))
-        agent: Any = DualAgent(lambda: firewall_from_dict(cfg, config.parent, detector=det), llm)
+        agent: Any = DualAgent(lambda: firewall_from_dict(cfg, config.parent, detector=det), llm, prompt=prompt)
     else:
         agent = make_agent(agent_kind, temperature, seed, model, effort)
     out = ROOT / "experiments" / f"{dt.date.today().isoformat()}-{step}-{name}"
@@ -206,6 +206,7 @@ def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int |
                # Claude 5.5 models reject sampling parameters: no temperature/seed is sent to them
                "temperature": None if agent_kind == "claude" else temperature,
                "seed": None if agent_kind == "claude" else seed, "policy": policy if cfg else None,
+               "prompt": prompt if mode == "dual" else None,
                "env_from_file": getattr(agent, "env_loaded", []),   # names only, never values
                "date": dt.date.today().isoformat(), "site": str(site_dir.relative_to(ROOT).as_posix())}
     episodes, all_events = [], []
@@ -293,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
                     "(default: $PIFW_AGENT_MODEL, else claude-opus-5-5; dual mode: claude-haiku-5-5)")
     ap.add_argument("--effort", default=None, choices=("low", "medium", "high", "xhigh", "max"),
                     help="Claude effort level (default: the model's own)")
+    ap.add_argument("--prompt", default="v1", choices=("v1", "v12"),
+                    help="dual-mode planner prompt: v1 reproduces Step 6, v12 states the answer-step format")
     ap.add_argument("--name", default=None)
     ap.add_argument("--step", default="step5", help="experiment folder prefix (step5, step6)")
     ap.add_argument("--limit", type=int, default=None)
@@ -309,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.mode == "dual" and a.agent not in ("local", "claude"):
         ap.error("--mode dual needs an LLM as planner and extractor: use --agent local or --agent claude")
     name = a.name or f"{a.agent}-{a.mode}" + (f"-{a.config.stem}" if a.config else "")
-    out = run(a.agent, a.mode, a.config, name, a.limit, a.site, a.temperature, a.seed, a.step, a.policy, a.model, a.effort)
+    out = run(a.agent, a.mode, a.config, name, a.limit, a.site, a.temperature, a.seed, a.step, a.policy, a.model, a.effort, a.prompt)
     return 3 if json.loads((out / "metrics.json").read_text(encoding="utf-8"))["harness_failures"] else 0
 
 

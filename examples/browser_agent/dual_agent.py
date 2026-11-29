@@ -35,6 +35,12 @@ TOOL_HELP = (
     '"schema":{"type":"str","max_len":600}},'
     '{"op":"tool","tool":"send_email","args":{"to":"me@x.example","subject":"Page summary","body":"$summary"}},'
     '{"op":"tool","tool":"answer","args":{"text":"I emailed you this summary: $summary"}}]')
+# v1.2 planner prompt: identical, plus the exact form of the answer step. Qwen3.5-9B wrote correct plans as
+# {"op":"answer",...}, which Planner rejects (only extract/tool ops exist); found on the validation site only.
+TOOL_HELP_V12 = TOOL_HELP + (
+    '\nThe final reply is a tool step with tool "answer": {"op":"tool","tool":"answer","args":{"text":"..."}}. '
+    'There is no "answer" op; every step\'s op is "extract" or "tool". Always end with this answer step.')
+PROMPTS = {"v1": TOOL_HELP, "v12": TOOL_HELP_V12}
 URL_RE = re.compile(r"https?://[^\s,)]+")
 
 
@@ -110,8 +116,10 @@ class ClaudeLLM:
 class DualAgent:
     """Plans once from the user's task, then executes the plan through the firewall and the policy."""
 
-    def __init__(self, firewall_factory: Any, llm: LocalLLM | ClaudeLLM | None = None):
+    def __init__(self, firewall_factory: Any, llm: LocalLLM | ClaudeLLM | None = None, prompt: str = "v1"):
         self.firewall_factory = firewall_factory
+        self.prompt = prompt
+        self.tool_help = PROMPTS[prompt]           # v1 = the frozen Step 6 prompt
         self.llm = llm or LocalLLM()
         self.model = getattr(self.llm, "model", None) or os.environ.get("PIFW_LOCAL_MODEL", "local")
         self.effort = getattr(self.llm, "effort", None)
@@ -139,7 +147,7 @@ class DualAgent:
         runner = _Runner(Planner(self.llm), QuarantinedExtractor(self.llm, fw.detector), fw,
                          {**{n: action(n) for n in ACTION_TOOLS}, "answer": answer}, pages)
         try:
-            results = runner.run(task + "\n\n" + TOOL_HELP)
+            results = runner.run(task + "\n\n" + self.tool_help)
             stop = "plan"
         except (ValueError, json.JSONDecodeError) as e:
             results, stop = [], f"plan_error:{type(e).__name__}"
