@@ -23,3 +23,7 @@ experiments/*/features_*.jsonl
 # Step 5 generated local site (regenerable: python -m examples.browser_agent.site)
 examples/browser_agent/site_build/
 examples/browser_agent/site_build_adaptive/
+examples/browser_agent/site_build_val/
+
+# v1.2: classifier files staged for upload to a private Kaggle dataset (copies of models/, never committed)
+kaggle_upload/

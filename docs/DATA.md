@@ -140,6 +140,15 @@ fresh `make ml-data` gives a slightly different translation sample.
 | mozilla-ai/llamafile_0.10 `Qwen3.5-4B-Q5_K_S.llamafile` (llamafile v0.10.6) | revision `8c9e234f2068fa6a6f3ed171926b367e65cef160`, sha256 `5eb74a4b498a41a78e52ada02e74269048bb35b66b6710ba0b63a606013f4831` (3,910,943,838 B) | Apache-2.0 (base model Qwen/Qwen3.5-4B, Apache-2.0, revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`) | the agent LLM. Weights `Qwen3.5-4B-Q5_K_S.gguf` (3,024,934,048 B) were extracted from the llamafile zip (CRC-checked); its packaged defaults have reasoning **off**, which the runs keep. The vision projector inside is unused. |
 | ggml-org/llama.cpp release `b12651` (2026-11-23), `llama-b12651-bin-win-vulkan-x64.zip` | sha256 `e58fa9a137d8046c69334005ad6fb3e904ddc7e56f2a61ad1b844335826ef3f4` (38.9 MB) | MIT | `llama-server` on 127.0.0.1 with the GPU via Vulkan. llamafile 0.10.6 ships no prebuilt Windows GPU library (CPU only: ~42 tok/s prompt, ~10 tok/s output). |
 
+### v1.2 dual-LLM candidate (downloaded 2026-11-29/30 with owner approval, gitignored under `models/`)
+
+| artifact | pin | license | use |
+|---|---|---|---|
+| unsloth/Qwen3.5-9B-GGUF `Qwen3.5-9B-Q4_K_M.gguf` | revision `3885219b6810b007914f3a7950a8d1b469d598a5`, sha256 `03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8` (5,680,522,464 B) | Apache-2.0 (base model Qwen/Qwen3.5-9B, Apache-2.0, revision `c202236235762e1c871ad0ccb60c8ee5ba337b9a`, not gated) | candidate replacement for Qwen3.5-4B as planner + quarantined extractor; community GGUF conversion (Qwen publishes no official 9B GGUF). Same llama.cpp b12651 Vulkan server. |
+
+Download note (9B): the session's proxied connection fell to ~50 KB/s, so the download was resumed (`curl -C -`) in the
+owner's own terminal; one writer at a time. Full-file sha256 matched the Hugging Face LFS oid.
+
 Download note: the first llamafile download failed its hash check (two resumed downloads had appended to the same file).
 The good prefix was kept (byte-range comparison against the server), the rest re-downloaded, and the full sha256 then
 matched.
