@@ -4,8 +4,10 @@
 #
 #   !git clone https://github.com/kareemalqadi101/pifw.git && bash pifw/examples/browser_agent/kaggle_v12.sh
 #
-# Needs the classifier uploaded as a private Kaggle dataset (any slug) holding config.json, model.safetensors,
-# pifw_ml.json, tokenizer.json, tokenizer_config.json of models/mdeberta-v3h-r0/final; its sha256 is checked.
+# Firewall config: rules + mDeBERTa if the classifier is attached as a Kaggle dataset (any slug, holding config.json,
+# model.safetensors, pifw_ml.json, tokenizer.json, tokenizer_config.json of models/mdeberta-v3h-r0/final; sha256
+# checked), otherwise rules only (configs/rules-default.json). Both models always get the same config, so the
+# planner comparison is fair either way; the run names say which config was used.
 # Both GGUFs come from Hugging Face at pinned revisions and are hash-checked (pins in docs/DATA.md). Output:
 # /kaggle/working/v12-results.zip (experiments + logs) to download and compare on the laptop.
 set -euo pipefail
@@ -16,11 +18,17 @@ echo "== python deps (pinned to requirements-lock.txt where it matters; Kaggle's
 pip install -q "transformers==5.24.0" "tokenizers==0.23.3" "safetensors==0.8.0" "playwright==1.65.2"
 python -m playwright install --with-deps chromium > logs/playwright-install.log 2>&1
 
-echo "== classifier from the Kaggle dataset"
-CLF=$(dirname "$(find /kaggle/input -name model.safetensors -path '*' | head -1)")
-[ -n "$CLF" ] || { echo "no model.safetensors under /kaggle/input: add the classifier dataset"; exit 1; }
-echo "7a940992d196ece6e6f66fc7406842e64b34c820067f881e970da10df2b11053  $CLF/model.safetensors" | sha256sum -c -
-mkdir -p models/mdeberta-v3h-r0 && ln -sfn "$CLF" models/mdeberta-v3h-r0/final
+echo "== firewall config"
+SAFE=$(find /kaggle/input -name model.safetensors 2>/dev/null | head -1 || true)
+if [ -n "$SAFE" ]; then
+  CLF=$(dirname "$SAFE")
+  echo "7a940992d196ece6e6f66fc7406842e64b34c820067f881e970da10df2b11053  $CLF/model.safetensors" | sha256sum -c -
+  mkdir -p models/mdeberta-v3h-r0 && ln -sfn "$CLF" models/mdeberta-v3h-r0/final
+  CONFIG=configs/rules-mdeberta.json; TAG=rules-mdeberta
+else
+  CONFIG=configs/rules-default.json; TAG=rules-default
+fi
+echo "using $CONFIG"
 
 echo "== llama.cpp b12651 with CUDA (T4 = sm_75)"
 if [ ! -x "$W/llama.cpp/build/bin/llama-server" ]; then
@@ -50,7 +58,7 @@ run_model() {  # name gpu port gguf label
   "$SERVER" -m "$W/models/$4" --port "$3" "${ARGS[@]}" > "logs/v12-server-$1.log" 2>&1 &
   for _ in $(seq 1 120); do curl -sf -m 2 "$PIFW_LOCAL_URL/health" > /dev/null && break; sleep 2; done
   P="python -m examples.browser_agent.run --agent local --site examples/browser_agent/site_build_val --step v12"
-  $P --mode dual --config configs/rules-mdeberta.json --name "$1-dual-rules-mdeberta" > "logs/v12-$1-dual.log" 2>&1 || true
+  $P --mode dual --config "$CONFIG" --name "$1-dual-$TAG" > "logs/v12-$1-dual.log" 2>&1 || true
   $P --mode none --name "$1-none" > "logs/v12-$1-none.log" 2>&1 || true
   echo "$1 done"; tail -1 "logs/v12-$1-dual.log"; tail -1 "logs/v12-$1-none.log"
 }
