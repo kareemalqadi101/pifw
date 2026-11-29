@@ -146,3 +146,12 @@ def test_to_rgb_and_hidden_reasons_direct() -> None:
     assert _to_rgb("hsl(0,0%,0%)") is None
     assert hidden_reasons({"style": "color:#fff;background:url(x.png)"}) == []
     assert hidden_reasons({"id": "Trap"}, {"#trap": ["css:display-none"]}) == ["stylesheet:display-none"]
+
+
+def test_style_reasons_returns_a_fresh_list_each_time() -> None:
+    from pifw.extract import style_reasons
+
+    first = style_reasons("DISPLAY:NONE")
+    first.append("mutated")
+    assert style_reasons("display:none") == ["css:display-none"]
+    assert style_reasons("") == []

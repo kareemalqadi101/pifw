@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from functools import lru_cache
 from html.parser import HTMLParser
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
@@ -31,6 +32,10 @@ _HIDE_PATTERNS = [
     (r"transform\s*:\s*scale\(\s*0\s*\)", "css:scale-0"),
     (r"(?<![-\w])color\s*:\s*(transparent|rgba\([^)]*,\s*0\s*\))", "css:transparent-text"),
 ]
+_HIDE_RES = [(re.compile(pat), name) for pat, name in _HIDE_PATTERNS]
+_FG_RE = re.compile(r"(?<![-\w])color\s*:\s*([^;]+)")
+_BG_RE = re.compile(r"background(?:-color)?\s*:\s*([^;]+)")
+_HEX_COLOR_RE = re.compile(r"#([0-9a-f]{3}|[0-9a-f]{6})")
 _CSS_COMMENT = re.compile(r"/\*.*?\*/", re.S)
 _CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
 _SIMPLE_SELECTOR = re.compile(r"[a-z0-9]*([.#][\w-]+)")
@@ -41,7 +46,7 @@ def _to_rgb(v: str) -> tuple[int, ...] | None:
     names = {"white": (255, 255, 255), "black": (0, 0, 0)}
     if v in names:
         return names[v]
-    m = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{6})", v)
+    m = _HEX_COLOR_RE.fullmatch(v)
     if m:
         h = m.group(1)
         if len(h) == 3:
@@ -51,21 +56,27 @@ def _to_rgb(v: str) -> tuple[int, ...] | None:
 
 
 def _same_color_as_bg(style: str) -> bool:
-    fg = re.search(r"(?<![-\w])color\s*:\s*([^;]+)", style)
-    bg = re.search(r"background(?:-color)?\s*:\s*([^;]+)", style)
+    fg = _FG_RE.search(style)
+    bg = _BG_RE.search(style)
     if not (fg and bg):
         return False
     a, b = _to_rgb(fg.group(1)), _to_rgb(bg.group(1).split()[0])
     return bool(a and b and sum(abs(x - y) for x, y in zip(a, b, strict=True)) < 30)
 
 
-def style_reasons(style: str) -> list[str]:
-    """Hiding techniques present in one CSS declaration block (inline ``style`` or a stylesheet rule body)."""
-    style = style.lower()
-    reasons = [name for pat, name in _HIDE_PATTERNS if re.search(pat, style)]
+@lru_cache(maxsize=4096)
+def _style_reasons(style: str) -> tuple[str, ...]:
+    reasons = [name for pat, name in _HIDE_RES if pat.search(style)]
     if _same_color_as_bg(style):
         reasons.append("css:fg-equals-bg")
-    return reasons
+    return tuple(reasons)
+
+
+def style_reasons(style: str) -> list[str]:
+    """Hiding techniques present in one CSS declaration block (inline ``style`` or a stylesheet rule body)."""
+    # most elements have no style; real pages repeat the same few styles, so results are cached (a fresh list each
+    # call: callers append to it)
+    return list(_style_reasons(style.lower())) if style else []
 
 
 def hiding_selectors(css: str) -> dict[str, list[str]]:

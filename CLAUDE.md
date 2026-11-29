@@ -155,6 +155,13 @@ live-scan page + start.bat, docs (D19, Q16); no detection, policy or result chan
 request after a history check (no secrets, .env, data or models; commit author email is public, owner accepted).
 Pushing works from Claude's shell now (credentials stored). Next: confirm the deadline; optional AgentDojo, owner-written
 Arabic families, faster `make reproduce`.
+2026-11-29 (v1.2 dev, no result changes): scan speed-up. Detector.prime normalizes each text once and runs one
+search per rule over the joined page (`page_filterable`: rules with ^ $ \A \Z or wide negative lookarounds always run;
+en.spoof.role is the only one), merged normalize fold tables, homoglyph fast path, cached style_reasons. BrowseSafe train
+long pages: p50 49.8 -> 33.3 ms, p95 168 -> 118 ms (rules only). Outputs byte-identical on 4,873 + 3,673 pages; reproduce
+detectors 12,118 numbers, 0 mismatches (experiments/reproduce-2026-11-29). Remaining cost = stdlib re (~25 ns/char/rule).
+Flaky once under load: tests/test_app.py big-body test (not reproduced in 20 runs). Qwen3.5-9B Q4_K_M download in progress
+(owner-approved, unsloth/Qwen3.5-9B-GGUF rev 3885219b, sha256 03b74727...b7e8) as the dual-LLM replacement candidate.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

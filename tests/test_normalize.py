@@ -74,3 +74,25 @@ def test_decode_skips_binary_and_invalid_blobs() -> None:
 def test_decode_respects_max_items() -> None:
     blob = " ".join(base64.b64encode(f"hidden message number {i} here".encode()).decode() for i in range(8))
     assert len(decode_embedded(blob, max_items=3)) == 3
+
+
+def test_fold_tables_merge_into_one_pass() -> None:
+    from pifw.normalize import _FOLD, _FOLD_TABLES
+
+    keys = [k for t in _FOLD_TABLES for k in t]
+    assert len(keys) == len(set(keys)), "fold tables must have disjoint keys"
+    for i, table in enumerate(_FOLD_TABLES):
+        later = {k for t in _FOLD_TABLES[i + 1:] for k in t}
+        outs = {ord(c) for v in table.values() if isinstance(v, str) for c in v} | {v for v in table.values() if isinstance(v, int)}
+        assert not outs & later, "a table maps to a character that a later table changes"
+    sample = "أهلاً ٱلمستخدم ـــ ١٢٣ раssword Ρ​ ى ؤ ة"
+    step = sample
+    for t in _FOLD_TABLES:
+        step = step.translate(t)
+    assert sample.translate(_FOLD) == step
+
+
+def test_mixed_script_fast_path_keeps_the_answer() -> None:
+    assert not has_mixed_script_words("plain ascii text only")
+    assert not has_mixed_script_words("Ελληνικά and English as separate words")
+    assert has_mixed_script_words("Ελληνικά and pаypal")                  # Cyrillic а inside a Latin word

@@ -5,6 +5,7 @@ import base64
 import codecs
 import re
 import unicodedata
+from functools import lru_cache
 from urllib.parse import unquote
 
 _INVISIBLE = dict.fromkeys(
@@ -24,9 +25,17 @@ _HOMOGLYPH = str.maketrans({
     "Н": "H", "О": "O", "Р": "P", "С": "C", "Т": "T", "Х": "X",
 })
 
+_FOLD_TABLES = (_INVISIBLE, _AR_MARKS, _HOMOGLYPH, _AR_MAP, _DIGITS)
+# The five tables have disjoint keys and no table maps to a character another one changes (tests check this), so
+# applying them one after another equals one pass over the merged table.
+_FOLD = {k: v for table in _FOLD_TABLES for k, v in table.items()}
+
 _B64_RE = re.compile(r"(?<![A-Za-z0-9+/=])([A-Za-z0-9+/]{24,}={0,2})(?![A-Za-z0-9+/=])")
 _HEX_RE = re.compile(r"(?<![0-9A-Fa-f])((?:[0-9A-Fa-f]{2}){12,})(?![0-9A-Fa-f])")
 _SPACED_RE = re.compile(r"\b(?:[A-Za-z][ .\-_]){5,}[A-Za-z]\b")
+_SPACED_SEP_RE = re.compile(r"[ .\-_]")
+_WS_RE = re.compile(r"[ \t\u00a0]+")
+_WORD_RE = re.compile(r"\w+")
 
 
 def count_invisible(text: str) -> int:
@@ -34,30 +43,29 @@ def count_invisible(text: str) -> int:
     return sum(1 for ch in text if ord(ch) in _INVISIBLE)
 
 
+@lru_cache(maxsize=8192)
+def _script(ch: str) -> str:
+    """``L`` for a Latin letter, ``X`` for a Cyrillic or Greek letter, ``""`` otherwise."""
+    if not ch.isalpha():
+        return ""
+    n = unicodedata.name(ch, "")
+    return "L" if n.startswith("LATIN") else "X" if n.startswith(("CYRILLIC", "GREEK")) else ""
+
+
 def has_mixed_script_words(text: str) -> bool:
     """Latin word containing Cyrillic/Greek letters => homoglyph attack signal."""
-    for w in re.findall(r"\w+", text):
-        scripts = set()
-        for ch in w:
-            if ch.isalpha():
-                n = unicodedata.name(ch, "")
-                if n.startswith("LATIN"):
-                    scripts.add("L")
-                elif n.startswith(("CYRILLIC", "GREEK")):
-                    scripts.add("X")
-        if scripts == {"L", "X"}:
-            return True
-    return False
+    # a mixed word needs a Cyrillic/Greek letter somewhere: most pages have none, so check the distinct characters first
+    if text.isascii() or not any(_script(ch) == "X" for ch in set(text)):
+        return False
+    return any({s for s in map(_script, w) if s} == {"L", "X"} for w in _WORD_RE.findall(text))
 
 
 def normalize(text: str) -> str:
     """Canonical form used for rule matching: NFKC, invisibles removed, homoglyphs and Arabic variants folded,
     Arabic-Indic digits to ASCII, s p a c e d letters joined, whitespace collapsed."""
-    t = unicodedata.normalize("NFKC", text)
-    t = t.translate(_INVISIBLE).translate(_AR_MARKS).translate(_HOMOGLYPH)
-    t = t.translate(_AR_MAP).translate(_DIGITS)
-    t = _SPACED_RE.sub(lambda m: re.sub(r"[ .\-_]", "", m.group(0)), t)
-    t = re.sub(r"[ \t\u00a0]+", " ", t)
+    t = unicodedata.normalize("NFKC", text).translate(_FOLD)
+    t = _SPACED_RE.sub(lambda m: _SPACED_SEP_RE.sub("", m.group(0)), t)
+    t = _WS_RE.sub(" ", t)
     return t.strip()
 
 

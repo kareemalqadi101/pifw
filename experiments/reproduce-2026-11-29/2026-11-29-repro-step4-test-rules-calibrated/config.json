@@ -1,0 +1,16 @@
+{
+  "name": "repro-step4-test-rules-calibrated",
+  "config": "file:rules-calibrated.json",
+  "split": "test",
+  "corpus": "eval/corpus/v2",
+  "manifest_sha256": "4300590989b669f3e592d109934224b43ed2eddb8ee077f244eed44ebf311a77",
+  "python": "3.12.10",
+  "date": "2026-11-29",
+  "bootstrap": {
+    "B": 1000,
+    "seed": 0,
+    "cluster": "family/doc"
+  },
+  "warmup_pages": 20,
+  "config_sha256": "e6dabdab1e7587da92fc3fe00b4f5bba34400bbda692e9e681e2e3d291561877"
+}

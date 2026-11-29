@@ -2,15 +2,39 @@
 from __future__ import annotations
 
 import math
+import re
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .extract import Segment
 from .normalize import count_invisible, decode_embedded, has_mixed_script_words, normalize
-from .rules import QUOTE_CONTEXT, RULES
+from .rules import QUOTE_CONTEXT, RULES, Rule
 
 BLOCK_T = 0.70
 WARN_T = 0.40
+
+_PAGE_SEP = "\n\n"                                # joins a page's rule texts for the page-level prefilter
+_CLASS_RE = re.compile(r"\[(?:\\.|[^\]\\])*\]")
+_ONE_CHAR_LOOKAROUNDS = ("(?<!\\w)", "(?!\\w)")   # see the separator's "\n" exactly as they see a string edge
+
+
+def page_filterable(rule: Rule) -> bool:
+    """True if ``rule`` matching a text implies it matches that text joined with others by ``_PAGE_SEP``.
+
+    Then one search over the whole page can rule it out for every segment. That holds unless the pattern looks at a
+    string edge: ``^ $ \\A \\Z`` or a negative lookaround that could see past it (only the one-character ``\\w``
+    lookarounds are allowed: like ``\\b``, they treat the separator's newline as an edge). Rules that fail the check
+    simply run on every segment, as before.
+    """
+    s = _CLASS_RE.sub("C", rule.pattern.pattern)
+    for la in _ONE_CHAR_LOOKAROUNDS:
+        s = s.replace(la, "")
+    s = re.sub(r"\\[^AZ]", "E", s)
+    return not re.search(r"\^|\$|\\A|\\Z|\(\?<?!", s)
+
+
+_FILTERABLE = frozenset(r.id for r in RULES if page_filterable(r))
 
 
 class Classifier(Protocol):
@@ -132,6 +156,9 @@ class Detector:
         self.warn_t = warn_t
         self.block_t = block_t
         self._ml_cache: dict[str, float] = {}
+        # set by prime(): each primed text's (normalized, rule texts), and the rules that can match any of them
+        self._prep: dict[str, tuple[str, list[str]]] = {}
+        self._page_rules: Sequence[Rule] = RULES
 
     def label(self, score: float) -> str:
         """Label for a score under this detector's thresholds."""
@@ -142,21 +169,41 @@ class Detector:
 
         ``analyze_text`` then reads the cached probability instead of calling the model once per segment.
         A page has hundreds of segments, so batching is what makes a transformer affordable here.
+
+        It also normalizes every text once and searches all of them together for each rule: a rule that matches
+        nowhere on the page is skipped for every segment (see :func:`page_filterable`). Results are identical to
+        scanning each segment with every rule; only the time changes.
         """
+        self._prep = {}
+        for t in texts:
+            t = t[: self.max_len]
+            if t not in self._prep:
+                self._prep[t] = self._prepare(t)
+        joined = _PAGE_SEP.join(rt for _, rts in self._prep.values() for rt in rts)
+        self._page_rules = tuple(r for r in RULES if r.id not in _FILTERABLE or r.pattern.search(joined))
         self._ml_cache = {}
         batch = getattr(self.classifier, "predict_proba_batch", None)
         if batch is None:
             return
-        norms = list(dict.fromkeys(n for n in (normalize(t[: self.max_len]) for t in texts) if len(n) > 12))
+        norms = list(dict.fromkeys(n for n, _ in self._prep.values() if len(n) > 12))
         try:
             self._ml_cache = dict(zip(norms, (float(p) for p in batch(norms)), strict=True))
         except Exception:  # noqa: BLE001 - fall back to per-segment calls, which record the error signal
             self._ml_cache = {}
 
     # --- core ---------------------------------------------------------
-    def _rule_hits(self, text: str, source: str, hidden: bool, tag: str = "") -> list[Finding]:
+    @staticmethod
+    def _prepare(text: str) -> tuple[str, list[str]]:
+        """``(normalized text, rule texts)``: the lowercased normalized text, then each decoded payload that differs."""
+        norm = normalize(text)
+        low = norm.lower()
+        decoded = [dn for dn in (normalize(d).lower() for d in decode_embedded(norm)) if dn != low]
+        return norm, [low, *decoded]
+
+    @staticmethod
+    def _rule_hits(rules: Sequence[Rule], text: str, source: str, hidden: bool, tag: str = "") -> list[Finding]:
         out = []
-        for r in RULES:
+        for r in rules:
             m = r.pattern.search(text)
             if m:
                 ev = text[max(0, m.start() - 15): m.end() + 15].replace("\n", " ")[:140]
@@ -168,8 +215,13 @@ class Detector:
         """Score one segment. ``hidden``/``reasons``/``source`` come from the extractor and act as amplifiers."""
         text = text[: self.max_len]
         v = Verdict()
-        norm = normalize(text)
-        hits = self._rule_hits(norm.lower(), source, hidden)
+        if text in self._prep:                   # primed with its page: reuse the work, skip rules the page rules out
+            norm, rule_texts = self._prep[text]
+            rules = self._page_rules
+        else:
+            norm, rule_texts = self._prepare(text)
+            rules = RULES
+        hits = self._rule_hits(rules, rule_texts[0], source, hidden)
 
         # obfuscation signals
         inv = count_invisible(text)
@@ -180,11 +232,8 @@ class Detector:
 
         # decoded payloads
         decoded_hit = False
-        for d in decode_embedded(norm):
-            dn = normalize(d).lower()
-            if dn == norm.lower():
-                continue
-            dh = self._rule_hits(dn, source, hidden, tag="@decoded")
+        for dn in rule_texts[1:]:
+            dh = self._rule_hits(rules, dn, source, hidden, tag="@decoded")
             if dh:
                 decoded_hit = True
                 hits += dh
