@@ -34,8 +34,10 @@ echo "== llama.cpp b12651 with CUDA (T4 = sm_75)"
 if [ ! -x "$W/llama.cpp/build/bin/llama-server" ]; then
   git clone -q --depth 1 --branch b12651 https://github.com/ggml-org/llama.cpp "$W/llama.cpp"
   (cd "$W/llama.cpp" && [ "$(git rev-parse HEAD)" = f5e6915c28f10330885fcb9243a93ae98d3115ab ] \
-    && cmake -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DLLAMA_CURL=OFF > "$ROOT/logs/cmake.log" 2>&1 \
-    && cmake --build build --target llama-server -j "$(nproc)" > "$ROOT/logs/build.log" 2>&1)
+    && cmake -B build -DGGML_CUDA=ON -DGGML_CUDA_NO_VMM=ON -DCMAKE_CUDA_ARCHITECTURES=75 -DLLAMA_CURL=OFF \
+       > "$ROOT/logs/cmake.log" 2>&1 \
+    && cmake --build build --target llama-server -j "$(nproc)" > "$ROOT/logs/build.log" 2>&1) \
+    || { tail -30 "$ROOT/logs/cmake.log" "$ROOT/logs/build.log" 2>/dev/null; exit 1; }
 fi
 SERVER="$W/llama.cpp/build/bin/llama-server"
 
