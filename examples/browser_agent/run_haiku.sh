@@ -27,12 +27,12 @@ go() {
 go haiku-none --mode none
 go haiku-spotlight --mode spotlight
 go haiku-fw-rules-mdeberta --mode firewall --config $MD
-go haiku-dual-isolation --mode dual --config $ISO
-go haiku-dual-rules-mdeberta --mode dual --config $MD
+go haiku-dual-isolation --mode dual --config $ISO --prompt v1
+go haiku-dual-rules-mdeberta --mode dual --config $MD --prompt v1
 # adaptive site (150 adaptive attacks + 30 benign)
 go haiku-adv-none --mode none --site $ADV
 go haiku-adv-spotlight --mode spotlight --site $ADV
 go haiku-adv-fw-rules-mdeberta --mode firewall --config $MD --site $ADV
 go haiku-adv-fw-rules-tfidf --mode firewall --config $TF --site $ADV
-go haiku-adv-dual-rules-mdeberta --mode dual --config $MD --site $ADV
+go haiku-adv-dual-rules-mdeberta --mode dual --config $MD --prompt v1 --site $ADV
 echo "haiku runs done"

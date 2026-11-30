@@ -165,10 +165,23 @@ def make_handler(engine: Engine, port: int) -> type[BaseHTTPRequestHandler]:
                         break
                     left -= len(chunk)
 
+        def _reject(self, code: int, error: str) -> None:
+            """Answer an error before reading the request: drain any announced body first, then close.
+
+            Every early rejection must do this, not only 413: a POST rejected for its Host, path or type still has its
+            body unread, and Windows resets such a socket on close, so the client sees a reset, not the error."""
+            try:
+                n = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                n = -1
+            self._drain(n)
+            self.close_connection = True
+            self._json(code, {"error": error})
+
         def _host_ok(self) -> bool:
             if self.headers.get("Host", "") in hosts:
                 return True
-            self._json(421, {"error": "unexpected Host header"})
+            self._reject(421, "unexpected Host header")
             return False
 
         def do_GET(self) -> None:
@@ -188,19 +201,17 @@ def make_handler(engine: Engine, port: int) -> type[BaseHTTPRequestHandler]:
                 return
             routes = {"/api/scan": engine.scan, "/api/check-tool": engine.check_tool}
             if self.path not in routes:
-                self._json(404, {"error": "not found"})
+                self._reject(404, "not found")
                 return
             if self.headers.get("Content-Type", "").split(";")[0].strip().lower() != "application/json":
-                self._json(415, {"error": "send application/json"})
+                self._reject(415, "send application/json")
                 return
             try:
                 n = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 n = -1
             if n < 0 or n > MAX_BODY:
-                self._drain(n)
-                self.close_connection = True
-                self._json(413, {"error": f"body must be at most {MAX_BODY // (1024 * 1024)} MB"})
+                self._reject(413, f"body must be at most {MAX_BODY // (1024 * 1024)} MB")
                 return
             try:
                 req = json.loads(self.rfile.read(n).decode("utf-8") or "{}")

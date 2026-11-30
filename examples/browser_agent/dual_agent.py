@@ -100,10 +100,10 @@ class ClaudeLLM(AnthropicLLM):
 class DualAgent:
     """Plans once from the user's task, then executes the plan through the firewall and the policy."""
 
-    def __init__(self, firewall_factory: Any, llm: LocalLLM | ClaudeLLM | None = None, prompt: str = "v1"):
+    def __init__(self, firewall_factory: Any, llm: LocalLLM | ClaudeLLM | None = None, prompt: str = "v12"):
         self.firewall_factory = firewall_factory
         self.prompt = prompt
-        self.tool_help = PROMPTS[prompt]           # v1 = the frozen Step 6 prompt
+        self.tool_help = PROMPTS[prompt]           # v12 since v1.2; v1 = the frozen Step 6 prompt
         self.llm = llm or LocalLLM()
         self.model = getattr(self.llm, "model", None) or os.environ.get("PIFW_LOCAL_MODEL", "local")
         self.effort = getattr(self.llm, "effort", None)

@@ -21,7 +21,7 @@ start_server() {   # $1 = gguf path
 run_model() {      # $1 = short name, $2 = gguf, $3 = label
   export PIFW_LOCAL_MODEL="$3"
   start_server "$2" "$1"
-  $P --mode dual --config configs/rules-mdeberta.json --name "$1-dual-rules-mdeberta" > "logs/v12-$1-dual.log" 2>&1
+  $P --mode dual --prompt v1 --config configs/rules-mdeberta.json --name "$1-dual-rules-mdeberta" > "logs/v12-$1-dual.log" 2>&1
   echo "$1 dual exit=$?"; tail -1 "logs/v12-$1-dual.log"
   $P --mode none --name "$1-none" > "logs/v12-$1-none.log" 2>&1
   echo "$1 none exit=$?"; tail -1 "logs/v12-$1-none.log"

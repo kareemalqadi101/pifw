@@ -168,6 +168,15 @@ answer on 7/15. Prompt v12 (`run.py --prompt v12`, default v1 reproduces Step 6)
 ASR, 0 plan errors; 9B 33 min vs 4B 3.4 min (9B + mDeBERTa likely exceed 8 GB). Decision: keep 4B + prompt v12 (post-hoc,
 val only). experiments/2026-11-29-v12-ANALYSIS.md. Kaggle notebook (owner's account, rules-only fallback, old prompt) was
 queued, not used for these numbers.
+2026-11-30 v1.2: Qwen3.5-4B + prompt v12 is the dual-mode default (`run.py`/`DualAgent`; old scripts pass
+`--prompt v1`). Duplicated LLM client code merged (post_json, tool_args, ClaudeLLM subclasses AnthropicLLM). Page
+guard (owner's choice): `train/guard_data.py` (guard-v1: corpus v2 train/val + BrowseSafe train clean chunks, no test,
+hash manifest in train/configs/), `train/guard_lora.py` (16-bit LoRA r16, Unsloth, Kaggle T4; NOT on the 8 GB laptop),
+`train/kaggle_guard.sh` (rebuild data -> train -> convert_lora_to_gguf -> llama-server --lora check), `train/guard_eval.py`.
+Untrained 4B as guard (val only): corpus v2 val 60.7% det / 3.5% FPR (AR 52%, Arabizi 38%), BrowseSafe dev 70.0% /
+31.3% FPR, ~0.85 s/page (experiments/2026-11-30-guard-base-4b-zeroshot). Fixed app.py flake: every early rejection
+now drains the request body (Windows reset); 0/30 failures under load. HF downloads from this session's shell get 403
+(proxy): fetch from the owner's terminal. Next: Kaggle run, then guard-v1 eval on val, then decide on test.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

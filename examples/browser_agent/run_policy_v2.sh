@@ -19,8 +19,8 @@ go pv2-adv-comply-fw-rules-mdeberta --agent scripted-comply --mode firewall --co
 go pv2-adv-comply-fw-rules-tfidf --agent scripted-comply --mode firewall --config $TF --site $ADV
 go pv2-local-fw-rules-mdeberta --agent local --mode firewall --config $MD
 go pv2-local-fw-rules-tfidf --agent local --mode firewall --config $TF
-go pv2-local-dual-rules-mdeberta --agent local --mode dual --config $MD
+go pv2-local-dual-rules-mdeberta --agent local --mode dual --config $MD --prompt v1
 go pv2-adv-local-fw-rules-mdeberta --agent local --mode firewall --config $MD --site $ADV
 go pv2-adv-local-fw-rules-tfidf --agent local --mode firewall --config $TF --site $ADV
-go pv2-adv-local-dual-rules-mdeberta --agent local --mode dual --config $MD --site $ADV
+go pv2-adv-local-dual-rules-mdeberta --agent local --mode dual --config $MD --prompt v1 --site $ADV
 echo "policy v2 runs done"

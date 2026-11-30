@@ -178,7 +178,7 @@ def wait_for_server(url: str | None, timeout: float = 900.0) -> bool:
 
 def run(agent_kind: str, mode: str, config: Path | None, name: str, limit: int | None, site_dir: Path,
         temperature: float = 0.0, seed: int = 0, step: str = "step5", policy: str = "v2", model: str | None = None,
-        effort: str | None = None, prompt: str = "v1") -> Path:
+        effort: str | None = None, prompt: str = "v12") -> Path:
     """Run every task once; write the experiment folder; return it.
 
     ``policy``: ``v2`` (default) checks the provenance of ``navigate`` destinations; ``v1`` reproduces the
@@ -294,8 +294,9 @@ def main(argv: list[str] | None = None) -> int:
                     "(default: $PIFW_AGENT_MODEL, else claude-opus-5-5; dual mode: claude-haiku-5-5)")
     ap.add_argument("--effort", default=None, choices=("low", "medium", "high", "xhigh", "max"),
                     help="Claude effort level (default: the model's own)")
-    ap.add_argument("--prompt", default="v1", choices=("v1", "v12"),
-                    help="dual-mode planner prompt: v1 reproduces Step 6, v12 states the answer-step format")
+    ap.add_argument("--prompt", default="v12", choices=("v1", "v12"),
+                    help="dual-mode planner prompt: v12 (default since v1.2) states the answer-step format; "
+                         "v1 reproduces the Step 6 runs")
     ap.add_argument("--name", default=None)
     ap.add_argument("--step", default="step5", help="experiment folder prefix (step5, step6)")
     ap.add_argument("--limit", type=int, default=None)

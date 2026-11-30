@@ -153,6 +153,21 @@ Download note: the first llamafile download failed its hash check (two resumed d
 The good prefix was kept (byte-range comparison against the server), the rest re-downloaded, and the full sha256 then
 matched.
 
+### v1.2 page guard (Qwen3.5-4B + LoRA), `train/guard_data.py`, `train/guard_lora.py`, `train/kaggle_guard.sh`
+
+Decision 2026-11-30 (owner): the 4B stays the agent model and is fine-tuned as a **page guard** (verdict, suspect
+lines, a reason for the user, allow/block advice). Training runs on Kaggle (T4): Unsloth lists ~10 GB for 16-bit LoRA on
+the 4B and advises against 4-bit QLoRA for Qwen3.5; the laptop has 8 GB.
+
+| artifact | pin | license | use |
+|---|---|---|---|
+| Qwen/Qwen3.5-4B (safetensors, 8.9 GB) | revision `851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a`, not gated | Apache-2.0 | LoRA base on Kaggle; same weights as the Q5_K_S GGUF the agent runs (unsloth/Qwen3.5-4B-GGUF `e87f1764...` `Qwen3.5-4B-Q5_K_S.gguf`, sha256 `161be121...3061`, byte-identical to the file extracted from the llamafile). Tokenizer/config files only on the laptop (`models/hf/qwen35-4b-tok/`, for the masking check). |
+| `data/processed/guard-v1` (gitignored; `python -m train.guard_data`) | sha256 of `train.jsonl` / `val.jsonl` in `train/configs/guard-v1-manifest.json`; Kaggle rebuilds it and stops on a mismatch | built from corpus v2 (project + SemGuard CC-BY-4.0) and BrowseSafe-Bench train (MIT) | train: corpus v2 **train** pages (1,987 attack, 460 benign chunks) + 2,500 clean BrowseSafe train chunks; val: corpus v2 **val** + BrowseSafe dev chunks (Step 3's `is_dev` rule). No test split is read (`corpus_examples("test")` raises). Attack lines located with the corpus `fragments`; `why` texts are fixed templates from the record metadata (synthetic). BrowseSafe attack pages are not used (their injected text is not located). |
+
+Considered, not used in guard-v1: microsoft/llmail-inject-challenge (MIT, revision `1063bdf0...`, 208k human-written
+attacks on an email agent): attacks only, no matching benign emails, so it would teach "email = attack". SecAlign/StruQ
+data (CC-BY-NC) and alpaca-cleaned (CC-BY-4.0) target an injection-robust *reader*, which the owner did not choose.
+
 ### Step 6 public baseline detector (downloaded 2026-11-24 with owner approval, gitignored under `models/`)
 
 | model | revision | license | use |

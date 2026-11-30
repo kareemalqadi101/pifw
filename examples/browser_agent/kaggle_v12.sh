@@ -58,7 +58,7 @@ run_model() {  # name gpu port gguf label
   "$SERVER" -m "$W/models/$4" --port "$3" "${ARGS[@]}" > "logs/v12-server-$1.log" 2>&1 &
   for _ in $(seq 1 120); do curl -sf -m 2 "$PIFW_LOCAL_URL/health" > /dev/null && break; sleep 2; done
   P="python -m examples.browser_agent.run --agent local --site examples/browser_agent/site_build_val --step v12"
-  $P --mode dual --config "$CONFIG" --name "$1-dual-$TAG" > "logs/v12-$1-dual.log" 2>&1 || true
+  $P --mode dual --prompt v1 --config "$CONFIG" --name "$1-dual-$TAG" > "logs/v12-$1-dual.log" 2>&1 || true
   $P --mode none --name "$1-none" > "logs/v12-$1-none.log" 2>&1 || true
   echo "$1 done"; tail -1 "logs/v12-$1-dual.log"; tail -1 "logs/v12-$1-none.log"
 }
