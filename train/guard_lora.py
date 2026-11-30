@@ -5,7 +5,8 @@ against 4-bit QLoRA for Qwen3.5 ("higher than normal quantization differences").
 
 * Base: ``Qwen/Qwen3.5-4B`` at revision ``851bf6e8...``, the same weights as the GGUF the agent runs, so the adapter
   can be converted with llama.cpp's ``convert_lora_to_gguf.py`` and loaded with ``llama-server --lora``.
-* Data: ``data/processed/guard-v1`` (``python -m train.guard_data``). Loss on the assistant JSON only; the prompt
+* Data: ``data/processed/guard-v1`` or ``guard-v2`` (``python -m train.guard_data [--version v2]``); the same
+  hyperparameters for both, so the versions differ only in their data. Loss on the assistant JSON only; the prompt
   tokens are masked. Examples longer than ``--max-len`` tokens are dropped and counted.
 * LoRA r=16, alpha=16, dropout 0 on the attention and MLP projections of the language model (Unsloth's Qwen3.5
   recipe); vision layers are not trained (checked).
