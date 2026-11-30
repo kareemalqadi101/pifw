@@ -188,12 +188,15 @@ BrowseSafe dev 37.1% det / 0.0% FPR (base 70.0 / 31.3): fewer alarms, not better
 because guard-v1 had 2,500 clean BrowseSafe chunks and 0 BrowseSafe attacks. guard-v1 NOT ready; NO test run.
 "why" sentences are training templates. guard-v1 also flags 90.7% of val benign pages given one harmless encoded value
 (base 14.5%; `guard_eval --sources encoded`, same generator as v2's negatives -> in-distribution for v2).
-guard-v2 data built (new version, designed from v1 val results): + 906 one-chunk BrowseSafe train attack pages
-(suspect = lines rules score >= 0.7 on 336, empty on 570; BrowseSafe "URGENT"/phishing text is a distractor on clean
+guard-v2 data built (new version, designed from v1 val results): + 905 one-chunk BrowseSafe train attack pages
+(suspect = lines rules score >= 0.7 on 335, empty on 570; BrowseSafe "URGENT"/phishing text is a distractor on clean
 pages too), BrowseSafe clean = 827 one-chunk + 1,673 chunks of longer pages, + 300 encoded-benign corpus train pages,
-format v2 lines with `[decoded: ...]` for base64/hex. train 6,153 / val 1,639, manifest train/configs/guard-v2-manifest.json
+format v2 lines with `[decoded: ...]` for base64/hex. train 6,152 / val 1,639, manifest train/configs/guard-v2-manifest.json
 (rebuild deterministic; guard-v1 still rebuilds byte-identical). `guard_eval --format v2 --sources corpus,browsesafe,encoded`.
-kaggle_guard.sh: GUARD_VERSION (default v2); the llama-server check is now never fatal. Next: push, Kaggle run, eval.
+kaggle_guard.sh: GUARD_VERSION (default v2); the llama-server check is now never fatal. First Kaggle v2 run stopped
+at the hash check (as designed): CPython html.parser differs between 3.12.10 (laptop) and 3.13 (Kaggle) on pages that
+end inside an unclosed comment/tag; `parser_sensitive()` skips those 2 BrowseSafe pages; v2 build identical under
+3.12.10 and 3.14.4. The extractor itself is Python-version dependent on such pages (thesis limitation).
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

@@ -133,3 +133,10 @@ def test_eval_encoded_source_uses_benign_val_pages_only(monkeypatch, tmp_path) -
     assert p["source"] == "corpus-v2-val-encoded" and p["label"] == 0 and p["html"] != recs[0]["html"]
     with pytest.raises(ValueError, match="version"):
         G.build(tmp_path / "out", version="v3")
+
+
+def test_pages_ending_inside_markup_are_parser_sensitive() -> None:
+    assert G.parser_sensitive("<p>text</p><!-- never closed")                # unclosed comment at the end
+    assert G.parser_sensitive('<p>text</p><input value="cut')                 # tag cut off at the end
+    assert not G.parser_sensitive("<p>a</p><!-- closed --><p>b</p>")
+    assert not G.parser_sensitive("<p>text</p>")

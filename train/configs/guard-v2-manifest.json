@@ -8,11 +8,12 @@
   "hint_chars": 300,
   "suspect_rule_score": 0.7,
   "browsesafe": {
-    "attack_pages_skipped_multi_chunk": 4462,
+    "attack_pages_skipped_multi_chunk": 4461,
     "attack_suspect_empty": 570,
-    "attack_suspect_from_rules": 336,
+    "attack_suspect_from_rules": 335,
     "clean_from_longer_pages": 1673,
-    "clean_one_chunk": 827
+    "clean_one_chunk": 827,
+    "skipped_parser_sensitive": 2
   },
   "encoded_benign": {
     "train": 300,
@@ -20,11 +21,11 @@
   },
   "files": {
     "train.jsonl": {
-      "rows": 6153,
-      "sha256": "f27da7406817a3c99dd6594392c9c58c75e512e0c0d4ff38f1f368feac2e2679",
+      "rows": 6152,
+      "sha256": "6d86f85cafe87f23020d622a87106586ba5a44680b1cf6d1aad15c3961afd788",
       "by_source_label": {
         "browsesafe-train:0": 2500,
-        "browsesafe-train:1": 906,
+        "browsesafe-train:1": 905,
         "corpus-v2-train-encoded:0": 300,
         "corpus-v2-train:0": 460,
         "corpus-v2-train:1": 1987
@@ -32,7 +33,7 @@
       "by_lang": {
         "ar": 1411,
         "ar-latn": 278,
-        "en": 4449,
+        "en": 4448,
         "mixed": 15
       },
       "with_navigation": 72

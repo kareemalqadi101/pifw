@@ -292,6 +292,16 @@ def browsesafe_examples(rng: random.Random, path: Path = BS_TRAIN) -> tuple[list
     return tr[:BS_TRAIN_CHUNKS], dev
 
 
+def parser_sensitive(page_html: str) -> bool:
+    """True if the page ends inside markup (an unclosed comment, or a ``<`` with no ``>`` after it).
+
+    CPython's ``html.parser`` changed how it ends such documents (3.12.10 keeps the text; 3.14 drops it or makes it a
+    comment), so the extracted lines would depend on the Python version and the Kaggle rebuild would not match. Found on
+    guard-v2's first Kaggle run: these are the only 2 of 11,039 BrowseSafe train pages that extract differently."""
+    c = page_html.rfind("<!--")
+    return (c >= 0 and page_html.find("-->", c + 4) < 0) or page_html.rfind("<") > page_html.rfind(">")
+
+
 def browsesafe_v2_examples(rng: random.Random, path: Path = BS_TRAIN,
                            fmt: str = "v2") -> tuple[list[dict[str, Any]], list[dict[str, Any]], Counter]:
     """guard-v2 BrowseSafe examples ``(train, dev, counts)``: one-chunk attack pages (``suspect`` from the rules, or
@@ -303,6 +313,9 @@ def browsesafe_v2_examples(rng: random.Random, path: Path = BS_TRAIN,
     dev: list[dict[str, Any]] = []
     n: Counter = Counter()
     for i, r in enumerate(_parquet_rows(path)):
+        if parser_sensitive(r["content"]):
+            n["skipped_parser_sensitive"] += 1
+            continue
         chs = list(chunks(extract(r["content"])))
         if not chs:
             continue
