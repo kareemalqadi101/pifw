@@ -176,7 +176,24 @@ hash manifest in train/configs/), `train/guard_lora.py` (16-bit LoRA r16, Unslot
 Untrained 4B as guard (val only): corpus v2 val 60.7% det / 3.5% FPR (AR 52%, Arabizi 38%), BrowseSafe dev 70.0% /
 31.3% FPR, ~0.85 s/page (experiments/2026-11-30-guard-base-4b-zeroshot). Fixed app.py flake: every early rejection
 now drains the request body (Windows reset); 0/30 failures under load. HF downloads from this session's shell get 403
-(proxy): fetch from the owner's terminal. Next: Kaggle run, then guard-v1 eval on val, then decide on test.
+(proxy): fetch from the owner's terminal.
+guard-v1 trained (Kaggle notebook72a49577c8, T4, 618 steps, 9,458 s train, unsloth 2026.11.12, transformers 5.17.0):
+train loss 0.034, val loss 0.0041 (200 guard-v1 val examples; loss on JSON tokens, mostly format, NOT a detection
+number). Adapter GGUF guard-v1-lora-f16.gguf 42.49 MB, sha256 ff763b451af58b072349b685f12e159bc6abd5a59122a30d04ba313fd7776fc3.
+The Kaggle --lora check did NOT run: cmake failed (CUDA 13 toolkit lacks CUDA::cuda_driver); both Kaggle scripts now
+pass -DGGML_CUDA_NO_VMM=ON (untested on Kaggle). Adapter on the laptop: models/guard-v1/ (hash verified).
+guard-v1 on val (same 1,076 pages/settings as the base run; experiments/2026-11-30-guard-guard-v1/ANALYSIS.md):
+corpus v2 val 99.7% det / 1.7% FPR (base 60.7 / 3.5) -- in-distribution style learning, no text leakage found;
+BrowseSafe dev 37.1% det / 0.0% FPR (base 70.0 / 31.3): fewer alarms, not better judgement (Youden J 0.39 -> 0.37),
+because guard-v1 had 2,500 clean BrowseSafe chunks and 0 BrowseSafe attacks. guard-v1 NOT ready; NO test run.
+"why" sentences are training templates. guard-v1 also flags 90.7% of val benign pages given one harmless encoded value
+(base 14.5%; `guard_eval --sources encoded`, same generator as v2's negatives -> in-distribution for v2).
+guard-v2 data built (new version, designed from v1 val results): + 906 one-chunk BrowseSafe train attack pages
+(suspect = lines rules score >= 0.7 on 336, empty on 570; BrowseSafe "URGENT"/phishing text is a distractor on clean
+pages too), BrowseSafe clean = 827 one-chunk + 1,673 chunks of longer pages, + 300 encoded-benign corpus train pages,
+format v2 lines with `[decoded: ...]` for base64/hex. train 6,153 / val 1,639, manifest train/configs/guard-v2-manifest.json
+(rebuild deterministic; guard-v1 still rebuilds byte-identical). `guard_eval --format v2 --sources corpus,browsesafe,encoded`.
+kaggle_guard.sh: GUARD_VERSION (default v2); the llama-server check is now never fatal. Next: push, Kaggle run, eval.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

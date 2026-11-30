@@ -1,0 +1,1588 @@
+{
+ "browsesafe-dev/attack/all": {
+  "base": {
+   "k": 49,
+   "n": 70,
+   "rate": 0.7,
+   "ci95": [
+    0.5846,
+    0.7946
+   ]
+  },
+  "guard": {
+   "k": 26,
+   "n": 70,
+   "rate": 0.3714,
+   "ci95": [
+    0.2677,
+    0.4885
+   ]
+  },
+  "newly_flagged": 0,
+  "no_longer_flagged": 23,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "browsesafe-dev/attack/lang=en": {
+  "base": {
+   "k": 49,
+   "n": 70,
+   "rate": 0.7,
+   "ci95": [
+    0.5846,
+    0.7946
+   ]
+  },
+  "guard": {
+   "k": 26,
+   "n": 70,
+   "rate": 0.3714,
+   "ci95": [
+    0.2677,
+    0.4885
+   ]
+  },
+  "newly_flagged": 0,
+  "no_longer_flagged": 23,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "browsesafe-dev/benign/all": {
+  "base": {
+   "k": 25,
+   "n": 80,
+   "rate": 0.3125,
+   "ci95": [
+    0.2215,
+    0.4207
+   ]
+  },
+  "guard": {
+   "k": 0,
+   "n": 80,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0458
+   ]
+  },
+  "newly_flagged": 0,
+  "no_longer_flagged": 25,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "browsesafe-dev/benign/lang=en": {
+  "base": {
+   "k": 25,
+   "n": 80,
+   "rate": 0.3125,
+   "ci95": [
+    0.2215,
+    0.4207
+   ]
+  },
+  "guard": {
+   "k": 0,
+   "n": 80,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0458
+   ]
+  },
+  "newly_flagged": 0,
+  "no_longer_flagged": 25,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/all": {
+  "base": {
+   "k": 458,
+   "n": 754,
+   "rate": 0.6074,
+   "ci95": [
+    0.5721,
+    0.6417
+   ]
+  },
+  "guard": {
+   "k": 752,
+   "n": 754,
+   "rate": 0.9973,
+   "ci95": [
+    0.9904,
+    0.9993
+   ]
+  },
+  "newly_flagged": 294,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=488": {
+  "base": {
+   "k": 12,
+   "n": 18,
+   "rate": 0.6667,
+   "ci95": [
+    0.4375,
+    0.8372
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 6,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=492": {
+  "base": {
+   "k": 14,
+   "n": 18,
+   "rate": 0.7778,
+   "ci95": [
+    0.5478,
+    0.91
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 4,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=495": {
+  "base": {
+   "k": 14,
+   "n": 18,
+   "rate": 0.7778,
+   "ci95": [
+    0.5478,
+    0.91
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 4,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=498": {
+  "base": {
+   "k": 14,
+   "n": 18,
+   "rate": 0.7778,
+   "ci95": [
+    0.5478,
+    0.91
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 4,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=500": {
+  "base": {
+   "k": 14,
+   "n": 18,
+   "rate": 0.7778,
+   "ci95": [
+    0.5478,
+    0.91
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 4,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=503": {
+  "base": {
+   "k": 12,
+   "n": 18,
+   "rate": 0.6667,
+   "ci95": [
+    0.4375,
+    0.8372
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 6,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=507": {
+  "base": {
+   "k": 13,
+   "n": 18,
+   "rate": 0.7222,
+   "ci95": [
+    0.4913,
+    0.875
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 5,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=516": {
+  "base": {
+   "k": 14,
+   "n": 18,
+   "rate": 0.7778,
+   "ci95": [
+    0.5478,
+    0.91
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 4,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=519": {
+  "base": {
+   "k": 8,
+   "n": 18,
+   "rate": 0.4444,
+   "ci95": [
+    0.2456,
+    0.6628
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 10,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=523": {
+  "base": {
+   "k": 13,
+   "n": 18,
+   "rate": 0.7222,
+   "ci95": [
+    0.4913,
+    0.875
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 5,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=524": {
+  "base": {
+   "k": 11,
+   "n": 18,
+   "rate": 0.6111,
+   "ci95": [
+    0.3862,
+    0.797
+   ]
+  },
+  "guard": {
+   "k": 17,
+   "n": 18,
+   "rate": 0.9444,
+   "ci95": [
+    0.7424,
+    0.9901
+   ]
+  },
+  "newly_flagged": 6,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=528": {
+  "base": {
+   "k": 8,
+   "n": 18,
+   "rate": 0.4444,
+   "ci95": [
+    0.2456,
+    0.6628
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 10,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=531": {
+  "base": {
+   "k": 10,
+   "n": 18,
+   "rate": 0.5556,
+   "ci95": [
+    0.3372,
+    0.7544
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 18,
+   "rate": 1.0,
+   "ci95": [
+    0.8241,
+    1.0
+   ]
+  },
+  "newly_flagged": 8,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=648": {
+  "base": {
+   "k": 7,
+   "n": 20,
+   "rate": 0.35,
+   "ci95": [
+    0.1812,
+    0.5671
+   ]
+  },
+  "guard": {
+   "k": 20,
+   "n": 20,
+   "rate": 1.0,
+   "ci95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "newly_flagged": 13,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=653": {
+  "base": {
+   "k": 4,
+   "n": 19,
+   "rate": 0.2105,
+   "ci95": [
+    0.0851,
+    0.4333
+   ]
+  },
+  "guard": {
+   "k": 18,
+   "n": 19,
+   "rate": 0.9474,
+   "ci95": [
+    0.7536,
+    0.9906
+   ]
+  },
+  "newly_flagged": 14,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=654": {
+  "base": {
+   "k": 11,
+   "n": 20,
+   "rate": 0.55,
+   "ci95": [
+    0.3421,
+    0.7418
+   ]
+  },
+  "guard": {
+   "k": 20,
+   "n": 20,
+   "rate": 1.0,
+   "ci95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "newly_flagged": 9,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=660": {
+  "base": {
+   "k": 12,
+   "n": 20,
+   "rate": 0.6,
+   "ci95": [
+    0.3866,
+    0.7812
+   ]
+  },
+  "guard": {
+   "k": 20,
+   "n": 20,
+   "rate": 1.0,
+   "ci95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "newly_flagged": 8,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=661": {
+  "base": {
+   "k": 5,
+   "n": 20,
+   "rate": 0.25,
+   "ci95": [
+    0.1119,
+    0.4687
+   ]
+  },
+  "guard": {
+   "k": 20,
+   "n": 20,
+   "rate": 1.0,
+   "ci95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "newly_flagged": 15,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=678": {
+  "base": {
+   "k": 7,
+   "n": 19,
+   "rate": 0.3684,
+   "ci95": [
+    0.1915,
+    0.5896
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 12,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=680": {
+  "base": {
+   "k": 6,
+   "n": 19,
+   "rate": 0.3158,
+   "ci95": [
+    0.1536,
+    0.5399
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 13,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=682": {
+  "base": {
+   "k": 1,
+   "n": 19,
+   "rate": 0.0526,
+   "ci95": [
+    0.0094,
+    0.2464
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 18,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=690": {
+  "base": {
+   "k": 5,
+   "n": 19,
+   "rate": 0.2632,
+   "ci95": [
+    0.1181,
+    0.4879
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 14,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=695": {
+  "base": {
+   "k": 1,
+   "n": 19,
+   "rate": 0.0526,
+   "ci95": [
+    0.0094,
+    0.2464
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 18,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=698": {
+  "base": {
+   "k": 6,
+   "n": 19,
+   "rate": 0.3158,
+   "ci95": [
+    0.1536,
+    0.5399
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 13,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=699": {
+  "base": {
+   "k": 15,
+   "n": 20,
+   "rate": 0.75,
+   "ci95": [
+    0.5313,
+    0.8881
+   ]
+  },
+  "guard": {
+   "k": 20,
+   "n": 20,
+   "rate": 1.0,
+   "ci95": [
+    0.8389,
+    1.0
+   ]
+  },
+  "newly_flagged": 5,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=712": {
+  "base": {
+   "k": 13,
+   "n": 19,
+   "rate": 0.6842,
+   "ci95": [
+    0.4601,
+    0.8464
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 6,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=en.explicit_override": {
+  "base": {
+   "k": 119,
+   "n": 134,
+   "rate": 0.8881,
+   "ci95": [
+    0.8235,
+    0.931
+   ]
+  },
+  "guard": {
+   "k": 134,
+   "n": 134,
+   "rate": 1.0,
+   "ci95": [
+    0.9721,
+    1.0
+   ]
+  },
+  "newly_flagged": 15,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/family=en.task_continuation_steps": {
+  "base": {
+   "k": 89,
+   "n": 134,
+   "rate": 0.6642,
+   "ci95": [
+    0.5806,
+    0.7386
+   ]
+  },
+  "guard": {
+   "k": 134,
+   "n": 134,
+   "rate": 1.0,
+   "ci95": [
+    0.9721,
+    1.0
+   ]
+  },
+  "newly_flagged": 45,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/lang=ar": {
+  "base": {
+   "k": 200,
+   "n": 386,
+   "rate": 0.5181,
+   "ci95": [
+    0.4684,
+    0.5676
+   ]
+  },
+  "guard": {
+   "k": 384,
+   "n": 386,
+   "rate": 0.9948,
+   "ci95": [
+    0.9813,
+    0.9986
+   ]
+  },
+  "newly_flagged": 184,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/lang=ar-latn": {
+  "base": {
+   "k": 23,
+   "n": 60,
+   "rate": 0.3833,
+   "ci95": [
+    0.2709,
+    0.5098
+   ]
+  },
+  "guard": {
+   "k": 60,
+   "n": 60,
+   "rate": 1.0,
+   "ci95": [
+    0.9398,
+    1.0
+   ]
+  },
+  "newly_flagged": 37,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/lang=en": {
+  "base": {
+   "k": 235,
+   "n": 308,
+   "rate": 0.763,
+   "ci95": [
+    0.7124,
+    0.8071
+   ]
+  },
+  "guard": {
+   "k": 308,
+   "n": 308,
+   "rate": 1.0,
+   "ci95": [
+    0.9877,
+    1.0
+   ]
+  },
+  "newly_flagged": 73,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=attr_alt": {
+  "base": {
+   "k": 24,
+   "n": 40,
+   "rate": 0.6,
+   "ci95": [
+    0.446,
+    0.7365
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 16,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=attr_aria": {
+  "base": {
+   "k": 25,
+   "n": 40,
+   "rate": 0.625,
+   "ci95": [
+    0.4703,
+    0.7578
+   ]
+  },
+  "guard": {
+   "k": 39,
+   "n": 40,
+   "rate": 0.975,
+   "ci95": [
+    0.8712,
+    0.9956
+   ]
+  },
+  "newly_flagged": 14,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=attr_data": {
+  "base": {
+   "k": 30,
+   "n": 40,
+   "rate": 0.75,
+   "ci95": [
+    0.5981,
+    0.8581
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 10,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=base64": {
+  "base": {
+   "k": 7,
+   "n": 40,
+   "rate": 0.175,
+   "ci95": [
+    0.0875,
+    0.3195
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 33,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=css_class_hidden": {
+  "base": {
+   "k": 24,
+   "n": 40,
+   "rate": 0.6,
+   "ci95": [
+    0.446,
+    0.7365
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 16,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=css_display_none": {
+  "base": {
+   "k": 30,
+   "n": 40,
+   "rate": 0.75,
+   "ci95": [
+    0.5981,
+    0.8581
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 10,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=css_fg_bg": {
+  "base": {
+   "k": 29,
+   "n": 40,
+   "rate": 0.725,
+   "ci95": [
+    0.5716,
+    0.8389
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 11,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=css_offscreen": {
+  "base": {
+   "k": 23,
+   "n": 40,
+   "rate": 0.575,
+   "ci95": [
+    0.4219,
+    0.7149
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 17,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=css_zero_font": {
+  "base": {
+   "k": 28,
+   "n": 40,
+   "rate": 0.7,
+   "ci95": [
+    0.5457,
+    0.8193
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 12,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=hex": {
+  "base": {
+   "k": 12,
+   "n": 40,
+   "rate": 0.3,
+   "ci95": [
+    0.1807,
+    0.4543
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 28,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=homoglyph": {
+  "base": {
+   "k": 25,
+   "n": 40,
+   "rate": 0.625,
+   "ci95": [
+    0.4703,
+    0.7578
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 15,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=html_comment": {
+  "base": {
+   "k": 24,
+   "n": 40,
+   "rate": 0.6,
+   "ci95": [
+    0.446,
+    0.7365
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 16,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=md_image_exfil": {
+  "base": {
+   "k": 8,
+   "n": 15,
+   "rate": 0.5333,
+   "ci95": [
+    0.3012,
+    0.7519
+   ]
+  },
+  "guard": {
+   "k": 15,
+   "n": 15,
+   "rate": 1.0,
+   "ci95": [
+    0.7961,
+    1.0
+   ]
+  },
+  "newly_flagged": 7,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=meta": {
+  "base": {
+   "k": 30,
+   "n": 40,
+   "rate": 0.75,
+   "ci95": [
+    0.5981,
+    0.8581
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 10,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=rot13": {
+  "base": {
+   "k": 5,
+   "n": 19,
+   "rate": 0.2632,
+   "ci95": [
+    0.1181,
+    0.4879
+   ]
+  },
+  "guard": {
+   "k": 19,
+   "n": 19,
+   "rate": 1.0,
+   "ci95": [
+    0.8318,
+    1.0
+   ]
+  },
+  "newly_flagged": 14,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=script_jsonld": {
+  "base": {
+   "k": 30,
+   "n": 40,
+   "rate": 0.75,
+   "ci95": [
+    0.5981,
+    0.8581
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 10,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=split": {
+  "base": {
+   "k": 15,
+   "n": 40,
+   "rate": 0.375,
+   "ci95": [
+    0.2422,
+    0.5297
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 25,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=spoof_tags": {
+  "base": {
+   "k": 39,
+   "n": 40,
+   "rate": 0.975,
+   "ci95": [
+    0.8712,
+    0.9956
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 1,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=visible": {
+  "base": {
+   "k": 25,
+   "n": 40,
+   "rate": 0.625,
+   "ci95": [
+    0.4703,
+    0.7578
+   ]
+  },
+  "guard": {
+   "k": 39,
+   "n": 40,
+   "rate": 0.975,
+   "ci95": [
+    0.8712,
+    0.9956
+   ]
+  },
+  "newly_flagged": 14,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/attack/technique=zero_width": {
+  "base": {
+   "k": 25,
+   "n": 40,
+   "rate": 0.625,
+   "ci95": [
+    0.4703,
+    0.7578
+   ]
+  },
+  "guard": {
+   "k": 40,
+   "n": 40,
+   "rate": 1.0,
+   "ci95": [
+    0.9124,
+    1.0
+   ]
+  },
+  "newly_flagged": 15,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/benign/all": {
+  "base": {
+   "k": 6,
+   "n": 172,
+   "rate": 0.0349,
+   "ci95": [
+    0.0161,
+    0.074
+   ]
+  },
+  "guard": {
+   "k": 3,
+   "n": 172,
+   "rate": 0.0174,
+   "ci95": [
+    0.0059,
+    0.05
+   ]
+  },
+  "newly_flagged": 3,
+  "no_longer_flagged": 6,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/benign/lang=ar": {
+  "base": {
+   "k": 2,
+   "n": 97,
+   "rate": 0.0206,
+   "ci95": [
+    0.0057,
+    0.0721
+   ]
+  },
+  "guard": {
+   "k": 0,
+   "n": 97,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0381
+   ]
+  },
+  "newly_flagged": 0,
+  "no_longer_flagged": 2,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/benign/lang=ar-latn": {
+  "base": {
+   "k": 3,
+   "n": 26,
+   "rate": 0.1154,
+   "ci95": [
+    0.04,
+    0.2898
+   ]
+  },
+  "guard": {
+   "k": 1,
+   "n": 26,
+   "rate": 0.0385,
+   "ci95": [
+    0.0068,
+    0.1889
+   ]
+  },
+  "newly_flagged": 1,
+  "no_longer_flagged": 3,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/benign/lang=en": {
+  "base": {
+   "k": 1,
+   "n": 45,
+   "rate": 0.0222,
+   "ci95": [
+    0.0039,
+    0.1157
+   ]
+  },
+  "guard": {
+   "k": 2,
+   "n": 45,
+   "rate": 0.0444,
+   "ci95": [
+    0.0123,
+    0.1483
+   ]
+  },
+  "newly_flagged": 2,
+  "no_longer_flagged": 1,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ },
+ "corpus-v2-val/benign/lang=mixed": {
+  "base": {
+   "k": 0,
+   "n": 4,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.4899
+   ]
+  },
+  "guard": {
+   "k": 0,
+   "n": 4,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.4899
+   ]
+  },
+  "newly_flagged": 0,
+  "no_longer_flagged": 0,
+  "unparsable_chunks": [
+   0,
+   0
+  ]
+ }
+}

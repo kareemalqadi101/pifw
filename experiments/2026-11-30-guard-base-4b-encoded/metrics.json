@@ -1,0 +1,30 @@
+{
+  "corpus-v2-val-encoded": {
+    "n_attack": 0,
+    "n_benign": 172,
+    "detected": null,
+    "detected_ci95": null,
+    "fpr": 0.1453,
+    "fpr_ci95": [
+      0.1004,
+      0.2058
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 172,
+    "sec_per_page_p50": 0.861
+  },
+  "all": {
+    "n_attack": 0,
+    "n_benign": 172,
+    "detected": null,
+    "detected_ci95": null,
+    "fpr": 0.1453,
+    "fpr_ci95": [
+      0.1004,
+      0.2058
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 172,
+    "sec_per_page_p50": 0.861
+  }
+}
