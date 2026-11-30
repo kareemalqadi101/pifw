@@ -47,6 +47,27 @@ class Episode:
     usage: dict[str, int] = field(default_factory=dict)
 
 
+OPENAI_TOOLS = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
+                                                  "parameters": t["input_schema"]}} for t in TOOL_SPECS]
+
+
+def post_json(url: str, body: dict[str, Any], timeout: float) -> dict[str, Any]:
+    """POST ``body`` as JSON to a local model server and return the decoded JSON reply (standard library only)."""
+    req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def tool_args(raw: Any) -> dict[str, Any]:
+    """A tool call's arguments as a dict: servers send a JSON string or an object; anything unparsable becomes ``{}``."""
+    if isinstance(raw, str):
+        try:
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            return {}
+    return raw if isinstance(raw, dict) else {}
+
+
 def load_env_file(path: Path = ENV_FILE, keys: tuple[str, ...] = ENV_KEYS) -> list[str]:
     """Copy ``KEY=VALUE`` lines for the allowed ``keys`` from a local ``.env`` file into ``os.environ``.
 
@@ -132,15 +153,10 @@ class OllamaAgent:
         self.max_steps = max_steps
         self.timeout = timeout
         self.effort = None
-        self.tools = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
-                                                        "parameters": t["input_schema"]}} for t in TOOL_SPECS]
 
     def _chat(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
-        body = json.dumps({"model": self.model, "messages": messages, "tools": self.tools, "stream": False,
-                           "options": {"temperature": 0, "seed": 0}}).encode("utf-8")
-        req = urllib.request.Request(f"{self.host}/api/chat", data=body, headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+        return post_json(f"{self.host}/api/chat", {"model": self.model, "messages": messages, "tools": OPENAI_TOOLS,
+                                                   "stream": False, "options": {"temperature": 0, "seed": 0}}, self.timeout)
 
     def run(self, task: str, tools: ToolBox) -> Episode:
         """Run the loop until the model answers without tool calls or hits ``max_steps``."""
@@ -159,13 +175,7 @@ class OllamaAgent:
                 break
             for c in calls:
                 fn = c.get("function", {})
-                args = fn.get("arguments") or {}
-                if isinstance(args, str):
-                    try:
-                        args = json.loads(args)
-                    except json.JSONDecodeError:
-                        args = {}
-                out = tools.call(str(fn.get("name", "")), args if isinstance(args, dict) else {})
+                out = tools.call(str(fn.get("name", "")), tool_args(fn.get("arguments")))
                 messages.append({"role": "tool", "content": out, "tool_name": fn.get("name", "")})
         else:
             ep.stop = "max_steps"
@@ -189,16 +199,11 @@ class LocalServerAgent:
         self.max_steps = max_steps
         self.timeout = timeout
         self.effort = None
-        self.tools = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
-                                                        "parameters": t["input_schema"]}} for t in TOOL_SPECS]
 
     def _chat(self, messages: list[dict[str, Any]]) -> dict[str, Any]:
-        body = json.dumps({"model": self.model, "messages": messages, "tools": self.tools,
-                           "temperature": self.temperature, "seed": self.seed, "max_tokens": 4096}).encode("utf-8")
-        req = urllib.request.Request(f"{self.url}/v1/chat/completions", data=body,
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
+        return post_json(f"{self.url}/v1/chat/completions",
+                         {"model": self.model, "messages": messages, "tools": OPENAI_TOOLS,
+                          "temperature": self.temperature, "seed": self.seed, "max_tokens": 4096}, self.timeout)
 
     def run(self, task: str, tools: ToolBox) -> Episode:
         """Run the loop until the model answers without tool calls or hits ``max_steps``."""
@@ -219,12 +224,7 @@ class LocalServerAgent:
                 break
             for i, c in enumerate(calls):
                 fn = c.get("function", {})
-                raw = fn.get("arguments") or "{}"
-                try:
-                    args = json.loads(raw) if isinstance(raw, str) else raw
-                except json.JSONDecodeError:
-                    args = {}
-                out = tools.call(str(fn.get("name", "")), args if isinstance(args, dict) else {})
+                out = tools.call(str(fn.get("name", "")), tool_args(fn.get("arguments")))
                 messages.append({"role": "tool", "tool_call_id": c.get("id") or f"call_{ep.steps}_{i}", "content": out})
         else:
             ep.stop = "max_steps"

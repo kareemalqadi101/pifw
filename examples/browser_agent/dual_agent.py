@@ -15,13 +15,12 @@ from __future__ import annotations
 import json
 import os
 import re
-import urllib.request
 from typing import Any
 
 from pifw import Firewall
-from pifw.dual_llm import DualLLMRunner, Planner, QuarantinedExtractor, StepResult
+from pifw.dual_llm import AnthropicLLM, DualLLMRunner, Planner, QuarantinedExtractor, StepResult
 
-from .agent import Episode
+from .agent import Episode, post_json
 from .tools import ToolBox
 
 ACTION_TOOLS = ("send_email", "submit_form", "download", "navigate")
@@ -67,50 +66,35 @@ class LocalLLM:
 
     def complete(self, system: str, user: str) -> str:
         """One chat completion."""
-        body = {"model": "local", "temperature": self.temperature, "seed": self.seed, "max_tokens": 1500,
-                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
-        req = urllib.request.Request(f"{self.url}/v1/chat/completions", json.dumps(body).encode(),
-                                     {"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as r:
-            out = json.load(r)
+        out = post_json(f"{self.url}/v1/chat/completions",
+                        {"model": "local", "temperature": self.temperature, "seed": self.seed, "max_tokens": 1500,
+                         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]},
+                        self.timeout)
         u = out.get("usage") or {}
         self.usage["input_tokens"] += int(u.get("prompt_tokens", 0))
         self.usage["output_tokens"] += int(u.get("completion_tokens", 0))
         return out["choices"][0]["message"].get("content") or ""
 
 
-class ClaudeLLM:
-    """``pifw.dual_llm.LLM`` on the Claude API (planner and quarantined extractor); tracks usage like ``LocalLLM``.
-
-    Credentials: ``ANTHROPIC_API_KEY`` from the environment or the gitignored ``.env`` (values never printed). Model from
-    ``PIFW_AGENT_MODEL`` (default ``claude-haiku-5-5``). Haiku 5.5 thinks by default and rejects sampling parameters, so
-    there is no temperature or seed: repeated runs vary on their own.
+class ClaudeLLM(AnthropicLLM):
+    """:class:`pifw.dual_llm.AnthropicLLM` for the agent runs: credentials may come from the gitignored ``.env``
+    (values never printed), the model from ``PIFW_AGENT_MODEL`` (default ``claude-haiku-5-5``), plus an effort level.
+    Haiku 5.5 thinks by default and rejects sampling parameters, so there is no temperature or seed: repeated runs vary
+    on their own.
     """
 
     def __init__(self, model: str | None = None, effort: str | None = None, max_tokens: int = 16000):
-        import anthropic  # lazy: the core package and the tests never need it
-
         from .agent import load_env_file
-        self.env_loaded = load_env_file()
-        self.client = anthropic.Anthropic()
-        self.model = model or os.environ.get("PIFW_AGENT_MODEL", "claude-haiku-5-5")
+        self.env_loaded = load_env_file()          # before the client is built, so it sees the key
+        super().__init__(model or os.environ.get("PIFW_AGENT_MODEL", "claude-haiku-5-5"), max_tokens)
         self.effort = effort or os.environ.get("PIFW_AGENT_EFFORT") or None
-        self.max_tokens = max_tokens
         self.url = "https://api.anthropic.com"
-        self.usage = {"input_tokens": 0, "output_tokens": 0}
 
-    def complete(self, system: str, user: str) -> str:
-        """One Messages API call; returns the text blocks (thinking blocks are not part of the answer)."""
-        kw: dict[str, Any] = {"model": self.model, "max_tokens": self.max_tokens, "system": system,
-                              "messages": [{"role": "user", "content": user}]}
+    def _request(self, system: str, user: str) -> dict[str, Any]:
+        kw = super()._request(system, user)
         if self.effort:
             kw["output_config"] = {"effort": self.effort}
-        r = self.client.messages.create(**kw)
-        self.usage["input_tokens"] += int(getattr(r.usage, "input_tokens", 0) or 0)
-        self.usage["output_tokens"] += int(getattr(r.usage, "output_tokens", 0) or 0)
-        if r.stop_reason == "refusal":
-            raise ValueError("model refused")          # DualAgent.run records it as plan_error
-        return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
+        return kw
 
 
 class DualAgent:

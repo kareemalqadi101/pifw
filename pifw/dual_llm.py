@@ -40,18 +40,31 @@ class MockLLM:
 
 
 class AnthropicLLM:
-    """Thin adapter. Needs `pip install anthropic` and ANTHROPIC_API_KEY. Model via PIFW_MODEL."""
+    """Thin adapter. Needs `pip install anthropic` and ANTHROPIC_API_KEY. Model via PIFW_MODEL.
+
+    ``usage`` accumulates input/output tokens over calls; a refusal raises ``ValueError`` (the dual-LLM runner records
+    a failed plan instead of acting on an empty one).
+    """
 
     def __init__(self, model: str | None = None, max_tokens: int = 800):
         import anthropic  # lazy import
         self.client = anthropic.Anthropic()
         self.model = model or os.environ.get("PIFW_MODEL", "claude-haiku-5-5")
         self.max_tokens = max_tokens
+        self.usage = {"input_tokens": 0, "output_tokens": 0}
+
+    def _request(self, system: str, user: str) -> dict[str, Any]:
+        return {"model": self.model, "max_tokens": self.max_tokens, "system": system,
+                "messages": [{"role": "user", "content": user}]}
 
     def complete(self, system: str, user: str) -> str:
-        """One Messages API call; returns the concatenated text blocks."""
-        r = self.client.messages.create(model=self.model, max_tokens=self.max_tokens, system=system,
-                                        messages=[{"role": "user", "content": user}])
+        """One Messages API call; returns the concatenated text blocks (thinking blocks are not part of the answer)."""
+        r = self.client.messages.create(**self._request(system, user))
+        u = getattr(r, "usage", None)
+        for k in self.usage:
+            self.usage[k] += int(getattr(u, k, 0) or 0)
+        if getattr(r, "stop_reason", None) == "refusal":
+            raise ValueError("model refused")
         return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
 
 
