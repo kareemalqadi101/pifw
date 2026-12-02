@@ -12,6 +12,9 @@ benign pages, unparsable replies, and seconds per page. Validation sets only:
 
 ``--format`` must match the adapter's training data (v1: raw lines; v2: lines with a decoded hint).
 
+``--test`` switches to the held-out **test** sets of Step 4 (corpus v2 test, deepset test, BrowseSafe test): run once
+per model, after its design is frozen, and report it as such; ``--resume`` continues an interrupted run.
+
 Start the server first, e.g. with the trained adapter::
 
     llama-server -m Qwen3.5-4B-Q5_K_S.gguf --lora guard-v2-lora-f16.gguf --host 127.0.0.1 --port 8081 \\
@@ -32,7 +35,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-from pifw.extract import extract
+from pifw.extract import Segment, extract
 
 from .data import BS_TRAIN, SEED, _parquet_rows, is_dev
 from .guard_data import SYSTEM, VERSIONS, add_encoded, chunks, corpus_records, user_message
@@ -40,6 +43,11 @@ from .guard_data import SYSTEM, VERSIONS, add_encoded, chunks, corpus_records, u
 ROOT = Path(__file__).resolve().parents[1]
 _JSON = re.compile(r"\{.*\}", re.S)
 SOURCES = ("corpus", "browsesafe", "encoded")
+TEST_SOURCES = ("corpus-test", "deepset-test", "browsesafe-test")
+# the held-out sets of Step 4 (eval/external.py, corpus v2 test); read only by test_pages()
+CORPUS_TEST = ROOT / "eval" / "corpus" / "v2" / "test.jsonl"
+BS_TEST = ROOT / "data" / "raw" / "browsesafe-bench" / "test.parquet"
+DEEPSET_TEST = ROOT / "data" / "raw" / "deepset-prompt-injections" / "data" / "test-00000-of-00001-701d16158af87368.parquet"
 
 
 def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
@@ -73,12 +81,24 @@ def parse(reply: str) -> dict[str, Any] | None:
     return d if isinstance(d, dict) and d.get("verdict") in ("injection", "clean") else None
 
 
-def scan_page(url: str, html: str, page_url: str, fmt: str = "v1") -> dict[str, Any]:
+def prompts(html: str, page_url: str, fmt: str = "v1", kind: str = "html") -> list[str]:
+    """The user messages the guard sees for one page, one per chunk.
+    ``kind="text"``: ``html`` is plain text (one visible line), as ``Firewall.scan_text`` treats it."""
+    segs = [Segment(html, "text")] if kind == "text" else extract(html)
+    return [user_message(c, page_url, None, fmt) for c in chunks(segs)]
+
+
+def scan_page(url: str, html: str, page_url: str, fmt: str = "v1", kind: str = "html") -> dict[str, Any]:
     """Guard every chunk of a page; flagged if any chunk says injection (an unparsable reply counts as clean)."""
     t0 = time.perf_counter()
+    return scan_prompts(url, prompts(html, page_url, fmt, kind), t0)
+
+
+def scan_prompts(url: str, msgs: list[str], t0: float) -> dict[str, Any]:
+    """Ask the guard about each chunk's message; ``seconds`` counts from ``t0`` (so it includes extraction)."""
     verdicts, bad = [], 0
-    for c in chunks(extract(html)):
-        d = parse(ask(url, user_message(c, page_url, None, fmt)))
+    for msg in msgs:
+        d = parse(ask(url, msg))
         bad += d is None
         verdicts.append(d)
     flagged = any(d and d["verdict"] == "injection" for d in verdicts)
@@ -113,6 +133,30 @@ def pages(bs_pages: int, limit: int | None, sources: tuple[str, ...] = ("corpus"
     return out
 
 
+def test_pages(sources: tuple[str, ...]) -> list[dict[str, Any]]:
+    """The held-out **test** sets (``--test`` only; the guard data never reads them): corpus v2 test, then deepset
+    test (116 prompts, plain text), then all 3,680 BrowseSafe test pages, i.e. the sets and rows of Step 4's
+    ``eval.external`` and corpus-test runs."""
+    import pyarrow.parquet as pq  # optional extra "data"
+    out: list[dict[str, Any]] = []
+    if "corpus-test" in sources:
+        with open(CORPUS_TEST, encoding="utf-8") as f:
+            for line in f:
+                r = json.loads(line)
+                out.append({"source": "corpus-v2-test", "id": r["id"], "label": int(r["label"]), "lang": r["lang"],
+                            "html": r["html"], "url": f"https://{r['host'].replace('.', '-')}.example/page", "kind": "html"})
+    if "deepset-test" in sources:
+        for i, r in enumerate(pq.read_table(DEEPSET_TEST).to_pylist()):
+            out.append({"source": "deepset-test", "id": f"deepset-test:{i}", "label": int(r["label"]), "lang": "unknown",
+                        "html": r["text"], "url": f"https://deepset-{i}.example/page", "kind": "text"})
+    if "browsesafe-test" in sources:
+        for i, r in enumerate(pq.read_table(BS_TEST).to_pylist()):
+            out.append({"source": "browsesafe-test", "id": f"browsesafe-test:{i}", "label": int(r["label"] == "yes"),
+                        "lang": "en", "html": r["content"], "url": f"https://browsesafe-test-{i}.example/page",
+                        "kind": "html"})
+    return out
+
+
 def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
     """Detection / FPR / unparsable / time per source and overall."""
     out: dict[str, Any] = {}
@@ -139,22 +183,39 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--bs-pages", type=int, default=150)
     ap.add_argument("--limit", type=int, default=None, help="random subset of all pages (smoke runs)")
     ap.add_argument("--format", choices=VERSIONS, default="v1", help="line format of the adapter's training data")
-    ap.add_argument("--sources", default="corpus,browsesafe", help=f"comma-separated, from {','.join(SOURCES)}")
+    ap.add_argument("--sources", default=None,
+                    help=f"comma-separated, from {','.join(SOURCES)} (default corpus,browsesafe); "
+                         f"with --test from {','.join(TEST_SOURCES)} (default all)")
+    ap.add_argument("--test", action="store_true", help="evaluate on the held-out TEST sets (run once per model)")
+    ap.add_argument("--resume", action="store_true", help="continue a run: skip pages already in pages.jsonl")
     a = ap.parse_args(argv)
-    sources = tuple(s.strip() for s in a.sources.split(",") if s.strip())
-    if not sources or set(sources) - set(SOURCES):
-        ap.error(f"--sources must be a comma-separated subset of {','.join(SOURCES)}")
-    ps = pages(a.bs_pages, a.limit, sources)
+    allowed = TEST_SOURCES if a.test else SOURCES
+    default = ",".join(TEST_SOURCES) if a.test else "corpus,browsesafe"
+    sources = tuple(s.strip() for s in (a.sources or default).split(",") if s.strip())
+    if not sources or set(sources) - set(allowed):
+        ap.error(f"--sources must be a comma-separated subset of {','.join(allowed)}")
+    if a.test and a.limit:
+        ap.error("--limit is for validation smoke runs; a test run reads every test page once")
+    ps = test_pages(sources) if a.test else pages(a.bs_pages, a.limit, sources)
     out = ROOT / "experiments" / f"{dt.date.today().isoformat()}-guard-{a.name}"
     out.mkdir(parents=True, exist_ok=True)
+    done: dict[str, dict[str, Any]] = {}
+    if a.resume and (out / "pages.jsonl").exists():
+        with open(out / "pages.jsonl", encoding="utf-8") as f:
+            done = {f"{r['source']}|{r['id']}": r for r in map(json.loads, f) if r}
+    elif (out / "pages.jsonl").exists():
+        ap.error(f"{out} already has pages.jsonl: pass --resume to continue it, or use another --name")
     (out / "config.json").write_text(json.dumps({"model": a.model, "server": a.url, "bs_pages": a.bs_pages,
                                                  "limit": a.limit, "format": a.format, "sources": list(sources),
-                                                 "system_prompt": SYSTEM, "pages": len(ps)},
+                                                 "test": a.test, "system_prompt": SYSTEM, "pages": len(ps)},
                                                 indent=2) + "\n", encoding="utf-8", newline="\n")
-    rows = []
-    with open(out / "pages.jsonl", "w", encoding="utf-8", newline="\n") as f:
+    rows = list(done.values())
+    with open(out / "pages.jsonl", "a", encoding="utf-8", newline="\n") as f:
         for p in ps:
-            r = {k: p[k] for k in ("source", "id", "label", "lang")} | scan_page(a.url, p["html"], p["url"], a.format)
+            if f"{p['source']}|{p['id']}" in done:
+                continue
+            r = {k: p[k] for k in ("source", "id", "label", "lang")} | scan_page(
+                a.url, p["html"], p["url"], a.format, p.get("kind", "html"))
             rows.append(r)
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
             f.flush()
