@@ -29,19 +29,18 @@ import json
 import math
 import os
 import random
-import re
 import time
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 from pifw.extract import Segment, extract
+from pifw.guard import SYSTEM, chunks, parse, user_message
+from pifw.guard import chat as ask  # module-level name, so tests can replace it
 
 from .data import BS_TRAIN, SEED, _parquet_rows, is_dev
-from .guard_data import SYSTEM, VERSIONS, add_encoded, chunks, corpus_records, user_message
+from .guard_data import VERSIONS, add_encoded, corpus_records
 
 ROOT = Path(__file__).resolve().parents[1]
-_JSON = re.compile(r"\{.*\}", re.S)
 SOURCES = ("corpus", "browsesafe", "encoded")
 TEST_SOURCES = ("corpus-test", "deepset-test", "browsesafe-test")
 # the held-out sets of Step 4 (eval/external.py, corpus v2 test); read only by test_pages()
@@ -59,26 +58,6 @@ def wilson(k: int, n: int, z: float = 1.96) -> list[float] | None:
     c = (p + z * z / (2 * n)) / d
     h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
     return [round(max(0.0, c - h), 4), round(min(1.0, c + h), 4)]
-
-
-def ask(url: str, user: str, timeout: float = 300.0) -> str:
-    """One chat completion at temperature 0 (the guard's reply text)."""
-    body = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 200,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # localhost: never through a proxy
-    req = urllib.request.Request(f"{url}/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
-    with opener.open(req, timeout=timeout) as r:
-        return json.load(r)["choices"][0]["message"].get("content") or ""
-
-
-def parse(reply: str) -> dict[str, Any] | None:
-    """The guard's JSON, or ``None`` if the reply has no valid verdict."""
-    m = _JSON.search(reply)
-    try:
-        d = json.loads(m.group(0)) if m else None
-    except json.JSONDecodeError:
-        return None
-    return d if isinstance(d, dict) and d.get("verdict") in ("injection", "clean") else None
 
 
 def prompts(html: str, page_url: str, fmt: str = "v1", kind: str = "html") -> list[str]:

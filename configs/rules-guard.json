@@ -1,0 +1,31 @@
+{
+  "name": "rules-guard",
+  "version": "v1.2 (not part of the frozen v1.0 results)",
+  "thresholds": {
+    "warn": 0.4,
+    "block": 0.7
+  },
+  "fusion": {
+    "kind": "rules_only",
+    "weights": {},
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "guard": {
+    "url": "http://127.0.0.1:8081",
+    "format": "v2",
+    "timeout": 120,
+    "adapter": "guard-v2-lora-f16.gguf sha256 31214dc1c9ce5d793fef7e2ba9ad3504017ba95ea91ebee287ffea0f48900a15 on Qwen3.5-4B-Q5_K_S (llama.cpp b12651)",
+    "note": "PIFW_GUARD_URL overrides url"
+  },
+  "provenance": {
+    "detector": "configs/rules-default.json unchanged (thresholds, fusion and classifier as frozen there)",
+    "detector_config_sha256": "9a8834e672041bcd4a4db629ebcc0e4055c85cbe160ca1889938f5c612c3452a",
+    "guard": "guard-v2, frozen; test results in experiments/2026-12-02-guard-guard-v2-TEST",
+    "combination": "OR: a page is injection if the detectors or the guard say so; nothing fitted"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "rules-mdeberta-guard",
+  "version": "v1.2 (not part of the frozen v1.0 results)",
+  "thresholds": {
+    "warn": 0.945,
+    "block": 0.945
+  },
+  "fusion": {
+    "kind": "stack",
+    "weights": {
+      "rule": 11.182004038942134,
+      "ml_logit": 0.33244319053005406,
+      "hidden": 1.901225235228724,
+      "bias": -0.11138257097885858
+    },
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "classifier": {
+    "type": "transformer",
+    "path": "../models/mdeberta-v3h-r0/final",
+    "calibration": {
+      "kind": "none"
+    }
+  },
+  "guard": {
+    "url": "http://127.0.0.1:8081",
+    "format": "v2",
+    "timeout": 120,
+    "adapter": "guard-v2-lora-f16.gguf sha256 31214dc1c9ce5d793fef7e2ba9ad3504017ba95ea91ebee287ffea0f48900a15 on Qwen3.5-4B-Q5_K_S (llama.cpp b12651)",
+    "note": "PIFW_GUARD_URL overrides url"
+  },
+  "provenance": {
+    "detector": "configs/rules-mdeberta.json unchanged (thresholds, fusion and classifier as frozen there)",
+    "detector_config_sha256": "b94128623faab53724613d9496362a79fce4f3e5b786291f8173b672203b5f09",
+    "guard": "guard-v2, frozen; test results in experiments/2026-12-02-guard-guard-v2-TEST",
+    "combination": "OR: a page is injection if the detectors or the guard say so; nothing fitted"
+  }
+}

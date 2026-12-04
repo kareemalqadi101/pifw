@@ -7,13 +7,17 @@ are relative to the config file. Example::
      "fusion": {"kind": "stack", "weights": {"bias": -4.1, "rule": 5.3, "ml_logit": 0.9, "hidden": 0.4}, "missing_p": 0.01},
      "classifier": {"type": "transformer", "path": "../models/mdeberta-v3h-r0/final",
                     "calibration": {"kind": "temperature", "temperature": 2.1}},
-     "firewall": {"drop_hidden": true, "block_on_injection": false}}
+     "firewall": {"drop_hidden": true, "block_on_injection": false},
+     "guard": {"url": "http://127.0.0.1:8081", "format": "v2", "timeout": 120}}
 
-Only the standard library is used here; a transformer classifier still needs the ``ml`` extra when it is loaded.
+``guard`` (optional, v1.2) attaches the LLM page guard (:mod:`pifw.guard`); the environment variable ``PIFW_GUARD_URL``
+overrides its ``url``. Only the standard library is used here; a transformer classifier still needs the ``ml`` extra
+when it is loaded.
 """
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +25,7 @@ from .detector import BLOCK_T, WARN_T, Detector, Fusion
 from .firewall import Firewall
 
 FIREWALL_KEYS = {"drop_hidden", "block_on_injection", "strict", "nav_provenance"}
+GUARD_KEYS = {"url", "format", "timeout", "adapter", "note"}      # adapter / note: recorded, not used
 
 
 def load_classifier(spec: dict[str, Any] | None, base_dir: Path) -> Any:
@@ -42,6 +47,18 @@ def load_classifier(spec: dict[str, Any] | None, base_dir: Path) -> Any:
                                 a=float(cal.get("a", 1.0)), b=float(cal.get("b", 0.0)))
 
 
+def load_guard(spec: dict[str, Any] | None) -> Any:
+    """Page guard described by ``spec`` (``None`` -> no guard). ``PIFW_GUARD_URL`` overrides ``spec["url"]``."""
+    if not spec:
+        return None
+    unknown = set(spec) - GUARD_KEYS
+    if unknown:
+        raise ValueError(f"unknown guard options {sorted(unknown)}")
+    from .guard import PageGuard
+    return PageGuard(url=os.environ.get("PIFW_GUARD_URL") or spec.get("url", "http://127.0.0.1:8081"),
+                     fmt=spec.get("format", "v2"), timeout=float(spec.get("timeout", 120)))
+
+
 def detector_from_dict(cfg: dict[str, Any], base_dir: Path = Path(".")) -> Detector:
     """Detector with the config's thresholds, fusion and classifier."""
     th = cfg.get("thresholds", {})
@@ -56,7 +73,7 @@ def firewall_from_dict(cfg: dict[str, Any], base_dir: Path = Path("."), detector
     unknown = set(fw_opts) - FIREWALL_KEYS
     if unknown:
         raise ValueError(f"unknown firewall options {sorted(unknown)}")
-    return Firewall(detector=detector or detector_from_dict(cfg, base_dir), **fw_opts)
+    return Firewall(detector=detector or detector_from_dict(cfg, base_dir), guard=load_guard(cfg.get("guard")), **fw_opts)
 
 
 def read_config(path: str | Path) -> dict[str, Any]:

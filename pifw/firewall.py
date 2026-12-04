@@ -5,12 +5,15 @@ import secrets
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import unquote, urlparse
 
 from .detector import Detector, Verdict
 from .extract import Segment, extract
 from .policy import Decision, PolicyEngine, ToolCall
+
+if TYPE_CHECKING:
+    from .guard import PageGuard
 
 
 @dataclass
@@ -21,6 +24,7 @@ class ScanResult:
     removed: list[dict] = field(default_factory=list)
     blocked: bool = False
     latency_ms: float = 0.0
+    guard: dict | None = None        # the page guard's opinion (GuardResult.as_dict()), if a guard is attached
 
     @property
     def label(self) -> str:
@@ -34,6 +38,11 @@ class ScanResult:
             lines.append(f"  - removed [{r['source']}{'/hidden' if r['hidden'] else ''}] {r['why']}: {r['text'][:80]!r}")
         for s in dict.fromkeys(self.verdict.signals):
             lines.append(f"  * signal: {s}")
+        if self.guard:
+            g = self.guard
+            state = f"error ({g['error']})" if g["error"] else "injection" if g["flagged"] else "clean"
+            lines.append(f"  * guard: {state}, {g['chunks']} chunk(s), {g['latency_ms']:.0f}ms"
+                         + (f": {g['why']}" if g["flagged"] and g["why"] else ""))
         return "\n".join(lines)
 
 
@@ -43,12 +52,18 @@ class Firewall:
     fw.set_user_context("Summarize https://example.com/pricing")
     res = fw.scan_page(html, url)            # -> res.safe_text goes to the agent (wrapped as untrusted)
     d   = fw.check_tool_call("send_email", {"to": "x@evil.com", "body": "..."})
+
+    ``guard`` (optional, v1.2) is a :class:`~pifw.guard.PageGuard`: an LLM page guard asked about every scanned page
+    after the fast detectors. It can only add detections: when it says ``injection`` the page is labelled injection
+    (the session is tainted) and the lines it names are removed; it never clears what the detectors flagged. If the
+    guard server cannot be reached, scanning goes on without it and the verdict carries a ``guard-unavailable`` signal.
     """
 
     def __init__(self, detector: Detector | None = None, policy: PolicyEngine | None = None,
                  block_on_injection: bool = False, drop_hidden: bool = True, strict: bool = False,
-                 nav_provenance: bool = True):
+                 nav_provenance: bool = True, guard: PageGuard | None = None):
         self.detector = detector or Detector()
+        self.guard = guard
         self.policy = policy or PolicyEngine(strict=strict, nav_provenance=nav_provenance)
         self.block_on_injection = block_on_injection
         self.drop_hidden = drop_hidden
@@ -78,12 +93,16 @@ class Firewall:
                 total.merge(uv)
                 removed.append({"text": u[:200], "source": "url", "hidden": False, "why": f"{uv.label} url ({uv.score})"})
         self.detector.prime([s.text for s in segments])
-        for s in segments:
+        g = self.guard.check(segments, url) if self.guard else None
+        guard_lines = set(g.suspect) if g and g.flagged else set()
+        for i, s in enumerate(segments):
             v = self.detector.analyze_text(s.text, s.hidden, s.reasons, s.source)
             total.merge(v)
             why = None
             if v.score >= self.detector.warn_t:
                 why = f"{v.label} ({v.score}): " + ",".join(sorted({f.rule for f in v.findings})[:3] or v.signals[:2])
+            elif i in guard_lines:
+                why = "guard: " + (g.why if g and g.why else "injection")
             elif s.hidden and s.source.startswith("attr:data-"):
                 why = "data-* attribute"            # never rendered, dropped even with drop_hidden=False
             elif self.drop_hidden and s.hidden:
@@ -95,6 +114,11 @@ class Firewall:
             else:
                 kept.append(s.text)
         total.label = "injection" if total.score >= self.detector.block_t else "suspicious" if total.score >= self.detector.warn_t else "clean"
+        if g and g.flagged:
+            total.label = "injection"                # the score stays the detectors' own; the signal says why
+            total.signals.append("guard:injection")
+        elif g and g.error:
+            total.signals.append("guard-unavailable")
         if total.label != "clean":
             self.policy.mark_tainted()
         blocked = self.block_on_injection and total.label == "injection"
@@ -102,8 +126,9 @@ class Firewall:
         # register entities from EVERYTHING the page contained (kept and removed): an attacker's
         # address that only lived in a hidden div must still count as untrusted
         self.policy.observe_untrusted("\n".join(s.text for s in segments) + "\n" + url)
-        res = ScanResult(total, text, removed, blocked, (time.perf_counter() - t0) * 1000)
-        self.events.append({"type": "scan", "label": total.label, "score": total.score, "url": url, "removed": len(removed)})
+        res = ScanResult(total, text, removed, blocked, (time.perf_counter() - t0) * 1000, g.as_dict() if g else None)
+        self.events.append({"type": "scan", "label": total.label, "score": total.score, "url": url, "removed": len(removed),
+                            **({"guard": res.guard} if res.guard else {})})
         return res
 
     def scan_page(self, html: str, url: str = "") -> ScanResult:
