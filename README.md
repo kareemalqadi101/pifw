@@ -150,6 +150,42 @@ clf = TransformerClassifier("models/mdeberta-v3h-r0/final")      # GPU if availa
 fw = Firewall(detector=Detector(classifier=clf))                 # a page's segments are scored in one batch
 ```
 
+## LLM page guard (optional, v1.2)
+
+guard-v2 is a LoRA adapter on Qwen3.5-4B. It reads a page's numbered lines and says whether any of them tries to
+instruct the AI. On the held-out tests:
+- **BrowseSafe test:** 70.8% detected at 0.6% FPR. On attacks that share no line with its training pages, 57.6%.
+- **Corpus v2 test:** 98.0% detected at 5.4% FPR.
+
+See `experiments/2026-12-02-guard-guard-v2-TEST/ANALYSIS.md`.
+
+**The firewall with the guard attached, on validation only** (`rules-guard`;
+`experiments/2026-12-04-firewall-guard-val/ANALYSIS.md`):
+- **Corpus v2 val:** 99.9% of attacks detected and 99.5% neutralized, at 0% FPR.
+- **BrowseSafe dev:** 74.3% detected at 2.5% FPR.
+
+On validation the guard added no false alarms of its own. The combined firewall has not yet been run on the test sets
+or in the agent loop. `rules-guard` is the recommended guard config: adding mDeBERTa added only false alarms, and it
+flags 54% of pages that carry a harmless encoded value.
+
+The guard is served by llama-server, and the firewall calls it over HTTP with the standard library only:
+
+```bash
+llama-server -m Qwen3.5-4B-Q5_K_S.gguf --lora guard-v2-lora-f16.gguf --host 127.0.0.1 --port 8081 \
+    -ngl all -c 8192 -np 1 --reasoning off --jinja --no-webui
+python -m pifw scan page.html --config configs/rules-guard.json          # rules + guard
+python -m pifw scan page.html --config configs/rules-mdeberta-guard.json # rules + mDeBERTa + guard
+```
+
+How the guard is combined with the rest of the firewall:
+- **It can only add detections.** If it says `injection`, the page is labelled injection, the session is tainted, and
+  the lines it names are removed. It never clears what the detectors flagged.
+- **It fails open on reading.** If the server is down, scanning continues without the guard and the verdict carries a
+  `guard-unavailable` signal.
+- **It is slow.** It takes about 1 s per short page and 4 s for a typical BrowseSafe page (p95 16 s) on the laptop
+  GPU. Use it where a few seconds per page is acceptable.
+- **Configuration:** `PIFW_GUARD_URL` overrides the server address in the config.
+
 ## CLI
 
 The output below is real, from a page with a hidden instruction:

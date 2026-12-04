@@ -216,7 +216,23 @@ Corpus FPs: security articles quoting attacks 5/12 pages, SemGuard questions 9/1
 (base64 60/60, hex 59/60). Speed BrowseSafe p50 3.75 s (laptop) vs v1.0 0.11 s. Run split laptop (Vulkan) +
 Kaggle notebook26f251b2c6 (2x T4 CUDA) by `train/guard_handoff.py` (prompt-hash check 0/1,238 mismatches; verdicts
 identical on 357/357 shared pages; merge rule committed before Kaggle ran). Wilson CIs (corpus is clustered:
-too narrow). Guard NOT integrated into firewall/agent; no ASR measured; adaptive-v1 not run with the guard.
+too narrow). No ASR measured with the guard; adaptive-v1 not run with the guard.
+Guard connected to the firewall (2026-12-04, v1.2, uncommitted until the owner asks): `pifw/guard.py` (stdlib: prompt
+format moved here from train/guard_data.py, which re-exports it; `PageGuard` HTTP client to llama-server; guard-v1/v2
+data rebuild byte-identical after the move). `Firewall(guard=...)` / config key "guard" (PIFW_GUARD_URL overrides):
+guard runs on every scanned page AFTER the detectors, OR-combined (can only add detections: label injection + taint
++ removes the lines it names; never clears a detector flag); fails open on reading (signal guard-unavailable).
+Proposed-action field always "none": only 72 guard-v2 training examples had an action, all attacks (biased).
+configs/rules-guard.json, configs/rules-mdeberta-guard.json (base config unchanged + guard; nothing fitted).
+Smoke test with the real server: a paraphrase the rules miss -> injection (~0.7 s/page); benign Arabic page clean.
+Combined firewall on VAL (experiments/2026-12-04-firewall-guard-val/ANALYSIS.md; 1,248 pages live, guard verdicts
+1,248/1,248 equal to the stored guard-v2 val run): rules+guard corpus 99.9% det / 0% FPR, neutralized 99.5% (rules+
+mDeBERTa 71.9% / 0%, 76.4%); BrowseSafe dev 74.3% / 2.5% (no-overlap 64.6% / 2.8%); encoded-benign FPR 0%. The
+guard added 0 FPs anywhere on val (all combined FPs come from the detectors). NEW: v1.0 rules+mDeBERTa flags 54.1% of
+encoded-benign pages (base64 page text 37/37, hex text 30/34, opaque base64 26/70, opaque hex 0/31) -> chosen v1.2
+config on val = configs/rules-guard.json (no torch; rules-mdeberta-guard adds nothing but FPs). Val not independent
+(guard designed from val, thresholds calibrated on corpus val). Not done: one test run of rules-guard (offline: stored
+guard test verdicts OR re-scored rules; detected/FPR only), agent ASR/utility with rules-guard.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 
