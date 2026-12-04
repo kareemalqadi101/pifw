@@ -1,0 +1,11 @@
+{
+  "model": "Qwen3.5-4B-Q5_K_S + guard-v2 LoRA f16 sha256 31214dc1 (llama.cpp b12651 CUDA, Kaggle T4 #1, reasoning off)",
+  "server": "http://127.0.0.1:8082",
+  "shard": [
+    1,
+    2
+  ],
+  "format": "v2",
+  "handoff_created": "2026-12-02T16:36:19+00:00",
+  "python": "3.13.16"
+}

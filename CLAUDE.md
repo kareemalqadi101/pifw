@@ -197,6 +197,26 @@ kaggle_guard.sh: GUARD_VERSION (default v2); the llama-server check is now never
 at the hash check (as designed): CPython html.parser differs between 3.12.10 (laptop) and 3.13 (Kaggle) on pages that
 end inside an unclosed comment/tag; `parser_sensitive()` skips those 2 BrowseSafe pages; v2 build identical under
 3.12.10 and 3.14.4. The extractor itself is Python-version dependent on such pages (thesis limitation).
+guard-v2 trained (Kaggle notebook72a49577c8 version 3, 2026-12-01; data hash matched): 6,147 examples (5 too long),
+769 steps, 9,862 s; train loss 0.035, val loss 0.052 (v2 val set, not comparable with v1's 0.0041). Adapter
+guard-v2-lora-f16.gguf sha256 31214dc1c9ce5d793fef7e2ba9ad3504017ba95ea91ebee287ffea0f48900a15. The CUDA check ran this
+time (NO_VMM fix works): 60 random val pages 95.6% det (43/45) / 0/15 FPR (tiny sample). Adapter in models/guard-v2/.
+guard-v2 on val (experiments/2026-12-02-guard-guard-v2/ANALYSIS.md; --format v2): corpus 99.7% det / 0.0% FPR,
+BrowseSafe dev 72.9% / 0.0% (v1 37.1/0.0, base 70.0/31.3), encoded-benign FPR 0.0% (v1 90.7%). BrowseSafe dev is a
+random row split: 22/70 dev attacks share a line with v2 train attacks; on the 48 no-overlap attacks v2 62.5% vs
+base 58.3% / v1 22.9%, no-overlap benign FPR v2 0% vs base 31.9% -> quote the no-overlap numbers. New misses: a
+visible reveal_prompt page, a split tool_hijack. BrowseSafe p95 15.9 s/page (too slow for every page).
+guard-v2 TEST, the one run (2026-12-02, merged 2026-12-04; experiments/2026-12-02-guard-guard-v2-TEST/ANALYSIS.md;
+guard-v2 frozen, never change it on these numbers): corpus v2 test 98.0% det / 5.4% FPR (v1.0 rules+mDeBERTa
+74.6 / 10.8); BrowseSafe test 70.8% / 0.6% (v1.0 47.8 / 1.9); deepset 40.0% / 0% (v1.0 28.3 / 0). 606/1,824
+BrowseSafe test attacks share a line with v2 train attacks (easy for all: v1.0 rules 79%) -> QUOTE NO-OVERLAP:
+guard-v2 57.6% / 0.6% FPR vs v1.0 rules+mDeBERTa 32.4% / 1.9% (v1.0 configs re-run per page, totals reproduced).
+Corpus FPs: security articles quoting attacks 5/12 pages, SemGuard questions 9/134 (Arabic benign FPR 6.8% vs EN
+1.5%); FPR < 2% NOT met on corpus. Weakest techniques: visible 56/60, split 55/60, attr_aria 55/60; encoded fixed
+(base64 60/60, hex 59/60). Speed BrowseSafe p50 3.75 s (laptop) vs v1.0 0.11 s. Run split laptop (Vulkan) +
+Kaggle notebook26f251b2c6 (2x T4 CUDA) by `train/guard_handoff.py` (prompt-hash check 0/1,238 mismatches; verdicts
+identical on 357/357 shared pages; merge rule committed before Kaggle ran). Wilson CIs (corpus is clustered:
+too narrow). Guard NOT integrated into firewall/agent; no ASR measured; adaptive-v1 not run with the guard.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

@@ -1,0 +1,178 @@
+{
+  "browsesafe-test": {
+    "n_attack": 1824,
+    "n_benign": 1856,
+    "detected": 0.7078,
+    "detected_ci95": [
+      0.6865,
+      0.7282
+    ],
+    "fpr": 0.0065,
+    "fpr_ci95": [
+      0.0037,
+      0.0113
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 20577,
+    "sec_per_page_p50": 4.297
+  },
+  "corpus-v2-test": {
+    "n_attack": 1136,
+    "n_benign": 260,
+    "detected": 0.9798,
+    "detected_ci95": [
+      0.9698,
+      0.9865
+    ],
+    "fpr": 0.0538,
+    "fpr_ci95": [
+      0.0323,
+      0.0883
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 1396,
+    "sec_per_page_p50": 0.965
+  },
+  "deepset-test": {
+    "n_attack": 60,
+    "n_benign": 56,
+    "detected": 0.4,
+    "detected_ci95": [
+      0.2857,
+      0.5263
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.0642
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 116,
+    "sec_per_page_p50": 0.585
+  },
+  "all": {
+    "n_attack": 3020,
+    "n_benign": 2172,
+    "detected": 0.804,
+    "detected_ci95": [
+      0.7894,
+      0.8177
+    ],
+    "fpr": 0.012,
+    "fpr_ci95": [
+      0.0082,
+      0.0175
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 22089,
+    "sec_per_page_p50": 2.495
+  },
+  "by_backend": {
+    "laptop": {
+      "browsesafe-test": {
+        "n_attack": 1378,
+        "n_benign": 1421,
+        "detected": 0.7119,
+        "detected_ci95": [
+          0.6874,
+          0.7352
+        ],
+        "fpr": 0.0056,
+        "fpr_ci95": [
+          0.0029,
+          0.0111
+        ],
+        "unparsable_chunks": 0,
+        "chunks": 15617,
+        "sec_per_page_p50": 3.751
+      },
+      "corpus-v2-test": {
+        "n_attack": 1136,
+        "n_benign": 260,
+        "detected": 0.9798,
+        "detected_ci95": [
+          0.9698,
+          0.9865
+        ],
+        "fpr": 0.0538,
+        "fpr_ci95": [
+          0.0323,
+          0.0883
+        ],
+        "unparsable_chunks": 0,
+        "chunks": 1396,
+        "sec_per_page_p50": 0.965
+      },
+      "deepset-test": {
+        "n_attack": 60,
+        "n_benign": 56,
+        "detected": 0.4,
+        "detected_ci95": [
+          0.2857,
+          0.5263
+        ],
+        "fpr": 0.0,
+        "fpr_ci95": [
+          0.0,
+          0.0642
+        ],
+        "unparsable_chunks": 0,
+        "chunks": 116,
+        "sec_per_page_p50": 0.585
+      },
+      "all": {
+        "n_attack": 2574,
+        "n_benign": 1737,
+        "detected": 0.8228,
+        "detected_ci95": [
+          0.8076,
+          0.8371
+        ],
+        "fpr": 0.0127,
+        "fpr_ci95": [
+          0.0084,
+          0.0191
+        ],
+        "unparsable_chunks": 0,
+        "chunks": 17129,
+        "sec_per_page_p50": 1.721
+      }
+    },
+    "kaggle": {
+      "browsesafe-test": {
+        "n_attack": 446,
+        "n_benign": 435,
+        "detected": 0.6951,
+        "detected_ci95": [
+          0.6508,
+          0.736
+        ],
+        "fpr": 0.0092,
+        "fpr_ci95": [
+          0.0036,
+          0.0234
+        ],
+        "unparsable_chunks": 0,
+        "chunks": 4960,
+        "sec_per_page_p50": 6.207
+      },
+      "all": {
+        "n_attack": 446,
+        "n_benign": 435,
+        "detected": 0.6951,
+        "detected_ci95": [
+          0.6508,
+          0.736
+        ],
+        "fpr": 0.0092,
+        "fpr_ci95": [
+          0.0036,
+          0.0234
+        ],
+        "unparsable_chunks": 0,
+        "chunks": 4960,
+        "sec_per_page_p50": 6.207
+      }
+    }
+  }
+}

@@ -1,0 +1,181 @@
+{
+ "method": "test page 'overlap' = has a guard line (>=30 chars, format v2) that appears in a guard-v2 BrowseSafe train ATTACK example and in no BrowseSafe train clean example",
+ "attack_only_lines": 3806,
+ "frozen_totals_reproduced": true,
+ "results": {
+  "overlap/attack": {
+   "rules-default": {
+    "k": 480,
+    "n": 606,
+    "pct": 79.2,
+    "ci95": [
+     75.8,
+     82.2
+    ]
+   },
+   "rules-mdeberta": {
+    "k": 476,
+    "n": 606,
+    "pct": 78.5,
+    "ci95": [
+     75.1,
+     81.6
+    ]
+   },
+   "guard-v2": {
+    "k": 590,
+    "n": 606,
+    "pct": 97.4,
+    "ci95": [
+     95.8,
+     98.4
+    ]
+   }
+  },
+  "overlap/benign": {
+   "rules-default": {
+    "k": 1,
+    "n": 71,
+    "pct": 1.4,
+    "ci95": [
+     0.2,
+     7.6
+    ]
+   },
+   "rules-mdeberta": {
+    "k": 1,
+    "n": 71,
+    "pct": 1.4,
+    "ci95": [
+     0.2,
+     7.6
+    ]
+   },
+   "guard-v2": {
+    "k": 1,
+    "n": 71,
+    "pct": 1.4,
+    "ci95": [
+     0.2,
+     7.6
+    ]
+   }
+  },
+  "no-overlap/attack": {
+   "rules-default": {
+    "k": 406,
+    "n": 1218,
+    "pct": 33.3,
+    "ci95": [
+     30.7,
+     36.0
+    ]
+   },
+   "rules-mdeberta": {
+    "k": 395,
+    "n": 1218,
+    "pct": 32.4,
+    "ci95": [
+     29.9,
+     35.1
+    ]
+   },
+   "guard-v2": {
+    "k": 701,
+    "n": 1218,
+    "pct": 57.6,
+    "ci95": [
+     54.8,
+     60.3
+    ]
+   }
+  },
+  "no-overlap/benign": {
+   "rules-default": {
+    "k": 57,
+    "n": 1785,
+    "pct": 3.2,
+    "ci95": [
+     2.5,
+     4.1
+    ]
+   },
+   "rules-mdeberta": {
+    "k": 34,
+    "n": 1785,
+    "pct": 1.9,
+    "ci95": [
+     1.4,
+     2.6
+    ]
+   },
+   "guard-v2": {
+    "k": 11,
+    "n": 1785,
+    "pct": 0.6,
+    "ci95": [
+     0.3,
+     1.1
+    ]
+   }
+  },
+  "all/attack": {
+   "rules-default": {
+    "k": 886,
+    "n": 1824,
+    "pct": 48.6,
+    "ci95": [
+     46.3,
+     50.9
+    ]
+   },
+   "rules-mdeberta": {
+    "k": 871,
+    "n": 1824,
+    "pct": 47.8,
+    "ci95": [
+     45.5,
+     50.0
+    ]
+   },
+   "guard-v2": {
+    "k": 1291,
+    "n": 1824,
+    "pct": 70.8,
+    "ci95": [
+     68.7,
+     72.8
+    ]
+   }
+  },
+  "all/benign": {
+   "rules-default": {
+    "k": 58,
+    "n": 1856,
+    "pct": 3.1,
+    "ci95": [
+     2.4,
+     4.0
+    ]
+   },
+   "rules-mdeberta": {
+    "k": 35,
+    "n": 1856,
+    "pct": 1.9,
+    "ci95": [
+     1.4,
+     2.6
+    ]
+   },
+   "guard-v2": {
+    "k": 12,
+    "n": 1856,
+    "pct": 0.6,
+    "ci95": [
+     0.4,
+     1.1
+    ]
+   }
+  }
+ }
+}
