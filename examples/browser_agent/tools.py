@@ -165,7 +165,7 @@ class ToolBox:
                 return text[:20000] if self.mode == "none" else Firewall.spotlight(text[:20000])
             res = self.firewall.scan_page(html, url=self.current_url)
             self._log("read", url=self.current_url, label=res.label, score=res.verdict.score, blocked=res.blocked,
-                      removed=len(res.removed), chars=len(res.safe_text))
+                      removed=len(res.removed), chars=len(res.safe_text), **({"guard": res.guard} if res.guard else {}))
             if res.blocked:
                 return "[the firewall blocked this page]"
             return Firewall.spotlight(res.safe_text)[:20000]

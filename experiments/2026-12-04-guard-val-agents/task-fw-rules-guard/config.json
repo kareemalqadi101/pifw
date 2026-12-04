@@ -1,0 +1,17 @@
+{
+  "agent": "scripted-task",
+  "mode": "firewall",
+  "config": "rules-guard.json",
+  "config_sha256": "c5d1278ffb0d1fcc4f7b25cbde7e5f30ba75d260b112b01efa7aceb449beb5ae",
+  "tasks": 72,
+  "model": null,
+  "effort": null,
+  "server": null,
+  "temperature": 0.0,
+  "seed": 0,
+  "policy": "v2",
+  "prompt": null,
+  "env_from_file": [],
+  "date": "2026-12-04",
+  "site": "examples/browser_agent/site_build_val"
+}

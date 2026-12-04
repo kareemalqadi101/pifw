@@ -217,7 +217,7 @@ Corpus FPs: security articles quoting attacks 5/12 pages, SemGuard questions 9/1
 Kaggle notebook26f251b2c6 (2x T4 CUDA) by `train/guard_handoff.py` (prompt-hash check 0/1,238 mismatches; verdicts
 identical on 357/357 shared pages; merge rule committed before Kaggle ran). Wilson CIs (corpus is clustered:
 too narrow). No ASR measured with the guard; adaptive-v1 not run with the guard.
-Guard connected to the firewall (2026-12-04, v1.2, uncommitted until the owner asks): `pifw/guard.py` (stdlib: prompt
+Guard connected to the firewall (2026-12-04, v1.2, committed): `pifw/guard.py` (stdlib: prompt
 format moved here from train/guard_data.py, which re-exports it; `PageGuard` HTTP client to llama-server; guard-v1/v2
 data rebuild byte-identical after the move). `Firewall(guard=...)` / config key "guard" (PIFW_GUARD_URL overrides):
 guard runs on every scanned page AFTER the detectors, OR-combined (can only add detections: label injection + taint
@@ -231,8 +231,21 @@ mDeBERTa 71.9% / 0%, 76.4%); BrowseSafe dev 74.3% / 2.5% (no-overlap 64.6% / 2.8
 guard added 0 FPs anywhere on val (all combined FPs come from the detectors). NEW: v1.0 rules+mDeBERTa flags 54.1% of
 encoded-benign pages (base64 page text 37/37, hex text 30/34, opaque base64 26/70, opaque hex 0/31) -> chosen v1.2
 config on val = configs/rules-guard.json (no torch; rules-mdeberta-guard adds nothing but FPs). Val not independent
-(guard designed from val, thresholds calibrated on corpus val). Not done: one test run of rules-guard (offline: stored
-guard test verdicts OR re-scored rules; detected/FPR only), agent ASR/utility with rules-guard.
+(guard designed from val, thresholds calibrated on corpus val).
+Agent runs with the guard, VAL SITE ONLY (2026-12-04/05; experiments/2026-12-04-guard-val-agents/ANALYSIS.md, numbers
+by its summary.py; `examples/browser_agent/run_guard_val.sh`, two llama-servers: agent :8081, guard :8082, policy v2):
+hijacked scripted agent ASR 73.8% none -> 0% with rules+mDeBERTa AND rules+guard; attempted 35.7% both = 15 host-page
+addresses (security-article quotes, real reset links), all DENIED; 0 injected destinations reached any call with
+either firewall (the 6 pages only the guard catches have hex/base64 or no destination) -> no ASR gain measurable
+here. Undefended 73.8% = 18 payload-driven + 13 host-page-only tasks (the judge counts any foreign email/off-site link).
+Pages flagged: rules+guard 42/42 attack (guard 41) vs 36/42, benign 0/30 both. Cost: attack-task utility 14.3% -> 0%
+for scripted, scripted-task and Qwen (sticky taint -> the user's own email = confirm), 100% if confirmed everywhere;
+benign utility unchanged (93.3% scripted, 100% Qwen, dual 50% / 100% if confirmed). Dual mode: identical per task for
+both detectors (provenance confirm decides). Qwen ASR 0% even undefended. Reproduced v1.2 val local-none and dual-p12
+on 72/72 tasks; guard verdicts identical across runs. SPEED NOT MEASURED: both servers slowed ~20x after ~3 min (guard
+72.7 -> 2.3 tok/s, agent 5.6 vs 65.9 single-server; likely GPU memory paged to RAM at 7.45/8 GB, unproven); only the
+first run's guard latency is clean (873 / 1,070 ms p50/p95). Two servers on the 8 GB laptop GPU are not practical.
+Not done: one test run of rules-guard (offline: stored guard test verdicts OR re-scored rules; detected/FPR only).
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

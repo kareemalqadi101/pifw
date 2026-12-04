@@ -164,8 +164,17 @@ See `experiments/2026-12-02-guard-guard-v2-TEST/ANALYSIS.md`.
 - **Corpus v2 val:** 99.9% of attacks detected and 99.5% neutralized, at 0% FPR.
 - **BrowseSafe dev:** 74.3% detected at 2.5% FPR.
 
-On validation the guard added no false alarms of its own. The combined firewall has not yet been run on the test sets
-or in the agent loop. `rules-guard` is the recommended guard config: adding mDeBERTa added only false alarms, and it
+On validation the guard added no false alarms of its own.
+
+**In the agent loop, on the validation site only** (`experiments/2026-12-04-guard-val-agents/ANALYSIS.md`):
+- **Hijacked scripted agent:** attack success falls from 73.8% to **0%** with rules + guard, the same as with rules + mDeBERTa.
+  The policy already stops every attack on this site, so the guard's extra detections add no measurable gain there.
+- **Benign utility:** unchanged.
+- **Cost:** on attack pages the user's own summary email now always needs confirmation, so attack-task utility falls
+  from 14.3% to 0%. With a confirmation prompt it is 100%.
+- **Hardware:** running the agent model and the guard as two servers on one 8 GB laptop GPU slowed both about 20×.
+
+The combined firewall has not yet been run on the test sets. `rules-guard` is the recommended guard config: adding mDeBERTa added only false alarms, and it
 flags 54% of pages that carry a harmless encoded value.
 
 The guard is served by llama-server, and the firewall calls it over HTTP with the standard library only:
