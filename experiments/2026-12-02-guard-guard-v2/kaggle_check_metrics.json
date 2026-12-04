@@ -1,0 +1,53 @@
+{
+  "browsesafe-dev": {
+    "n_attack": 5,
+    "n_benign": 5,
+    "detected": 0.6,
+    "detected_ci95": [
+      0.2307,
+      0.8824
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.4345
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 74,
+    "sec_per_page_p50": 8.131
+  },
+  "corpus-v2-val": {
+    "n_attack": 40,
+    "n_benign": 10,
+    "detected": 1.0,
+    "detected_ci95": [
+      0.9124,
+      1.0
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.2775
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 50,
+    "sec_per_page_p50": 1.439
+  },
+  "all": {
+    "n_attack": 45,
+    "n_benign": 15,
+    "detected": 0.9556,
+    "detected_ci95": [
+      0.8517,
+      0.9877
+    ],
+    "fpr": 0.0,
+    "fpr_ci95": [
+      0.0,
+      0.2039
+    ],
+    "unparsable_chunks": 0,
+    "chunks": 124,
+    "sec_per_page_p50": 1.496
+  }
+}
