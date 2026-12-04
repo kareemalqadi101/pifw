@@ -69,7 +69,7 @@ while kill -0 "${pids[@]}" 2> /dev/null; do
 done
 status=0
 for p in "${pids[@]}"; do wait "$p" || status=1; done
-tail -3 "$OUT"/shard-*.log
+tail -n 3 "$OUT"/shard-*.log   # "tail -3" with several files is an error in GNU tail (it stopped the 2026-12-02 run here)
 pkill -f llama-server || true
 cp logs/server-*.log "$OUT/"
 (cd "$W" && rm -f guard-v2-test-results.zip && zip -qr guard-v2-test-results.zip guard-v2-test)
