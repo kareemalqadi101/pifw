@@ -164,7 +164,9 @@ class _FakeClient:
 
 
 def _claude_llm(monkeypatch, replies, **kw):
-    import anthropic
+    # the SDK is an optional extra ("agent"): without it these tests are skipped, not failed (the README quick start
+    # installs only ".[dev]", and tests must not need optional dependencies)
+    anthropic = pytest.importorskip("anthropic")
 
     from examples.browser_agent import agent as agent_mod
     from examples.browser_agent.dual_agent import ClaudeLLM

@@ -50,8 +50,8 @@ for g in $(seq 0 $((N - 1))); do
     > "logs/server-$g.log" 2>&1 &
 done
 for g in $(seq 0 $((N - 1))); do
-  for _ in $(seq 1 120); do curl -sf -m 2 "http://127.0.0.1:$((8081 + g))/health" > /dev/null && break; sleep 2; done
-  curl -sf -m 2 "http://127.0.0.1:$((8081 + g))/health" > /dev/null || { tail -20 "logs/server-$g.log"; exit 1; }
+  for _ in $(seq 1 120); do curl --noproxy "*" -sf -m 2 "http://127.0.0.1:$((8081 + g))/health" > /dev/null && break; sleep 2; done
+  curl --noproxy "*" -sf -m 2 "http://127.0.0.1:$((8081 + g))/health" > /dev/null || { tail -20 "logs/server-$g.log"; exit 1; }
 done
 
 echo "== guard-v2 on the BrowseSafe test pages the laptop had not reached ($N shards, from the end backward)"

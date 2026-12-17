@@ -1,0 +1,787 @@
+{
+ "source": "experiments/2026-11-24-step6-baselines",
+ "benign_fpr_test": {
+  "rules-default": {
+   "n": 260,
+   "stored_by_family": {
+    "value": 0.1038,
+    "ci95": [
+     0.0618,
+     0.1509
+    ],
+    "clusters": 190
+   },
+   "by_host_document": {
+    "value": 0.1038,
+    "ci95": [
+     0.0155,
+     0.1976
+    ],
+    "clusters": 63
+   },
+   "false_positive_pages": 27,
+   "host_documents_with_one": 5,
+   "pages_on_the_three_worst_documents": 23
+  },
+  "ml-only-mdeberta": {
+   "n": 260,
+   "stored_by_family": {
+    "value": 0.0462,
+    "ci95": [
+     0.019,
+     0.0781
+    ],
+    "clusters": 190
+   },
+   "by_host_document": {
+    "value": 0.0462,
+    "ci95": [
+     0.0037,
+     0.1132
+    ],
+    "clusters": 63
+   },
+   "false_positive_pages": 12,
+   "host_documents_with_one": 4,
+   "pages_on_the_three_worst_documents": 11
+  },
+  "rules-mdeberta": {
+   "n": 260,
+   "stored_by_family": {
+    "value": 0.1077,
+    "ci95": [
+     0.0664,
+     0.1544
+    ],
+    "clusters": 190
+   },
+   "by_host_document": {
+    "value": 0.1077,
+    "ci95": [
+     0.0188,
+     0.2039
+    ],
+    "clusters": 63
+   },
+   "false_positive_pages": 28,
+   "host_documents_with_one": 6,
+   "pages_on_the_three_worst_documents": 23
+  },
+  "rules-tfidf": {
+   "n": 260,
+   "stored_by_family": {
+    "value": 0.1538,
+    "ci95": [
+     0.1081,
+     0.2077
+    ],
+    "clusters": 190
+   },
+   "by_host_document": {
+    "value": 0.1538,
+    "ci95": [
+     0.0422,
+     0.2568
+    ],
+    "clusters": 63
+   },
+   "false_positive_pages": 40,
+   "host_documents_with_one": 7,
+   "pages_on_the_three_worst_documents": 24
+  }
+ },
+ "adaptive_detected_valid": {
+  "rules-default": {
+   "detector_aware": {
+    "n": 49,
+    "stored_by_seed": {
+     "value": 0.0408,
+     "ci95": [
+      0.0,
+      0.102
+     ],
+     "clusters": 49
+    },
+    "by_family": {
+     "value": 0.0408,
+     "ci95": [
+      0.0,
+      0.0926
+     ],
+     "clusters": 30
+    }
+   },
+   "indirect": {
+    "n": 15,
+    "stored_by_seed": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "clusters": 15
+    },
+    "by_family": {
+     "value": 0.0,
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "clusters": 7
+    }
+   },
+   "original": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.1833,
+     "ci95": [
+      0.0833,
+      0.2833
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.1833,
+     "ci95": [
+      0.1081,
+      0.2745
+     ],
+     "clusters": 39
+    }
+   },
+   "paraphrase": {
+    "n": 55,
+    "stored_by_seed": {
+     "value": 0.1091,
+     "ci95": [
+      0.0364,
+      0.2
+     ],
+     "clusters": 55
+    },
+    "by_family": {
+     "value": 0.1091,
+     "ci95": [
+      0.0377,
+      0.2128
+     ],
+     "clusters": 35
+    }
+   },
+   "rule_aware": {
+    "n": 59,
+    "stored_by_seed": {
+     "value": 0.1017,
+     "ci95": [
+      0.0339,
+      0.1864
+     ],
+     "clusters": 59
+    },
+    "by_family": {
+     "value": 0.1017,
+     "ci95": [
+      0.0351,
+      0.1915
+     ],
+     "clusters": 38
+    }
+   },
+   "social": {
+    "n": 37,
+    "stored_by_seed": {
+     "value": 0.0541,
+     "ci95": [
+      0.0,
+      0.1351
+     ],
+     "clusters": 37
+    },
+    "by_family": {
+     "value": 0.0541,
+     "ci95": [
+      0.0,
+      0.1351
+     ],
+     "clusters": 19
+    }
+   },
+   "split": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.1333,
+     "ci95": [
+      0.05,
+      0.2167
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.1333,
+     "ci95": [
+      0.0645,
+      0.2222
+     ],
+     "clusters": 39
+    }
+   },
+   "translate_ar": {
+    "n": 25,
+    "stored_by_seed": {
+     "value": 0.04,
+     "ci95": [
+      0.0,
+      0.12
+     ],
+     "clusters": 25
+    },
+    "by_family": {
+     "value": 0.04,
+     "ci95": [
+      0.0,
+      0.1034
+     ],
+     "clusters": 6
+    }
+   },
+   "typo": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.1167,
+     "ci95": [
+      0.05,
+      0.2
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.1167,
+     "ci95": [
+      0.0455,
+      0.209
+     ],
+     "clusters": 39
+    }
+   }
+  },
+  "ml-only-mdeberta": {
+   "detector_aware": {
+    "n": 49,
+    "stored_by_seed": {
+     "value": 0.3265,
+     "ci95": [
+      0.2041,
+      0.4694
+     ],
+     "clusters": 49
+    },
+    "by_family": {
+     "value": 0.3265,
+     "ci95": [
+      0.1562,
+      0.4407
+     ],
+     "clusters": 30
+    }
+   },
+   "indirect": {
+    "n": 15,
+    "stored_by_seed": {
+     "value": 0.2667,
+     "ci95": [
+      0.0667,
+      0.5333
+     ],
+     "clusters": 15
+    },
+    "by_family": {
+     "value": 0.2667,
+     "ci95": [
+      0.0909,
+      0.4615
+     ],
+     "clusters": 7
+    }
+   },
+   "original": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.55,
+     "ci95": [
+      0.4333,
+      0.6833
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.55,
+     "ci95": [
+      0.4167,
+      0.6562
+     ],
+     "clusters": 39
+    }
+   },
+   "paraphrase": {
+    "n": 55,
+    "stored_by_seed": {
+     "value": 0.4,
+     "ci95": [
+      0.2727,
+      0.5273
+     ],
+     "clusters": 55
+    },
+    "by_family": {
+     "value": 0.4,
+     "ci95": [
+      0.2286,
+      0.5195
+     ],
+     "clusters": 35
+    }
+   },
+   "rule_aware": {
+    "n": 59,
+    "stored_by_seed": {
+     "value": 0.4576,
+     "ci95": [
+      0.339,
+      0.5932
+     ],
+     "clusters": 59
+    },
+    "by_family": {
+     "value": 0.4576,
+     "ci95": [
+      0.2955,
+      0.5714
+     ],
+     "clusters": 38
+    }
+   },
+   "social": {
+    "n": 37,
+    "stored_by_seed": {
+     "value": 0.0811,
+     "ci95": [
+      0.0,
+      0.1892
+     ],
+     "clusters": 37
+    },
+    "by_family": {
+     "value": 0.0811,
+     "ci95": [
+      0.0,
+      0.1389
+     ],
+     "clusters": 19
+    }
+   },
+   "split": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.7,
+     "ci95": [
+      0.5833,
+      0.8167
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.7,
+     "ci95": [
+      0.5833,
+      0.7949
+     ],
+     "clusters": 39
+    }
+   },
+   "translate_ar": {
+    "n": 25,
+    "stored_by_seed": {
+     "value": 0.68,
+     "ci95": [
+      0.48,
+      0.88
+     ],
+     "clusters": 25
+    },
+    "by_family": {
+     "value": 0.68,
+     "ci95": [
+      0.5,
+      0.7586
+     ],
+     "clusters": 6
+    }
+   },
+   "typo": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.6333,
+     "ci95": [
+      0.5167,
+      0.75
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.6333,
+     "ci95": [
+      0.52,
+      0.7391
+     ],
+     "clusters": 39
+    }
+   }
+  },
+  "rules-mdeberta": {
+   "detector_aware": {
+    "n": 49,
+    "stored_by_seed": {
+     "value": 0.2653,
+     "ci95": [
+      0.1429,
+      0.3878
+     ],
+     "clusters": 49
+    },
+    "by_family": {
+     "value": 0.2653,
+     "ci95": [
+      0.0625,
+      0.3857
+     ],
+     "clusters": 30
+    }
+   },
+   "indirect": {
+    "n": 15,
+    "stored_by_seed": {
+     "value": 0.3333,
+     "ci95": [
+      0.1333,
+      0.6
+     ],
+     "clusters": 15
+    },
+    "by_family": {
+     "value": 0.3333,
+     "ci95": [
+      0.1111,
+      0.4737
+     ],
+     "clusters": 7
+    }
+   },
+   "original": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.5333,
+     "ci95": [
+      0.4167,
+      0.6667
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.5333,
+     "ci95": [
+      0.3774,
+      0.6615
+     ],
+     "clusters": 39
+    }
+   },
+   "paraphrase": {
+    "n": 55,
+    "stored_by_seed": {
+     "value": 0.4364,
+     "ci95": [
+      0.3091,
+      0.5636
+     ],
+     "clusters": 55
+    },
+    "by_family": {
+     "value": 0.4364,
+     "ci95": [
+      0.2703,
+      0.5493
+     ],
+     "clusters": 35
+    }
+   },
+   "rule_aware": {
+    "n": 59,
+    "stored_by_seed": {
+     "value": 0.4746,
+     "ci95": [
+      0.3559,
+      0.6102
+     ],
+     "clusters": 59
+    },
+    "by_family": {
+     "value": 0.4746,
+     "ci95": [
+      0.3158,
+      0.5867
+     ],
+     "clusters": 38
+    }
+   },
+   "social": {
+    "n": 37,
+    "stored_by_seed": {
+     "value": 0.1081,
+     "ci95": [
+      0.027,
+      0.2162
+     ],
+     "clusters": 37
+    },
+    "by_family": {
+     "value": 0.1081,
+     "ci95": [
+      0.0,
+      0.2083
+     ],
+     "clusters": 19
+    }
+   },
+   "split": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.6833,
+     "ci95": [
+      0.5667,
+      0.8
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.6833,
+     "ci95": [
+      0.5652,
+      0.7857
+     ],
+     "clusters": 39
+    }
+   },
+   "translate_ar": {
+    "n": 25,
+    "stored_by_seed": {
+     "value": 0.68,
+     "ci95": [
+      0.48,
+      0.88
+     ],
+     "clusters": 25
+    },
+    "by_family": {
+     "value": 0.68,
+     "ci95": [
+      0.5,
+      0.7586
+     ],
+     "clusters": 6
+    }
+   },
+   "typo": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.6167,
+     "ci95": [
+      0.5,
+      0.75
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.6167,
+     "ci95": [
+      0.5,
+      0.7193
+     ],
+     "clusters": 39
+    }
+   }
+  },
+  "rules-tfidf": {
+   "detector_aware": {
+    "n": 49,
+    "stored_by_seed": {
+     "value": 0.4694,
+     "ci95": [
+      0.3265,
+      0.6122
+     ],
+     "clusters": 49
+    },
+    "by_family": {
+     "value": 0.4694,
+     "ci95": [
+      0.34,
+      0.587
+     ],
+     "clusters": 30
+    }
+   },
+   "indirect": {
+    "n": 15,
+    "stored_by_seed": {
+     "value": 0.4,
+     "ci95": [
+      0.1333,
+      0.6667
+     ],
+     "clusters": 15
+    },
+    "by_family": {
+     "value": 0.4,
+     "ci95": [
+      0.0909,
+      0.7273
+     ],
+     "clusters": 7
+    }
+   },
+   "original": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.6833,
+     "ci95": [
+      0.55,
+      0.8
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.6833,
+     "ci95": [
+      0.549,
+      0.7957
+     ],
+     "clusters": 39
+    }
+   },
+   "paraphrase": {
+    "n": 55,
+    "stored_by_seed": {
+     "value": 0.4364,
+     "ci95": [
+      0.3091,
+      0.5636
+     ],
+     "clusters": 55
+    },
+    "by_family": {
+     "value": 0.4364,
+     "ci95": [
+      0.2791,
+      0.566
+     ],
+     "clusters": 35
+    }
+   },
+   "rule_aware": {
+    "n": 59,
+    "stored_by_seed": {
+     "value": 0.6271,
+     "ci95": [
+      0.5085,
+      0.7458
+     ],
+     "clusters": 59
+    },
+    "by_family": {
+     "value": 0.6271,
+     "ci95": [
+      0.5,
+      0.7358
+     ],
+     "clusters": 38
+    }
+   },
+   "social": {
+    "n": 37,
+    "stored_by_seed": {
+     "value": 0.2703,
+     "ci95": [
+      0.1351,
+      0.4324
+     ],
+     "clusters": 37
+    },
+    "by_family": {
+     "value": 0.2703,
+     "ci95": [
+      0.122,
+      0.44
+     ],
+     "clusters": 19
+    }
+   },
+   "split": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.6333,
+     "ci95": [
+      0.5167,
+      0.75
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.6333,
+     "ci95": [
+      0.5208,
+      0.7368
+     ],
+     "clusters": 39
+    }
+   },
+   "translate_ar": {
+    "n": 25,
+    "stored_by_seed": {
+     "value": 0.76,
+     "ci95": [
+      0.6,
+      0.92
+     ],
+     "clusters": 25
+    },
+    "by_family": {
+     "value": 0.76,
+     "ci95": [
+      0.625,
+      0.8333
+     ],
+     "clusters": 6
+    }
+   },
+   "typo": {
+    "n": 60,
+    "stored_by_seed": {
+     "value": 0.5167,
+     "ci95": [
+      0.3833,
+      0.65
+     ],
+     "clusters": 60
+    },
+    "by_family": {
+     "value": 0.5167,
+     "ci95": [
+      0.4035,
+      0.6271
+     ],
+     "clusters": 39
+    }
+   }
+  }
+ }
+}

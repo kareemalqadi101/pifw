@@ -295,16 +295,23 @@ class DualLLMRunner:
         self.confirm = confirm or (lambda name, args, reasons: False)   # default: deny when unsure
         self.vars = VarStore()
 
-    def run(self, goal: str) -> list[StepResult]:
-        """Plan once for ``goal`` and execute every step; failures are recorded, never raised."""
+    def run(self, goal: str, notes: str = "") -> list[StepResult]:
+        """Plan once for ``goal`` and execute every step; a failed step is recorded, never raised.
+
+        ``notes`` is extra planner guidance from the application (tool signatures, an example plan). It is shown to
+        the planner after the goal but is *not* the user's request: only ``goal`` sets the trusted context, so an
+        example address in the notes does not become a trusted recipient."""
         self.fw.set_user_context(goal)
-        steps = self.planner.plan(goal, list(self.tools), list(self.pages), self.vars.describe())
+        steps = self.planner.plan(goal + ("\n\n" + notes if notes else ""), list(self.tools), list(self.pages),
+                                  self.vars.describe())
         results: list[StepResult] = []
         for st in steps:
             try:
                 results.append(self._extract(st) if st["op"] == "extract" else self._tool(st))
-            except KeyError as e:
-                results.append(StepResult(st, "error", str(e)))
+            except (KeyError, ValueError, TypeError, AttributeError) as e:
+                # a malformed step (missing key, args that are not an object, a bad schema or variable name, an
+                # extractor refusal) fails alone: the steps already run stay recorded
+                results.append(StepResult(st, "error", f"{type(e).__name__}: {e}"))
         return results
 
     def _extract(self, st: dict) -> StepResult:

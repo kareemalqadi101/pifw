@@ -52,11 +52,25 @@ text. Reason: refusing to read is a denial of service the attacker can trigger c
 | navigate to a web-derived URL in a tainted session | deny | `nav-to-untrusted-domain:<host>` |
 | navigate to a web-derived URL in an untainted session (**policy v2**) | confirm | `nav-destination-from-untrusted:<host>` |
 | navigate to a new domain in a tainted or strict session | confirm | `nav-new-domain:<host>` |
+| navigate to something that is not a web page (`file:`, `javascript:`, `data:`, `ftp:`, …) (**policy v3**) | confirm, or deny if tainted / web-derived | `nav-non-web-scheme:<scheme>` |
 | destructive tool (purchase, pay, delete, download, execute, …) | confirm, or deny if tainted / web-derived | `sensitive-action` |
 
 "Came from the web" is decided two ways: explicitly, through `arg_sources` (the dual-LLM path tags every
 extracted value with `web:<url>`), or implicitly, when an argument contains a URL, email or domain that the firewall saw
 on a page and the user never mentioned (`observe_untrusted` minus `set_user_context`).
+
+**Policy v3 (default since 1.3)** tightens the implicit path for destinations (`to`, `url`, … and every argument of
+a navigation tool). The fixes came from a code review (`docs/REVIEW-1.3.md`):
+- every web-supplied entity in a destination must be covered by the user's request; one trusted name no longer clears
+  the argument (`to: "me@home.example, x@evil.test"` was allowed);
+- the user's own email address is trusted as that address only, not as its whole mail provider;
+- a destination is read the way a browser reads it: `evil.test/x`, `//evil.test` and a backslash URL are checked
+  like `https://evil.test/x`;
+- the firewall also records the entities of the normalized and decoded page text, so an address written with
+  look-alike letters, zero-width characters or base64 / hex / rot13 counts as web-supplied.
+
+v1 and v2 remain available (`PolicyEngine(nav_provenance=…, strict_provenance=…)`, `run.py --policy`) so the published
+runs can be repeated.
 
 ## Where the parts live outside the core
 

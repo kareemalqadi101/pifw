@@ -1,7 +1,8 @@
 # Contributing
 
-This is a graduation project, frozen at `v1.0.0` for assessment. Issues and suggestions are welcome; changes after the
-freeze go into a new version and never alter the frozen results.
+This is a graduation project. Its results were frozen at `v1.0.0`; every later change (1.1 speed and UI, 1.2 page
+guard, 1.3 review fixes) is a new version whose numbers are reported next to the frozen ones and never replace them.
+`python -m eval.reproduce all` must keep reproducing the published numbers. Issues and suggestions are welcome.
 
 ## Ground rules
 - **The core package `pifw/` stays standard-library only.** Heavy dependencies go behind optional extras and lazy imports.

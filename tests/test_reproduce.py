@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import sys
 
 from eval.reproduce import AGENT_RUNS, EXP, Reproducer, _numbers
 
@@ -47,3 +48,53 @@ def test_numbers_pairs_lists_by_position():
 def test_every_agent_reference_exists():
     missing = [ref for ref, _ in AGENT_RUNS if not (EXP / ref / "metrics.json").exists()]
     assert missing == []
+
+
+# --------------------------------------------------------------------------- pifw 1.3: failures the tool let pass
+def test_a_command_that_fails_is_a_problem_and_so_is_one_that_writes_nothing(tmp_path):
+    # exit code 1 is what a traceback and a failed --check return; it used to be accepted as "a verdict"
+    r = Reproducer(tmp_path / "out")
+    assert r.run([sys.executable, "-c", "raise RuntimeError('model file missing')"], "crash") == []
+    assert r.problems == ["crash: exit code 1"]
+    r.run([sys.executable, "-c", "import sys; sys.exit(1)"], "failed check")
+    r.run([sys.executable, "-c", "pass"], "fine")
+    assert r.problems == ["crash: exit code 1", "failed check: exit code 1"]
+    r.run([sys.executable, "-c", "pass"], "silent rerun", expect_output=True)
+    assert r.problems[-1] == "silent rerun: the command wrote no experiment folder, nothing was compared"
+
+
+def test_reference_runs_are_reproduced_with_extractor_v1(tmp_path):
+    r = Reproducer(tmp_path / "out")
+    r.run([sys.executable, "-c", "import os, sys; sys.exit(0 if os.environ.get('PIFW_LEGACY_EXTRACT') == '1' else 5)"], "env")
+    assert r.problems == []
+
+
+def test_nan_matches_only_nan_and_a_changed_shape_is_a_mismatch(tmp_path):
+    nan = float("nan")
+    r = Reproducer(tmp_path / "out")
+    r.compare(_write(tmp_path / "a.json", {"ci": [nan, nan], "v": 0.5}), _write(tmp_path / "b.json", {"ci": [nan, nan], "v": 0.5}), "same")
+    assert r.problems == [] and r.compared == 3
+    r.compare(_write(tmp_path / "c.json", {"a": nan, "b": 0.5}), _write(tmp_path / "d.json", {"a": 0.25, "b": nan}), "nan")
+    assert len(r.problems) == 2
+    r = Reproducer(tmp_path / "out")
+    r.compare(_write(tmp_path / "e.json", {"fpr": {"value": 0.1}}), _write(tmp_path / "f.json", {"fpr": 0.1}), "shape")
+    r.compare(_write(tmp_path / "g.json", {"fpr": 0.1}), _write(tmp_path / "h.json", {"fpr": [0.1]}), "shape2")
+    assert len(r.problems) == 2 and all("fpr" in p for p in r.problems)
+
+
+def test_a_rebuild_that_changes_the_frozen_manifest_is_reported_and_undone(tmp_path, monkeypatch):
+    import eval.reproduce as rp
+    monkeypatch.setattr(rp, "ROOT", tmp_path)
+    manifest = tmp_path / "manifest.json"
+    manifest.write_text('{"sha256": "frozen"}\n', encoding="utf-8")
+    r = Reproducer(tmp_path / "out")
+    monkeypatch.setattr(rp, "EXP", tmp_path / "experiments")
+    (tmp_path / "experiments").mkdir()
+    writer = tmp_path / "writer.py"          # stands in for a corpus build that rewrites its manifest
+    writer.write_text("import pathlib, sys; pathlib.Path(sys.argv[1]).write_bytes(sys.argv[2].encode())", encoding="utf-8")
+    frozen = manifest.read_bytes().decode()
+    r.rebuild([sys.executable, str(writer), str(manifest), frozen], "same", manifest)
+    assert r.problems == []
+    r.rebuild([sys.executable, str(writer), str(manifest), frozen.replace("frozen", "new")], "drift", manifest)
+    assert r.problems == ["drift: a rebuild no longer gives the frozen manifest.json"]
+    assert json.loads(manifest.read_text(encoding="utf-8")) == {"sha256": "frozen"}       # the frozen manifest is kept

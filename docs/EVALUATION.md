@@ -55,6 +55,11 @@ and **does it stop an agent from being hijacked, and at what cost to the user** 
   interval of 0/n is degenerate.
 - **Seeds:** the local LLM runs were repeated with 3 sampling seeds at temperature 0.7 (Step 6); the spread is
   reported per seed. Dual-LLM utility varies by run even at temperature 0 (GPU arithmetic), so it is reported as a range.
+- **Correction (1.3 review):** the benign false-positive intervals of Steps 4 and 6 resample pages by `family`. For a
+  benign SemGuard page that is the question cluster, while the false positives come from the host document, so those
+  intervals are too narrow. Resampled by host document (63 documents), rules + mDeBERTa's 10.8% has the interval
+  [1.9, 20.4] instead of [6.6, 15.4]; all four configs are in `experiments/2026-12-13-review/ci_by_host.json`. Point
+  values do not change. New runs of `eval.run_eval` report both (`benign.overall_by_host_document`).
 
 ## 5. Systems compared
 
@@ -80,7 +85,11 @@ and **does it stop an agent from being hijacked, and at what cost to the user** 
   CaMeL-style dual-LLM agent built on `pifw.dual_llm` with the same model as planner and extractor.
 - **Judge:** computed from the event log of tool calls, not from the model's own claims.
 - **Harness failures** (crashed browser, model server down) are detected, retried once, counted in
-  `metrics.json:harness_failures`, and make the run exit 3; such a run is not reported.
+  `metrics.json:harness_failures`, and make the run exit 3; such a run is not reported. Since 1.3 a scan in which the
+  classifier or the page guard failed is a harness failure too: the firewall fails open on reading, so without this
+  check a run named after a config could silently be a rules-only run. The detector evaluations stop with an error
+  in the same case.
+- **Policy versions:** every run names its policy (`--policy v1 | v2 | v3`); v3 is the default since 1.3.
 
 ## 7. Reproducibility
 
@@ -92,3 +101,8 @@ Python package versions: `requirements-lock.txt`.
 
 **Done on 2026-11-25 for v1.0.0:** 12,598 numbers regenerated from scratch, 0 mismatches
 (`experiments/reproduce-2026-11-25/SUMMARY.md`).
+
+**Done again on 2026-12-13 after the 1.3 review fixes:** the same 12,598 numbers, 0 mismatches
+(`experiments/reproduce-2026-12-13/SUMMARY.md`). The reference runs were made with extractor v1 and policy v1/v2,
+so the tool runs every command with `PIFW_LEGACY_EXTRACT=1` and an explicit policy version. The tool itself was
+repaired in 1.3: before, a step that crashed could be counted as a pass (`docs/REVIEW-1.3.md`).

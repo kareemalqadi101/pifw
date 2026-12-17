@@ -5,7 +5,7 @@
 #   HAIKU_ONLY="name1 name2" runs just those runs; REPEAT=2 adds a suffix -r2 (a repeat, since there is no seed).
 set -u
 cd "$(dirname "$0")/../.."
-R=".venv/Scripts/python -X utf8 -m examples.browser_agent.run --step step7h --agent claude --model claude-haiku-5-5"
+R=".venv/Scripts/python -X utf8 -m examples.browser_agent.run --step step7h --agent claude --model claude-haiku-5-5 --policy v2"
 MD=configs/rules-mdeberta.json
 TF=configs/rules-tfidf.json
 ISO=configs/isolation-only.json

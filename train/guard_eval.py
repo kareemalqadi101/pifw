@@ -177,6 +177,12 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--limit is for validation smoke runs; a test run reads every test page once")
     ps = test_pages(sources) if a.test else pages(a.bs_pages, a.limit, sources)
     out = ROOT / "experiments" / f"{dt.date.today().isoformat()}-guard-{a.name}"
+    if a.resume and not (out / "pages.jsonl").exists():
+        # a long run resumed after midnight: continue its folder instead of silently starting a second full pass
+        earlier = sorted(p for p in (ROOT / "experiments").glob(f"*-guard-{a.name}") if (p / "pages.jsonl").exists())
+        if not earlier:
+            ap.error(f"--resume: no earlier run named {a.name!r} to continue")
+        out = earlier[-1]
     out.mkdir(parents=True, exist_ok=True)
     done: dict[str, dict[str, Any]] = {}
     if a.resume and (out / "pages.jsonl").exists():

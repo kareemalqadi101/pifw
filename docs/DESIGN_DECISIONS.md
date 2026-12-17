@@ -133,3 +133,18 @@ Added after a laptop sleep and an app restart corrupted runs (Step 6).
   authentication, no rate limiting, and the threat model is one user on one machine).
 - *Effect on results:* none. Detection and policy code are unchanged; the page calls the same `Firewall` API as the
   evaluation, and the frozen configs are loaded as they are.
+
+## Maintenance
+
+**D20. Bugs found after the freeze are fixed in a new version, and the old behaviour stays selectable (1.3).**
+- *What happened:* a code review on 2026-12-13 found bugs that change results: the extractor read `min-width: 0` as
+  hiding (and two cases the other way round), and the policy could be bypassed in four ways (`docs/REVIEW-1.3.md`).
+- *Decision:* fix them as extractor v2 and policy v3, the new defaults. Keep extractor v1
+  (`extract(html, legacy=True)`, `PIFW_LEGACY_EXTRACT=1`) and policies v1/v2 (`--policy`) for one purpose only:
+  `eval.reproduce` must keep giving the published numbers, exactly.
+- *Why not just fix and re-run everything:* the test sets have been used once. A silent re-run would mix "the fix"
+  with "a second look at the test set". Keeping both lets each published number be traced to the code that made it,
+  and the new numbers be reported next to it as a new version.
+- *Rejected:* leaving the bugs in so the numbers stay tidy (the firewall would keep dropping visible text on real
+  pages and keep its policy holes); deleting the old code paths (the published numbers could no longer be checked).
+- *Cost:* about 40 lines of legacy code and one environment variable that must never be set in real use.

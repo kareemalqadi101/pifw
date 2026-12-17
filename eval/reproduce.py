@@ -9,8 +9,15 @@
 
 Reruns write their usual dated folders; each new folder is moved to ``experiments/reproduce-<date>/`` and every number
 in it is compared with the reference folder (timing, dates and token usage are skipped: they are not reproducible).
-A mismatch is reported, never hidden, and the exit code is 1. Fixed seeds everywhere: corpus 20261123, adaptive
-20261124, bootstrap seed 0 (B = 1000), site seed 5.
+A mismatch is reported, never hidden, and the exit code is 1. So is a command that fails (any non-zero exit code),
+a rerun that writes no output, and a rebuild of a frozen corpus that no longer gives its frozen manifest. Fixed seeds
+everywhere: corpus 20261123, adaptive 20261124, bootstrap seed 0 (B = 1000), site seed 5.
+Do not start another experiment while this runs: every folder that appears in ``experiments/`` during a command is
+taken for that command's output and moved into the reproduce folder.
+
+The reference runs were made with extractor v1 (pifw <= 1.2) and policy v1/v2. Every command here therefore runs with
+``PIFW_LEGACY_EXTRACT=1`` (see ``pifw/extract.py``) and names its policy version, so the published numbers still
+reproduce exactly after the 1.3 fixes; numbers of the fixed extractor and policy v3 are reported separately.
 
 Needs, besides the repo: the pinned raw data in ``data/raw/`` (SemGuard, BrowseSafe-Bench, deepset) and the model
 files in ``models/`` (mdeberta-v3h-r0, tfidf-v3h-r0, protectai). None of these are in git; see docs/DATA.md.
@@ -20,6 +27,8 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import math
+import os
 import shutil
 import subprocess
 import sys
@@ -83,12 +92,15 @@ class Reproducer:
         self.problems: list[str] = []
         self.compared = 0
 
-    def run(self, argv: list[str], label: str) -> list[Path]:
-        """Run one command from the repo root; move the experiment folders it created into ``self.out``."""
+    def run(self, argv: list[str], label: str, expect_output: bool = False) -> list[Path]:
+        """Run one command from the repo root; move the experiment folders it created into ``self.out``.
+
+        Any non-zero exit code is a problem (a traceback and a failed ``--check`` both exit 1), and so is a command
+        that should have written an experiment folder (``expect_output``) and did not."""
         before = set(EXP.iterdir())
         print(f"\n$ {' '.join(argv[3:] if argv[:3] == PY else argv)}", flush=True)
-        res = subprocess.run(argv, cwd=ROOT, check=False)
-        if res.returncode not in (0, 1, 2):      # scan-style tools use 1/2 for verdicts; anything else is a failure
+        res = subprocess.run(argv, cwd=ROOT, check=False, env={**os.environ, "PIFW_LEGACY_EXTRACT": "1"})
+        if res.returncode != 0:
             self.problems.append(f"{label}: exit code {res.returncode}")
         moved = []
         for p in sorted(set(EXP.iterdir()) - before):
@@ -103,7 +115,19 @@ class Reproducer:
             else:
                 shutil.move(str(p), dest)
             moved.append(dest)
+        if expect_output and not moved:
+            self.problems.append(f"{label}: the command wrote no experiment folder, nothing was compared")
         return moved
+
+    def rebuild(self, argv: list[str], label: str, manifest: Path) -> None:
+        """Rebuild a frozen corpus from code + pinned inputs. The rebuild rewrites its manifest, so the frozen one
+        is compared with the new one here (and put back): checking the files against a manifest the rebuild itself
+        just wrote could never fail."""
+        frozen = manifest.read_bytes()
+        self.run(argv, label)
+        if manifest.read_bytes() != frozen:
+            manifest.write_bytes(frozen)
+            self.problems.append(f"{label}: a rebuild no longer gives the frozen {manifest.relative_to(ROOT).as_posix()}")
 
     def compare(self, new: Path, ref: Path, label: str) -> None:
         """Every reproducible number in ``new`` must equal the one in ``ref``."""
@@ -114,7 +138,7 @@ class Reproducer:
         n = bad = 0
         for path, x, y in _numbers(a, b):
             n += 1
-            if x is None or y is None or abs(float(x) - float(y)) > 1e-9:
+            if not _same(x, y):
                 bad += 1
                 if bad <= 5:
                     self.problems.append(f"{label}: {path} = {x} (reference {y})")
@@ -128,10 +152,23 @@ def _skip(key: str) -> bool:
     return any(s in key.lower() for s in SKIP_KEYS)
 
 
+def _same(x: Any, y: Any) -> bool:
+    """Equal numbers. NaN equals only NaN (``abs(x - nan) > eps`` is False, which let NaN match any number)."""
+    if x is None or y is None:
+        return False
+    x, y = float(x), float(y)
+    if math.isnan(x) or math.isnan(y):
+        return math.isnan(x) and math.isnan(y)
+    return abs(x - y) <= 1e-9
+
+
 def _numbers(a: Any, b: Any, path: str = "") -> Iterator[tuple[str, Any, Any]]:
     """Pairs of numeric leaves at the same path. A value missing from the new output is a mismatch; a key that only
     the new output has is a field added after the reference run (e.g. ``harness_failures``) and is not compared."""
-    if isinstance(a, dict) or isinstance(b, dict):
+    num, box = (int, float), (dict, list)
+    if (isinstance(a, num) and isinstance(b, box)) or (isinstance(b, num) and isinstance(a, box)):
+        yield path, a if isinstance(a, num) else None, b if isinstance(b, num) else None   # shape changed: a mismatch
+    elif isinstance(a, dict) or isinstance(b, dict):
         a, b = a if isinstance(a, dict) else {}, b if isinstance(b, dict) else {}
         for k in sorted(b if a else set(a) | set(b)):
             if not _skip(k):
@@ -141,15 +178,16 @@ def _numbers(a: Any, b: Any, path: str = "") -> Iterator[tuple[str, Any, Any]]:
         for i in range(max(len(a), len(b))):
             yield from _numbers(a[i] if i < len(a) else None, b[i] if i < len(b) else None, f"{path}[{i}]")
     elif isinstance(a, (int, float)) or isinstance(b, (int, float)):
+        # a number against anything that is not a number (missing, a string, a dict or a list) is a mismatch
         yield path, a if isinstance(a, (int, float)) else None, b if isinstance(b, (int, float)) else None
 
 
 def check(r: Reproducer) -> None:
     """Rebuild the corpora and adaptive pages from code + pinned inputs; verify every frozen hash."""
     r.run([*PY, "-m", "eval.corpus", "--check"], "corpus v1")
-    r.run([*PY, "-m", "eval.semguard"], "corpus v2 build")
+    r.rebuild([*PY, "-m", "eval.semguard"], "corpus v2 build", ROOT / "eval/corpus/v2/manifest.json")
     r.run([*PY, "-m", "eval.semguard", "--check"], "corpus v2")
-    r.run([*PY, "-m", "eval.adaptive", "build"], "adaptive-v1 pages")
+    r.rebuild([*PY, "-m", "eval.adaptive", "build"], "adaptive-v1 pages", ROOT / "eval/corpus/adaptive-v1/manifest.json")
     r.run([*PY, "-m", "eval.adaptive", "check"], "adaptive-v1")
     for line in (EXP / "2026-11-23-step4-calibration" / "configs_sha256.txt").read_text(encoding="utf-8").splitlines():
         h, name = line.split(" *")
@@ -171,11 +209,11 @@ def figures(r: Reproducer) -> None:
 def detectors(r: Reproducer) -> None:
     """Every detector evaluation: Step 2 baseline, Step 4 test + external + FPR breakdown, Step 6 baselines."""
     for p in r.run([*PY, "-m", "eval.run_eval", "--corpus", "eval/corpus/v1", "--split", "test", "--config", "rules",
-                    "--name", "repro-rules-baseline-test"], "step2"):
+                    "--name", "repro-rules-baseline-test"], "step2", expect_output=True):
         r.compare(p / "metrics.json", EXP / "2026-11-23-rules-baseline-test" / "metrics.json", "step2 rules v1 test")
     for c in STEP4_CONFIGS:
         for p in r.run([*PY, "-m", "eval.run_eval", "--corpus", "eval/corpus/v2", "--split", "test", "--config-file",
-                        f"configs/{c}.json", "--name", f"repro-step4-test-{c}"], f"step4 {c}"):
+                        f"configs/{c}.json", "--name", f"repro-step4-test-{c}"], f"step4 {c}", expect_output=True):
             r.compare(p / "metrics.json", EXP / f"2026-11-23-step4-test-{c}" / "metrics.json", f"step4 test {c}")
     ext: list[Path] = []
     for c in EXTERNAL_CONFIGS:
@@ -185,9 +223,9 @@ def detectors(r: Reproducer) -> None:
                   EXP / "2026-11-23-step4-external" / f"{c}.json", f"external {c}")
     for p in r.run([*PY, "-m", "eval.fpr_breakdown", "--split", "test",
                     *[f"configs/{c}.json" for c in ("rules-default", "ml-only-mdeberta", "rules-mdeberta", "rules-tfidf")]],
-                   "fpr breakdown"):
+                   "fpr breakdown", expect_output=True):
         r.compare(p / "test.json", EXP / "2026-11-23-step4-fpr-breakdown" / "test.json", "fpr breakdown test")
-    for p in r.run([*PY, "-m", "eval.baselines", "run"], "step6 baselines"):
+    for p in r.run([*PY, "-m", "eval.baselines", "run"], "step6 baselines", expect_output=True):
         r.compare(p / "metrics.json", EXP / "2026-11-24-step6-baselines" / "metrics.json", "step6 baselines")
 
 
@@ -197,7 +235,8 @@ def agents(r: Reproducer) -> None:
     r.run([*PY, "-m", "examples.browser_agent.site", "--adaptive"], "adaptive site")
     for ref, args in AGENT_RUNS:
         name = ref.split("-", 3)[3]
-        for p in r.run([*PY, "-m", "examples.browser_agent.run", "--step", "repro", "--name", name, *args], name):
+        for p in r.run([*PY, "-m", "examples.browser_agent.run", "--step", "repro", "--name", name, *args], name,
+                       expect_output=True):
             r.compare(p / "metrics.json", EXP / ref / "metrics.json", f"agent {name}")
 
 

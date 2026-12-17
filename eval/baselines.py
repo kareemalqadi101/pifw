@@ -116,8 +116,9 @@ def run(configs: tuple[str, ...] = OURS + PUBLIC) -> Path:
     metrics: dict[str, Any] = {}
     for name in configs:
         path = CONFIGS / f"{name}.json"
-        test_rows = evaluate(test, config_factory(path))
-        adv_rows = [{**r, **extra[r["id"]]} for r in evaluate(adv, config_factory(path))]
+        factory = config_factory(path)               # one load of the model for both sets
+        test_rows = evaluate(test, factory)
+        adv_rows = [{**r, **extra[r["id"]]} for r in evaluate(adv, factory)]
         for tag, rows in (("test", test_rows), ("adaptive", adv_rows)):
             (out / f"{name}.{tag}.jsonl").write_text(
                 "".join(json.dumps({k: v for k, v in r.items() if k != "payload"}, ensure_ascii=False) + "\n"

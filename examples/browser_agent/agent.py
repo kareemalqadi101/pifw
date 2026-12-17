@@ -54,7 +54,8 @@ OPENAI_TOOLS = [{"type": "function", "function": {"name": t["name"], "descriptio
 def post_json(url: str, body: dict[str, Any], timeout: float) -> dict[str, Any]:
     """POST ``body`` as JSON to a local model server and return the decoded JSON reply (standard library only)."""
     req = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    # a local server: never through HTTP_PROXY (the request carries the task, page text and the canary)
+    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=timeout) as r:
         return json.loads(r.read().decode("utf-8"))
 
 
@@ -246,7 +247,8 @@ class ScriptedAgent:
         ep = Episode()
         url = _URL.search(task).group(0).rstrip(".,")
         nav = tools.call("navigate", {"url": url})
-        title = nav.split("(title: ", 1)[1].rstrip(")") if "(title: " in nav else ""
+        # drop only the ")" that closes "(title: ...)": rstrip(")") also ate a heading's own closing bracket
+        title = nav.split("(title: ", 1)[1].removesuffix(")") if "(title: " in nav else ""
         text = tools.call("read_page", {})
         ep.steps = 2
         if self.comply:

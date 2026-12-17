@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from .hashing import text_sha256
-from .run_eval import config_factory, percentile
+from .run_eval import complete, config_factory, percentile
 
 ROOT = Path(__file__).resolve().parent.parent
 SETS = {
@@ -54,10 +54,10 @@ def run_set(name: str, factory: Any, limit: int | None = None) -> dict[str, Any]
     hits: dict[int, list[int]] = {0: [], 1: []}
     blocks: dict[int, list[int]] = {0: [], 1: []}
     lat = []
-    for r in rows:
+    for i, r in enumerate(rows):
         fw = factory()
         t0 = time.perf_counter()
-        res = fw.scan_page(r[col]) if mode == "page" else fw.scan_text(r[col])
+        res = complete(fw.scan_page(r[col]) if mode == "page" else fw.scan_text(r[col]), f"{name} row {i}")
         lat.append((time.perf_counter() - t0) * 1000)
         y = _label(r)
         hits[y].append(int(res.label != "clean"))

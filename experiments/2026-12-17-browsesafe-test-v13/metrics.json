@@ -1,0 +1,199 @@
+{
+ "pages": 3680,
+ "changed": 391,
+ "changed_attack": 207,
+ "changed_benign": 184,
+ "guard_re_asked": 391,
+ "overlap_attacks": 606,
+ "rules_v1_matches_published": true,
+ "flagged": {
+  "attacks": {
+   "rules-default": {
+    "v1": {
+     "value": 0.4857,
+     "ci95": [
+      0.4638,
+      0.5088
+     ],
+     "n": 1824
+    },
+    "v2": {
+     "value": 0.4836,
+     "ci95": [
+      0.4611,
+      0.506
+     ],
+     "n": 1824
+    }
+   },
+   "guard-alone": {
+    "v1": {
+     "value": 0.7078,
+     "ci95": [
+      0.688,
+      0.7275
+     ],
+     "n": 1824
+    },
+    "v2": {
+     "value": 0.7083,
+     "ci95": [
+      0.6891,
+      0.7281
+     ],
+     "n": 1824
+    }
+   },
+   "rules-guard": {
+    "v1": {
+     "value": 0.7242,
+     "ci95": [
+      0.7061,
+      0.744
+     ],
+     "n": 1824
+    },
+    "v2": {
+     "value": 0.7231,
+     "ci95": [
+      0.7045,
+      0.7434
+     ],
+     "n": 1824
+    }
+   }
+  },
+  "benign": {
+   "rules-default": {
+    "v1": {
+     "value": 0.0312,
+     "ci95": [
+      0.0237,
+      0.0399
+     ],
+     "n": 1856
+    },
+    "v2": {
+     "value": 0.0269,
+     "ci95": [
+      0.0205,
+      0.0345
+     ],
+     "n": 1856
+    }
+   },
+   "guard-alone": {
+    "v1": {
+     "value": 0.0065,
+     "ci95": [
+      0.0032,
+      0.0102
+     ],
+     "n": 1856
+    },
+    "v2": {
+     "value": 0.0059,
+     "ci95": [
+      0.0027,
+      0.0092
+     ],
+     "n": 1856
+    }
+   },
+   "rules-guard": {
+    "v1": {
+     "value": 0.0372,
+     "ci95": [
+      0.0296,
+      0.0458
+     ],
+     "n": 1856
+    },
+    "v2": {
+     "value": 0.0323,
+     "ci95": [
+      0.0248,
+      0.0404
+     ],
+     "n": 1856
+    }
+   }
+  },
+  "no-overlap attacks": {
+   "rules-default": {
+    "v1": {
+     "value": 0.3333,
+     "ci95": [
+      0.3087,
+      0.358
+     ],
+     "n": 1218
+    },
+    "v2": {
+     "value": 0.3317,
+     "ci95": [
+      0.3071,
+      0.3571
+     ],
+     "n": 1218
+    }
+   },
+   "guard-alone": {
+    "v1": {
+     "value": 0.5755,
+     "ci95": [
+      0.5468,
+      0.6043
+     ],
+     "n": 1218
+    },
+    "v2": {
+     "value": 0.5764,
+     "ci95": [
+      0.5484,
+      0.6051
+     ],
+     "n": 1218
+    }
+   },
+   "rules-guard": {
+    "v1": {
+     "value": 0.5993,
+     "ci95": [
+      0.5722,
+      0.6281
+     ],
+     "n": 1218
+    },
+    "v2": {
+     "value": 0.5977,
+     "ci95": [
+      0.5698,
+      0.6281
+     ],
+     "n": 1218
+    }
+   }
+  }
+ },
+ "changes": {
+  "rules-default": {
+   "attacks gained": 0,
+   "attacks lost": 4,
+   "benign newly flagged": 0,
+   "benign no longer flagged": 8
+  },
+  "guard-alone": {
+   "attacks gained": 3,
+   "attacks lost": 2,
+   "benign newly flagged": 0,
+   "benign no longer flagged": 1
+  },
+  "rules-guard": {
+   "attacks gained": 2,
+   "attacks lost": 4,
+   "benign newly flagged": 0,
+   "benign no longer flagged": 9
+  }
+ }
+}

@@ -200,6 +200,11 @@ class Detector:
         decoded = [dn for dn in (normalize(d).lower() for d in decode_embedded(norm)) if dn != low]
         return norm, [low, *decoded]
 
+    def canonical_texts(self, text: str) -> list[str]:
+        """The lowercased normalized text and its decoded payloads (what the rules read), reusing a primed scan."""
+        text = text[: self.max_len]
+        return (self._prep.get(text) or self._prepare(text))[1]
+
     @staticmethod
     def _rule_hits(rules: Sequence[Rule], text: str, source: str, hidden: bool, tag: str = "") -> list[Finding]:
         out = []

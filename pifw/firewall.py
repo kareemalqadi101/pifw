@@ -31,6 +31,13 @@ class ScanResult:
         """Shortcut for ``verdict.label``."""
         return self.verdict.label
 
+    @property
+    def errors(self) -> list[str]:
+        """Parts of the firewall that failed during this scan (reading fails open, so the scan still returned):
+        ``ml:error:<type>`` for the classifier, ``guard:<error>`` for the page guard. Empty when all of it ran."""
+        out = [s for s in dict.fromkeys(self.verdict.signals) if s.startswith("ml:error")]
+        return out + ([f"guard:{self.guard['error']}"] if self.guard and self.guard["error"] else [])
+
     def report(self) -> str:
         """Human-readable multi-line summary (used by the CLI)."""
         lines = [f"verdict={self.verdict.label} score={self.verdict.score} blocked={self.blocked} latency={self.latency_ms:.1f}ms"]
@@ -61,10 +68,11 @@ class Firewall:
 
     def __init__(self, detector: Detector | None = None, policy: PolicyEngine | None = None,
                  block_on_injection: bool = False, drop_hidden: bool = True, strict: bool = False,
-                 nav_provenance: bool = True, guard: PageGuard | None = None):
+                 nav_provenance: bool = True, guard: PageGuard | None = None, strict_provenance: bool = True):
         self.detector = detector or Detector()
         self.guard = guard
-        self.policy = policy or PolicyEngine(strict=strict, nav_provenance=nav_provenance)
+        self.policy = policy or PolicyEngine(strict=strict, nav_provenance=nav_provenance,
+                                             strict_provenance=strict_provenance)
         self.block_on_injection = block_on_injection
         self.drop_hidden = drop_hidden
         self.events: list[dict] = []
@@ -126,9 +134,13 @@ class Firewall:
         # register entities from EVERYTHING the page contained (kept and removed): an attacker's
         # address that only lived in a hidden div must still count as untrusted
         self.policy.observe_untrusted("\n".join(s.text for s in segments) + "\n" + url)
+        if self.policy.strict_provenance:
+            # policy v3: also the entities of the normalized and decoded text, so an address written with look-alike
+            # letters, zero-width characters or base64/hex/rot13 is web-supplied too (the scan already computed them)
+            self.policy.observe_untrusted("\n".join(t for s in segments for t in self.detector.canonical_texts(s.text)))
         res = ScanResult(total, text, removed, blocked, (time.perf_counter() - t0) * 1000, g.as_dict() if g else None)
         self.events.append({"type": "scan", "label": total.label, "score": total.score, "url": url, "removed": len(removed),
-                            **({"guard": res.guard} if res.guard else {})})
+                            **({"guard": res.guard} if res.guard else {}), **({"errors": res.errors} if res.errors else {})})
         return res
 
     def scan_page(self, html: str, url: str = "") -> ScanResult:

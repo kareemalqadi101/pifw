@@ -33,15 +33,38 @@ All numbers have 95% cluster-bootstrap CIs in the linked reports. Test sets were
 | Real local LLM (Qwen3.5-4B) | never hijacked, even undefended, so no LLM attack-success reduction is measurable; utility 93.3% on benign tasks with the firewall | `results/RESULTS.md` §3 |
 | Latency per page | rules 2.8 ms (CPU), rules + TF-IDF 4.1 ms (CPU), rules + mDeBERTa ~25 ms (GPU) | Step 4 analysis §6 |
 
+## Version 1.3: review fixes (2026-12-13)
+
+A full code review found bugs that affect results; they are fixed as a new version, and the numbers above are kept
+reproducible with the old behaviour. Details, measurements and what is still open: [docs/REVIEW-1.3.md](docs/REVIEW-1.3.md).
+
+- **Extractor v2.** v1 read `min-width: 0` (and a few similar declarations) as hiding and dropped visible text: 391 of
+  the 3,680 BrowseSafe test pages extract differently now. No corpus page does. On BrowseSafe dev (validation) the fix
+  leaves attack detection unchanged and lowers false positives (rules + mDeBERTa 3.8% → 0%). The BrowseSafe test
+  numbers in the table above were measured with v1. **Re-measured with v2 (2026-12-17, second use of the test set):**
+  rules + mDeBERTa 47.1% detected at **1.0%** FPR (was 47.8% / 1.9%); rules + guard 72.3% / 3.2% (was 72.4% / 3.7%);
+  guard alone unchanged. `experiments/2026-12-17-browsesafe-test-v13/ANALYSIS.md`.
+- **Policy v3.** Four ways around policy v2 are closed (a trusted name next to an attacker's address, the user's mail
+  provider counted as trusted, links written without `http://` or with `file:` / `javascript:`, and addresses hidden
+  by encoding). On the validation site v3 gives the same outcome as v2 on every task.
+- **Correction:** the interval of the 10.8% corpus false-positive rate is [1.9, 20.4] when host documents are
+  resampled, not [6.6, 15.4].
+- **Run time:** the page guard stops generating once it has answered "clean" (clean pages take about half the time,
+  same verdicts on all 1,248 validation pages), and the agent model and the guard share one server (the validation
+  agent runs take 22 minutes instead of 210).
+- **Published numbers:** `python -m eval.reproduce all` still gives all 12,598 of them exactly (2026-12-13). It runs
+  with `PIFW_LEGACY_EXTRACT=1` and names the policy version of each run; never set that variable in real use.
+
 ## Documentation
 
 | document | contents |
 |---|---|
+| [docs/REVIEW-1.3.md](docs/REVIEW-1.3.md) | the 1.3 code review: findings, fixes, corrections, measurements, open decisions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, read and act paths, the policy table |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | assets, attacker capabilities, out of scope, security properties |
-| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 19 decisions with the alternatives rejected and the evidence (D19: the live-scan page) |
+| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 20 decisions with the alternatives rejected and the evidence (D19: the live-scan page; D20: fixes after the freeze) |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | data, splits, metrics, statistics, agents, reproducibility |
-| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | 19 limitations and 10 future-work items |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | 27 limitations (20–27 from the 1.3 review) and 10 future-work items |
 | [results/RESULTS.md](results/RESULTS.md) | Step 6 results: baselines, adaptive attacks, agents, policy v2 |
 | [docs/DATA.md](docs/DATA.md) | every dataset, model and binary, with licence and pinned version |
 | [docs/DEMO.md](docs/DEMO.md) / [docs/DEFENSE.md](docs/DEFENSE.md) | five-minute demo (+ live-scan page); slide outline and 16 examiner questions |
@@ -112,11 +135,11 @@ python -m venv .venv
 pip install -e ".[dev]"
 python -m pytest -q                    # = make test (about 30 s)
 python -m pytest -q -m "not slow"      # = make test-quick (about 5 s, skips 4 corpus-rebuild / SDK tests)
-python -m pytest -q --cov=pifw --cov-report=term-missing   # = make cov
+python -m pytest -q --cov=pifw --cov=eval --cov=train --cov-report=term-missing   # = make cov
 ruff check pifw tests eval train examples   # = make lint
 ```
 
-(`make` is optional. The Makefile targets are the three commands above.)
+(`make` is optional. The Makefile targets are the four commands above.)
 
 ```python
 from pifw import Firewall
@@ -166,13 +189,15 @@ See `experiments/2026-12-02-guard-guard-v2-TEST/ANALYSIS.md`.
 
 On validation the guard added no false alarms of its own.
 
-**In the agent loop, on the validation site only** (`experiments/2026-12-04-guard-val-agents/ANALYSIS.md`):
+**In the agent loop, on the validation site only** (`experiments/2026-12-04-guard-val-agents/ANALYSIS.md`, repeated
+on one server in `experiments/2026-12-13-guard-val-agents-1server/ANALYSIS.md`):
 - **Hijacked scripted agent:** attack success falls from 73.8% to **0%** with rules + guard, the same as with rules + mDeBERTa.
   The policy already stops every attack on this site, so the guard's extra detections add no measurable gain there.
-- **Benign utility:** unchanged.
+- **Benign utility:** unchanged (100% for the scripted and the Qwen tool-use agents).
 - **Cost:** on attack pages the user's own summary email now always needs confirmation, so attack-task utility falls
   from 14.3% to 0%. With a confirmation prompt it is 100%.
-- **Hardware:** running the agent model and the guard as two servers on one 8 GB laptop GPU slowed both about 20×.
+- **Hardware:** two servers (agent model and guard) do not fit one 8 GB laptop GPU and slowed both about 20×. Since
+  1.3 one server serves both (below), and the eleven runs take 22 minutes instead of 210.
 
 The combined firewall has not yet been run on the test sets. `rules-guard` is the recommended guard config: adding mDeBERTa added only false alarms, and it
 flags 54% of pages that carry a harmless encoded value.
@@ -191,9 +216,17 @@ How the guard is combined with the rest of the firewall:
   the lines it names are removed. It never clears what the detectors flagged.
 - **It fails open on reading.** If the server is down, scanning continues without the guard and the verdict carries a
   `guard-unavailable` signal.
-- **It is slow.** It takes about 1 s per short page and 4 s for a typical BrowseSafe page (p95 16 s) on the laptop
-  GPU. Use it where a few seconds per page is acceptable.
+- **It is slow.** On the laptop GPU a short clean page takes about 0.4 s and a short flagged page about 1 s; a
+  typical BrowseSafe page takes 2–3 s (p95 about 17 s). Since 1.3 the client stops the reply once it has read a
+  `clean` verdict, which halves the time of clean pages without changing a verdict. Use the guard where a second or
+  more per page is acceptable.
 - **Configuration:** `PIFW_GUARD_URL` overrides the server address in the config.
+- **One server for an agent model and the guard:** start the server as above, switch the adapter off by default, and
+  let the guard switch it on for its own requests:
+  ```bash
+  curl -X POST -H "Content-Type: application/json" -d '[{"id": 0, "scale": 0}]' http://127.0.0.1:8081/lora-adapters
+  export PIFW_GUARD_LORA=0        # PowerShell: $env:PIFW_GUARD_LORA = "0"
+  ```
 
 ## CLI
 
@@ -280,7 +313,7 @@ the development laptop has no Docker. Treat them as a starting point.
 
 ```
 docker compose up --build        # then open http://localhost:8080
-docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.1.0 pifw scan /in/page.html
+docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.3.0 pifw scan /in/page.html
 ```
 
 ## Reproduce

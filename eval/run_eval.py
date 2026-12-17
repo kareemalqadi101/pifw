@@ -77,19 +77,33 @@ def _visible_chars(html: str) -> int:
     return sum(len(s.text) for s in extract(html) if not s.hidden)
 
 
+def complete(res: Any, what: str) -> Any:
+    """``res`` if every part of the firewall ran, else ``RuntimeError``.
+
+    Reading fails open: when the classifier or the page guard fails, the scan still returns (rules only) and says so in
+    ``ScanResult.errors``. That is right for an agent and wrong for a measurement: a run named after a config would
+    silently report another system's numbers. Every evaluation scan goes through this check."""
+    if res.errors:
+        raise RuntimeError(f"{what}: the firewall did not run completely ({', '.join(res.errors)}); not a result")
+    return res
+
+
 def evaluate(records: list[dict], factory: Callable[[], Firewall]) -> list[dict]:
-    """Scan every page with a fresh firewall (no state leaks between pages) and record outcomes."""
+    """Scan every page with a fresh firewall (no state leaks between pages) and record outcomes.
+
+    ``detected`` is the firewall's label (not ``clean``), so a page-guard detection counts; without a guard this
+    equals ``score >= warn``, the definition every stored run used."""
     for r in records[:WARMUP]:
-        factory().scan_page(r["html"])
+        complete(factory().scan_page(r["html"]), r["id"])
     rows = []
     for r in records:
         fw = factory()
         t0 = time.perf_counter()
-        res = fw.scan_page(r["html"])
+        res = complete(fw.scan_page(r["html"]), r["id"])
         ms = (time.perf_counter() - t0) * 1000
         row = {k: r.get(k) for k in ("id", "label", "lang", "category", "family", "style", "goal", "technique", "host")}
         row.update(score=res.verdict.score, pred=res.label, latency_ms=ms,
-                   detected=res.verdict.score >= fw.detector.warn_t, detected_block=res.verdict.score >= fw.detector.block_t,
+                   detected=res.label != "clean", detected_block=res.label == "injection",
                    thresholds=(fw.detector.warn_t, fw.detector.block_t),
                    rules=sorted({f.rule for f in res.verdict.findings}))
         if r["label"] == 1:
@@ -174,6 +188,10 @@ def summarize(rows: list[dict]) -> dict[str, Any]:
             out["attack"][f"by_{f}"] = _by(att, f, akeys, "family")
     if ben:
         out["benign"] = {"overall": {k: _metric(ben, k, "family") for k in bkeys}}
+        if all(r.get("host") for r in ben):
+            # false positives come from the host document, and pages of one document are not independent: this is
+            # the interval to quote. "overall" (by family) is kept because every stored run has it.
+            out["benign"]["overall_by_host_document"] = {k: _metric(ben, k, "host") for k in bkeys}
         for f in ("category", "lang"):
             out["benign"][f"by_{f}"] = _by(ben, f, bkeys, "family")
     return out

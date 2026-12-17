@@ -1,5 +1,15 @@
 # Agent runs with the LLM page guard (v1.2), validation site only
 
+> **Correction, 2026-12-13.** Two things in this analysis are superseded by
+> `experiments/2026-12-13-guard-val-agents-1server/ANALYSIS.md`:
+> - **Scripted benign utility is 100%, not 93.3%.** The two benign tasks that fail in every scripted run below
+>   (`benign-06`, `benign-10`) failed because of a bug in the scripted agent: it cut the closing bracket off their
+>   headings. No other number here changes.
+> - **The run-time problem is solved.** The same eleven runs take 22 minutes on one shared server (210 minutes here),
+>   with the same outcomes.
+>
+> The text below is left as it was written.
+
 **Date:** 2026-12-04 to 2026-12-05 (overnight).
 **Script:** `examples/browser_agent/run_guard_val.sh`.
 **Numbers:** `summary.py` → `summary.json`. Each run folder holds `config.json`, `episodes.jsonl`, `events.jsonl` and `metrics.json`.

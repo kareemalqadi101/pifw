@@ -63,8 +63,10 @@ def main(argv: list[str] | None = None) -> int:
     model_dir = ROOT / "models" / cfg["name"]
     model_dir.mkdir(parents=True, exist_ok=True)
     path = model_dir / "tfidf.json.gz"
-    with gzip.open(path, "wt", encoding="utf-8") as f:
-        json.dump(export(vec, clf), f)
+    # mtime=0: gzip otherwise stores the write time, so an identical retrain would get a different file hash and
+    # the model_sha256 pinned in configs/rules-tfidf.json could never confirm it
+    with gzip.GzipFile(path, "wb", mtime=0) as gz:
+        gz.write(json.dumps(export(vec, clf)).encode("utf-8"))
 
     # evaluate the *exported* stdlib model: that is what pifw would run
     model = TfidfClassifier(path)

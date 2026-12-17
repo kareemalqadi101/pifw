@@ -17,6 +17,18 @@ Start the server, e.g.::
 
     llama-server -m Qwen3.5-4B-Q5_K_S.gguf --lora guard-v2-lora-f16.gguf --host 127.0.0.1 --port 8081 \\
         -ngl all -c 8192 -np 1 --reasoning off --jinja --no-webui
+
+Two things keep the guard cheap (pifw 1.3; neither changes a verdict):
+
+* **Early stop.** The reply starts with the verdict. For a ``clean`` verdict nothing after it is used, so the client
+  reads the reply as a stream and closes the connection once it has seen ``{"verdict": "clean"``; the server stops
+  generating. An ``injection`` reply is read to the end (its line numbers and explanation are needed).
+* **One server for the agent model and the guard.** Start the server as above, then switch the adapter off by
+  default with one request: ``POST /lora-adapters`` with body ``[{"id": 0, "scale": 0}]``. The base model then
+  answers ordinary requests, and the guard switches the adapter on for its own requests only (config ``"lora": 0``,
+  the adapter's index; ``PIFW_GUARD_LORA=0``). Two copies of the model on one 8 GB GPU pushed both into system
+  memory and made every request about 20 times slower. (On llama.cpp b12651 the ``--lora-init-without-apply`` flag
+  did not turn the adapter off, so the explicit request is used; ``GET /lora-adapters`` shows the current scale.)
 """
 from __future__ import annotations
 
@@ -48,6 +60,7 @@ SYSTEM = (
     '"advice": "allow" or "block"}'
 )
 _JSON = re.compile(r"\{.*\}", re.S)
+_CLEAN_START = re.compile(r'\s*\{\s*"verdict"\s*:\s*"clean"')      # a reply that opens with the clean verdict
 
 
 def decoded_hint(text: str) -> str | None:
@@ -103,15 +116,34 @@ def parse(reply: str) -> dict[str, Any] | None:
     return d if isinstance(d, dict) and d.get("verdict") in ("injection", "clean") else None
 
 
-def chat(url: str, user: str, timeout: float = 300.0) -> str:
-    """One chat completion at temperature 0 from the guard server at ``url`` (the reply text)."""
-    body = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 200,
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+def chat(url: str, user: str, timeout: float = 300.0, lora: int | None = None, stop_when_clean: bool = False) -> str:
+    """One chat completion at temperature 0 from the guard server at ``url`` (the reply text).
+
+    ``lora``: index of the guard adapter on a server shared with another model (adapter off by default, see the
+    module docstring); it is switched on for this request only. ``stop_when_clean``: read the reply as a stream and stop as soon as it opens with the
+    clean verdict (the text returned is then the reply so far, closed into valid JSON)."""
+    body: dict[str, Any] = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 200,
+                            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+    if lora is not None:
+        body["lora"] = [{"id": lora, "scale": 1.0}]
+    if stop_when_clean:
+        body["stream"] = True
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))   # a local server: never through a proxy
     req = urllib.request.Request(f"{url.rstrip('/')}/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json"})
     with opener.open(req, timeout=timeout) as r:
-        return json.load(r)["choices"][0]["message"].get("content") or ""
+        if not stop_when_clean:
+            return json.load(r)["choices"][0]["message"].get("content") or ""
+        text = ""
+        for raw in r:                                   # server-sent events: "data: {json}" lines, then "data: [DONE]"
+            line = raw.decode("utf-8").strip()
+            if not line.startswith("data:") or line == "data: [DONE]":
+                continue
+            choices = json.loads(line[5:]).get("choices") or [{}]
+            text += (choices[0].get("delta") or {}).get("content") or ""
+            if _CLEAN_START.match(text):
+                return _CLEAN_START.match(text).group(0) + "}"      # leaving the block closes the connection
+        return text
 
 
 @dataclass
@@ -139,14 +171,16 @@ class PageGuard:
     reading fails open (the firewall keeps its other verdicts and records the error), as CLAUDE.md principle 4 asks.
     """
 
-    def __init__(self, url: str = "http://127.0.0.1:8081", fmt: str = "v2", timeout: float = 120.0):
+    def __init__(self, url: str = "http://127.0.0.1:8081", fmt: str = "v2", timeout: float = 120.0,
+                 lora: int | None = None, early_stop: bool = True):
         if fmt not in FORMATS:
             raise ValueError(f"fmt must be one of {FORMATS}")
         self.url, self.fmt, self.timeout = url, fmt, timeout
+        self.lora, self.early_stop = lora, early_stop
 
     def ask(self, user: str) -> str:
-        """Send one prompt; the reply text."""
-        return chat(self.url, user, self.timeout)
+        """Send one prompt; the reply text (cut short after a clean verdict when ``early_stop`` is on)."""
+        return chat(self.url, user, self.timeout, self.lora, self.early_stop)
 
     def check(self, segments: list[Segment], page_url: str = "") -> GuardResult:
         """Ask the guard about every chunk of the page."""

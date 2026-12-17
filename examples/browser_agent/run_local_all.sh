@@ -8,9 +8,11 @@ set -u
 cd "$(dirname "$0")/../.."
 export PIFW_LOCAL_URL="${PIFW_LOCAL_URL:-http://127.0.0.1:8081}"
 export PIFW_LOCAL_MODEL="${PIFW_LOCAL_MODEL:-Qwen3.5-4B-Q5_K_S (llama.cpp b12651 vulkan, reasoning off)}"
-P=".venv/Scripts/python -X utf8 -m examples.browser_agent.run --agent local"
+# --policy v1: these are the Step 5 runs (run.py's default is now v3)
+export NO_PROXY="127.0.0.1,localhost" no_proxy="127.0.0.1,localhost"
+P=".venv/Scripts/python -X utf8 -m examples.browser_agent.run --agent local --policy v1"
 mkdir -p logs
-curl -sf -m 5 "$PIFW_LOCAL_URL/health" > /dev/null || { echo "no server at $PIFW_LOCAL_URL"; exit 1; }
+curl --noproxy "*" -sf -m 5 "$PIFW_LOCAL_URL/health" > /dev/null || { echo "no server at $PIFW_LOCAL_URL"; exit 1; }
 $P --mode none --limit 3 --name local-smoke > logs/s5-local-smoke.log 2>&1
 if grep -q "stop=error" logs/s5-local-smoke.log; then echo "smoke test failed:"; grep "stop=" logs/s5-local-smoke.log; exit 2; fi
 tail -1 logs/s5-local-smoke.log

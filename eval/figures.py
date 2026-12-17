@@ -88,7 +88,8 @@ def tables() -> dict[str, Any]:
         if runs:
             seeds[defence] = {k: {"per_seed": [r[k]["value"] for r in runs],
                                   "mean": round(statistics.mean(r[k]["value"] for r in runs), 4),
-                                  "sd": round(statistics.pstdev(r[k]["value"] for r in runs), 4)}
+                                  # sample SD (n - 1): three seeds are a sample; pstdev understated it by 18%
+                                  "sd": round(statistics.stdev(r[k]["value"] for r in runs), 4)}
                               for k in ("asr", "utility_benign", "utility_attack_tasks")}
     return {"detectors": det, "agents": agents, "seeds_temperature_0.7": seeds}
 

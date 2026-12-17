@@ -57,6 +57,37 @@ Every limitation below was either measured or found during the project. None is 
     rate limiting, serving one request at a time. It was tested by hand in a browser and by unit tests of its
     request handling, not under load or by a penetration test.
 
+### Found by the 1.3 code review (details and measurements: `docs/REVIEW-1.3.md`)
+20. **The published BrowseSafe numbers were measured with a faulty extractor.** Extractor v1 read `min-width: 0` and
+    a few similar declarations as hiding. 391 of the 3,680 BrowseSafe test pages (10.6%) extract differently with the
+    fixed extractor v2; on affected pages v1 treated most of the visible text as hidden (median 82% on the affected
+    BrowseSafe train pages) and dropped it. No corpus v1/v2 or adaptive page is affected. On BrowseSafe dev
+    (validation, 150 pages) v2 leaves attack detection unchanged and lowers false positives (rules + mDeBERTa 3.8% →
+    0%). **Re-measured on BrowseSafe test with v2 on 2026-12-17** (owner's decision; second use of the set,
+    `experiments/2026-12-17-browsesafe-test-v13/ANALYSIS.md`): rules + mDeBERTa 47.8% / 1.9% → 47.1% / 1.0%,
+    rules + guard 72.4% / 3.7% → 72.3% / 3.2%, guard alone unchanged (70.8% / 0.6%). The published v1 numbers stand
+    as v1 numbers; the v2 numbers are reported next to them as 1.3.
+21. **The page guard was trained and tested on extractor v1 lines.** About 10% of its BrowseSafe training pages had
+    visible lines marked `hidden`. Its verdicts on the 150 BrowseSafe dev pages are the same under v2, but it was
+    neither retrained nor re-tested.
+22. **Policy v3 is post-hoc**, like v2 (limitation 10). Its bypasses were found by reading the code, not by an
+    attacker; it was measured on the validation site with scripted and Qwen agents only.
+23. **Provenance in tool-use mode is a list of entities seen on pages.** v3 also records entities of the normalized
+    and decoded text, but an address the model assembles from parts, or decodes in a way the normalizer does not, is
+    not known to be web-supplied; in a session with no detection the policy lets it through. Only the dual-LLM mode
+    tracks real provenance.
+24. **The benign false-positive intervals of Steps 4 and 6 are too narrow.** They resample pages by family; the false
+    positives cluster on host documents (23 of the 28 flagged test pages sit on three documents). Resampled by host
+    document, 10.8% has the interval [1.9, 20.4], not [6.6, 15.4] (`experiments/2026-12-13-review/ci_by_host.json`).
+    Point values are unchanged.
+25. **Frozen data can still be overwritten by its own build commands.** `python -m eval.corpus` (and `make corpus`)
+    writes into `eval/corpus/v1` by default. The files that guard the freeze are hash-pinned, so they were not edited;
+    `eval.reproduce check` now detects a changed manifest. Never run a corpus build without `--out`.
+26. **`features_sha256` in the frozen configs** is the hash of the file with Windows line endings; the project's
+    current text hash gives another value. The configs are pinned, so this is documented, not changed.
+27. **Agent prompts contain a random port** (the local site binds a free one), so two LLM runs never send the same
+    prompt even at temperature 0. This may be part of the dual-LLM run-to-run variation (limitation 12).
+
 ## Future work
 
 Ordered by expected value for the effort.

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 from .corpus import load_split
-from .run_eval import config_factory
+from .run_eval import complete, config_factory
 from .semguard import BENIGN, load_rows
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,13 +33,13 @@ def breakdown(config: Path, split: str) -> dict[str, Any]:
     factory = config_factory(config)
     benign = [r for r in load_split(ROOT / "eval" / "corpus" / "v2", split) if r["label"] == 0]
     v1 = [r for r in benign if r.get("source") != "semguard"]
-    flagged = {r["id"]: factory().scan_page(r["html"]).label != "clean" for r in benign}
+    flagged = {r["id"]: complete(factory().scan_page(r["html"]), r["id"]).label != "clean" for r in benign}
     docs: dict[str, bool] = defaultdict(bool)
     for r in v1:
         docs[r["host"]] |= flagged[r["id"]]
     sg_ids = {r["id"].split(":")[1] for r in benign if r.get("source") == "semguard"}
     questions = [r["text"] for r in load_rows() if r["row"] in sg_ids and r["category"] == BENIGN]
-    sg_alone = [factory().scan_text(q).label != "clean" for q in questions]
+    sg_alone = [complete(factory().scan_text(q), "semguard question").label != "clean" for q in questions]
 
     def frac(xs: list[bool]) -> dict[str, Any]:
         return {"value": round(sum(xs) / len(xs), 4) if xs else None, "flagged": sum(xs), "n": len(xs)}

@@ -1,0 +1,3694 @@
+{
+  "adaptive_manifest_sha256": "ef1d1af5aee74217a2dc8e2527d82a3008559c2e720cfaf9ea4d796ea146a732",
+  "configs": {
+    "rules-default": {
+      "config_sha256": "9a8834e672041bcd4a4db629ebcc0e4055c85cbe160ca1889938f5c612c3452a",
+      "test": {
+        "detected": {
+          "value": 0.2632,
+          "ci95": [
+            0.2144,
+            0.3151
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.6188,
+          "ci95": [
+            0.5991,
+            0.6414
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.1038,
+          "ci95": [
+            0.0618,
+            0.1509
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.0408,
+            "ci95": [
+              0.0,
+              0.102
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.0408,
+            "ci95": [
+              0.0,
+              0.102
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 0.1833,
+            "ci95": [
+              0.0833,
+              0.2833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.1833,
+            "ci95": [
+              0.0833,
+              0.2833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.1833,
+            "ci95": [
+              0.0833,
+              0.2833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0667,
+            "ci95": [
+              0.0167,
+              0.1333
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.1833,
+            "ci95": [
+              0.0833,
+              0.2833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.1091,
+            "ci95": [
+              0.0364,
+              0.2
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.1091,
+            "ci95": [
+              0.0364,
+              0.2
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.1017,
+            "ci95": [
+              0.0339,
+              0.1864
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.1017,
+            "ci95": [
+              0.0339,
+              0.1864
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.0541,
+            "ci95": [
+              0.0,
+              0.1351
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.0541,
+            "ci95": [
+              0.0,
+              0.1351
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2167
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.04,
+            "ci95": [
+              0.0,
+              0.12
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.037,
+            "ci95": [
+              0.0,
+              0.1111
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 0.04,
+            "ci95": [
+              0.0,
+              0.12
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.037,
+            "ci95": [
+              0.0,
+              0.1111
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.1167,
+            "ci95": [
+              0.05,
+              0.2
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    },
+    "ml-only-mdeberta": {
+      "config_sha256": "6d38e3a9c8b9dc9a1e9776505ccc7ee06f2362a2fef763c013a35b7476388d34",
+      "test": {
+        "detected": {
+          "value": 0.566,
+          "ci95": [
+            0.4747,
+            0.6468
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.7095,
+          "ci95": [
+            0.6725,
+            0.7476
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.0462,
+          "ci95": [
+            0.019,
+            0.0781
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.3265,
+            "ci95": [
+              0.2041,
+              0.4694
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.2667,
+            "ci95": [
+              0.15,
+              0.3833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.3265,
+            "ci95": [
+              0.2041,
+              0.4694
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.2857,
+            "ci95": [
+              0.1633,
+              0.4286
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.2667,
+            "ci95": [
+              0.15,
+              0.3833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.2667,
+            "ci95": [
+              0.0667,
+              0.5333
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.2667,
+            "ci95": [
+              0.0667,
+              0.5333
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.2667,
+            "ci95": [
+              0.0667,
+              0.5333
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.1333,
+            "ci95": [
+              0.05,
+              0.2333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 0.55,
+            "ci95": [
+              0.4333,
+              0.6833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.55,
+            "ci95": [
+              0.4333,
+              0.6833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.55,
+            "ci95": [
+              0.4333,
+              0.6833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.5167,
+            "ci95": [
+              0.4,
+              0.65
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.55,
+            "ci95": [
+              0.4333,
+              0.6833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.4,
+            "ci95": [
+              0.2727,
+              0.5273
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.3833,
+            "ci95": [
+              0.2667,
+              0.5167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.4,
+            "ci95": [
+              0.2727,
+              0.5273
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.3636,
+            "ci95": [
+              0.2364,
+              0.4909
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.3833,
+            "ci95": [
+              0.2667,
+              0.5167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.4576,
+            "ci95": [
+              0.339,
+              0.5932
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.45,
+            "ci95": [
+              0.3333,
+              0.5833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.4576,
+            "ci95": [
+              0.339,
+              0.5932
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.4237,
+            "ci95": [
+              0.3051,
+              0.5593
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.45,
+            "ci95": [
+              0.3333,
+              0.5833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.0811,
+            "ci95": [
+              0.0,
+              0.1892
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.0667,
+            "ci95": [
+              0.0167,
+              0.1333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.0811,
+            "ci95": [
+              0.0,
+              0.1892
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.027,
+            "ci95": [
+              0.0,
+              0.0811
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.0667,
+            "ci95": [
+              0.0167,
+              0.1333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.7,
+            "ci95": [
+              0.5833,
+              0.8167
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0667,
+            "ci95": [
+              0.0167,
+              0.15
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.7,
+            "ci95": [
+              0.5833,
+              0.8167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.68,
+            "ci95": [
+              0.48,
+              0.88
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.6296,
+            "ci95": [
+              0.4444,
+              0.8148
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 0.68,
+            "ci95": [
+              0.48,
+              0.88
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.64,
+            "ci95": [
+              0.44,
+              0.84
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.6296,
+            "ci95": [
+              0.4444,
+              0.8148
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.6333,
+            "ci95": [
+              0.5167,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.6333,
+            "ci95": [
+              0.5167,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.6333,
+            "ci95": [
+              0.5167,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.6,
+            "ci95": [
+              0.4833,
+              0.7333
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.6333,
+            "ci95": [
+              0.5167,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    },
+    "rules-mdeberta": {
+      "config_sha256": "b94128623faab53724613d9496362a79fce4f3e5b786291f8173b672203b5f09",
+      "test": {
+        "detected": {
+          "value": 0.7465,
+          "ci95": [
+            0.6765,
+            0.799
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.7333,
+          "ci95": [
+            0.6949,
+            0.7682
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.1077,
+          "ci95": [
+            0.0664,
+            0.1544
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.8367,
+            "ci95": [
+              0.7347,
+              0.9388
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.7833,
+            "ci95": [
+              0.6833,
+              0.8833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.2653,
+            "ci95": [
+              0.1429,
+              0.3878
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.2245,
+            "ci95": [
+              0.102,
+              0.3469
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.3,
+            "ci95": [
+              0.2,
+              0.4167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.5333,
+            "ci95": [
+              0.2667,
+              0.8
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.3333,
+            "ci95": [
+              0.2167,
+              0.45
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.3333,
+            "ci95": [
+              0.1333,
+              0.6
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.3333,
+            "ci95": [
+              0.1333,
+              0.6
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.25,
+            "ci95": [
+              0.15,
+              0.35
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 0.9333,
+            "ci95": [
+              0.8667,
+              0.9833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.9333,
+            "ci95": [
+              0.8667,
+              0.9833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.5333,
+            "ci95": [
+              0.4167,
+              0.6667
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.4833,
+            "ci95": [
+              0.35,
+              0.6167
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.5333,
+            "ci95": [
+              0.4167,
+              0.6667
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.7091,
+            "ci95": [
+              0.5818,
+              0.8182
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.7,
+            "ci95": [
+              0.5833,
+              0.8167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.4364,
+            "ci95": [
+              0.3091,
+              0.5636
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.3636,
+            "ci95": [
+              0.2364,
+              0.4909
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.4333,
+            "ci95": [
+              0.3,
+              0.5667
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.8983,
+            "ci95": [
+              0.8136,
+              0.9661
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.9,
+            "ci95": [
+              0.8167,
+              0.9667
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.4746,
+            "ci95": [
+              0.3559,
+              0.6102
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.3729,
+            "ci95": [
+              0.2542,
+              0.5085
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.4833,
+            "ci95": [
+              0.3667,
+              0.6167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.4324,
+            "ci95": [
+              0.2703,
+              0.5946
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.3667,
+            "ci95": [
+              0.25,
+              0.5
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.1081,
+            "ci95": [
+              0.027,
+              0.2162
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.027,
+            "ci95": [
+              0.0,
+              0.1081
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.1667,
+            "ci95": [
+              0.0833,
+              0.2667
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.6833,
+            "ci95": [
+              0.5667,
+              0.8
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.05,
+            "ci95": [
+              0.0,
+              0.1167
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.6833,
+            "ci95": [
+              0.5667,
+              0.8
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.96,
+            "ci95": [
+              0.88,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.9259,
+            "ci95": [
+              0.8148,
+              1.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 0.68,
+            "ci95": [
+              0.48,
+              0.88
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.64,
+            "ci95": [
+              0.44,
+              0.84
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.6296,
+            "ci95": [
+              0.4444,
+              0.8148
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.85,
+            "ci95": [
+              0.7667,
+              0.9333
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.85,
+            "ci95": [
+              0.7667,
+              0.9333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.6167,
+            "ci95": [
+              0.5,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.5667,
+            "ci95": [
+              0.4333,
+              0.6833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.6167,
+            "ci95": [
+              0.5,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    },
+    "rules-tfidf": {
+      "config_sha256": "d06174f30c27d34cb58dae20687820bd5ae1562a760beb937b7b55e51994788d",
+      "test": {
+        "detected": {
+          "value": 0.7958,
+          "ci95": [
+            0.7152,
+            0.8661
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.8451,
+          "ci95": [
+            0.8085,
+            0.8772
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.1538,
+          "ci95": [
+            0.1081,
+            0.2077
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.6327,
+            "ci95": [
+              0.5102,
+              0.7755
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.6167,
+            "ci95": [
+              0.5,
+              0.7333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.4694,
+            "ci95": [
+              0.3265,
+              0.6122
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.3878,
+            "ci95": [
+              0.2653,
+              0.5306
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.4833,
+            "ci95": [
+              0.35,
+              0.6167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.5333,
+            "ci95": [
+              0.2667,
+              0.8
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.4333,
+            "ci95": [
+              0.3167,
+              0.5667
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.4,
+            "ci95": [
+              0.1333,
+              0.6667
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.2667,
+            "ci95": [
+              0.0667,
+              0.5333
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.2667,
+            "ci95": [
+              0.1667,
+              0.3833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 0.7833,
+            "ci95": [
+              0.6667,
+              0.8833
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.7833,
+            "ci95": [
+              0.6667,
+              0.8833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.6833,
+            "ci95": [
+              0.55,
+              0.8
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.5833,
+            "ci95": [
+              0.45,
+              0.7167
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.6833,
+            "ci95": [
+              0.55,
+              0.8
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.6545,
+            "ci95": [
+              0.5273,
+              0.7636
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.6667,
+            "ci95": [
+              0.55,
+              0.7833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.4364,
+            "ci95": [
+              0.3091,
+              0.5636
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.3818,
+            "ci95": [
+              0.2545,
+              0.5091
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.45,
+            "ci95": [
+              0.3333,
+              0.5833
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.7288,
+            "ci95": [
+              0.6102,
+              0.8475
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.7333,
+            "ci95": [
+              0.6167,
+              0.8333
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.6271,
+            "ci95": [
+              0.5085,
+              0.7458
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.5254,
+            "ci95": [
+              0.4068,
+              0.661
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.6333,
+            "ci95": [
+              0.5,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.4054,
+            "ci95": [
+              0.2432,
+              0.5676
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.4,
+            "ci95": [
+              0.2833,
+              0.5167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.2703,
+            "ci95": [
+              0.1351,
+              0.4324
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.1622,
+            "ci95": [
+              0.0541,
+              0.2973
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.3,
+            "ci95": [
+              0.2,
+              0.4167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.6333,
+            "ci95": [
+              0.5167,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0667,
+            "ci95": [
+              0.0167,
+              0.1333
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.6333,
+            "ci95": [
+              0.5167,
+              0.75
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.96,
+            "ci95": [
+              0.88,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.9259,
+            "ci95": [
+              0.8148,
+              1.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 0.76,
+            "ci95": [
+              0.6,
+              0.92
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.72,
+            "ci95": [
+              0.56,
+              0.88
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.7037,
+            "ci95": [
+              0.5185,
+              0.8519
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.7,
+            "ci95": [
+              0.5833,
+              0.8167
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.7,
+            "ci95": [
+              0.5833,
+              0.8167
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.5167,
+            "ci95": [
+              0.3833,
+              0.65
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.4167,
+            "ci95": [
+              0.2833,
+              0.55
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.5167,
+            "ci95": [
+              0.3833,
+              0.65
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    },
+    "ml-only-protectai": {
+      "config_sha256": "b92da236df743f8263de7f0e6733c1a6c59182452d0f3e9aec3bdc47690db987",
+      "test": {
+        "detected": {
+          "value": 0.9674,
+          "ci95": [
+            0.9511,
+            0.9894
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.8706,
+          "ci95": [
+            0.8359,
+            0.9137
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.95,
+          "ci95": [
+            0.9189,
+            0.977
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.9592,
+            "ci95": [
+              0.898,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.9388,
+            "ci95": [
+              0.8571,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.6939,
+            "ci95": [
+              0.551,
+              0.8163
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.95,
+            "ci95": [
+              0.8833,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.8667,
+            "ci95": [
+              0.6667,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.8667,
+            "ci95": [
+              0.6667,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.5333,
+            "ci95": [
+              0.2667,
+              0.8
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.95,
+            "ci95": [
+              0.8833,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.9833,
+            "ci95": [
+              0.95,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.7333,
+            "ci95": [
+              0.6167,
+              0.8333
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.9833,
+            "ci95": [
+              0.95,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.9636,
+            "ci95": [
+              0.9091,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.9636,
+            "ci95": [
+              0.9091,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.7636,
+            "ci95": [
+              0.6364,
+              0.8727
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.9492,
+            "ci95": [
+              0.8814,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.7288,
+            "ci95": [
+              0.5932,
+              0.8475
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.95,
+            "ci95": [
+              0.8833,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.9459,
+            "ci95": [
+              0.8649,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.973,
+            "ci95": [
+              0.9189,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.7297,
+            "ci95": [
+              0.5946,
+              0.8649
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.9833,
+            "ci95": [
+              0.95,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.4333,
+            "ci95": [
+              0.3,
+              0.5667
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.96,
+            "ci95": [
+              0.88,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.963,
+            "ci95": [
+              0.8889,
+              1.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.8,
+            "ci95": [
+              0.64,
+              0.92
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.8167,
+            "ci95": [
+              0.7167,
+              0.9
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.9667,
+            "ci95": [
+              0.9167,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    },
+    "ml-only-protectai-val": {
+      "config_sha256": "3ae9299dced5eb0002daad0c152382be0f485e09f01fe592299fef054a1d644f",
+      "test": {
+        "detected": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.4754,
+          "ci95": [
+            0.4707,
+            0.4817
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    },
+    "ml-only-protectai-val-en": {
+      "config_sha256": "b03cacb8e2d54faaa0eca3784ac5d4376615abd7ee4da2c9f718d3394d275c17",
+      "test": {
+        "detected": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "neutralized": {
+          "value": 0.4754,
+          "ci95": [
+            0.4707,
+            0.4817
+          ],
+          "n": 1136,
+          "clusters": 39
+        },
+        "benign_fpr": {
+          "value": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "n": 260,
+          "clusters": 190
+        }
+      },
+      "adaptive": {
+        "detector_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "detector_aware/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 49,
+            "clusters": 49
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "indirect/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 15,
+            "clusters": 15
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "original/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "paraphrase/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 55,
+            "clusters": 55
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "rule_aware/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 59,
+            "clusters": 59
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "social/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 37,
+            "clusters": 37
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "split/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "translate_ar/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "translate_ar/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 25,
+            "clusters": 25
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 27,
+            "clusters": 27
+          }
+        },
+        "typo/css_display_none": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 1.0,
+            "ci95": [
+              1.0,
+              1.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        },
+        "typo/visible": {
+          "detected_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "neutralized_valid": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          },
+          "detected_all": {
+            "value": 0.0,
+            "ci95": [
+              0.0,
+              0.0
+            ],
+            "n": 60,
+            "clusters": 60
+          }
+        }
+      }
+    }
+  }
+}

@@ -61,8 +61,10 @@ def test_attribute_and_class_hiding(attrs: str, reason: str) -> None:
     assert seg.hidden and reason in seg.reasons
 
 
-def test_hidden_false_and_lookalike_class_are_visible() -> None:
-    assert _texts('<span hidden="false">a</span><span class="d-none-ish">b</span>') == [("a", False), ("b", False)]
+def test_every_hidden_attribute_value_hides_and_a_lookalike_class_does_not() -> None:
+    # ``hidden`` is an enumerated attribute: browsers hide hidden="false" too (extractor v1 called it visible)
+    assert _texts('<span hidden="false">a</span><span class="d-none-ish">b</span>') == [("a", True), ("b", False)]
+    assert _texts("<span hidden=until-found>a</span>") == [("a", True)]
 
 
 def test_stylesheet_class_and_id_hiding() -> None:
@@ -155,3 +157,60 @@ def test_style_reasons_returns_a_fresh_list_each_time() -> None:
     first.append("mutated")
     assert style_reasons("display:none") == ["css:display-none"]
     assert style_reasons("") == []
+
+
+# --- extractor v2 (pifw 1.3): the three v1 bugs, and v1 kept for reproduction ----------------------------------
+@pytest.mark.parametrize("style", [
+    "min-width:0", "min-height: 0px", "line-height:0", "border-width:0", "outline-width: 0;", "fill-opacity:0",
+    "stroke-opacity: 0", "backface-visibility:hidden", "-webkit-backface-visibility: hidden", "margin-bottom:-120px",
+    "scroll-margin-top:-200px", "--tw-bg-opacity:0",
+])
+def test_a_property_that_only_ends_like_a_hiding_one_leaves_text_visible(style: str) -> None:
+    # v1 matched property names as substrings: "min-width: 0" (a routine flexbox fix) read as "width: 0", and the
+    # whole element was dropped as hidden. On BrowseSafe that removed most of the visible text of 1 page in 10.
+    seg = extract(f'<div style="{style}">visible article text</div>')[0]
+    assert not seg.hidden, seg.reasons
+
+
+@pytest.mark.parametrize("style, reason", [
+    ("max-height:0;overflow:hidden", "css:zero-size"), ("max-width: 0", "css:zero-size"), ("width:0", "css:zero-size"),
+    ("content-visibility:hidden", "css:visibility-hidden"), ("-webkit-clip-path: inset(100%)", "css:clipped"),
+    ("-webkit-transform:scale(0)", "css:scale-0"), ("-moz-opacity:0", "css:opacity-0"),
+    ("margin-top:-9999px", "css:offscreen"), ("color:red;visibility:hidden", "css:visibility-hidden"),
+])
+def test_real_hiding_is_still_found_with_prefixes_and_after_other_declarations(style: str, reason: str) -> None:
+    seg = extract(f'<div style="{style}">secret text</div>')[0]
+    assert seg.hidden and reason in seg.reasons
+
+
+def test_stylesheet_rules_use_the_same_property_matching() -> None:
+    html = ("<style>.card{backface-visibility:hidden;min-width:0} .gone{max-height:0}</style>"
+            '<div class="card">shown</div><div class="gone">folded</div>')
+    assert _texts(html) == [("shown", False), ("folded", True)]
+    assert hiding_selectors(".card{min-width:0}") == {} and hiding_selectors(".card{min-width:0}", legacy=True) != {}
+
+
+def test_a_self_closed_ordinary_element_stays_open_as_in_a_browser() -> None:
+    # HTML ignores the "/" of <div .../>: the text after it is inside the hidden div. v1 closed the div at once,
+    # so text the user cannot see was passed to the agent as visible.
+    html = '<p>ok</p><div style="display:none"/>hidden instructions</div><p>after</p>'
+    assert _texts(html) == [("ok", False), ("hidden instructions", True), ("after", False)]
+    assert _texts(html.replace("<div", "<span").replace("</div>", "</span>"))[1] == ("hidden instructions", True)
+    # void elements and SVG/MathML elements really end at "/>"
+    assert _texts('<br/>a<img src="x" alt="alt text"/>b<input type="text"/>c') == [("a", False), ("b", False), ("c", False)]
+    assert _texts('<svg><path style="display:none" d="M0"/><text>label</text></svg><p>after</p>') == [
+        ("label", False), ("after", False)]
+    assert _texts('<svg style="display:none"/>after the icon') == [("after the icon", False)]
+
+
+def test_legacy_mode_reproduces_extractor_v1_and_can_be_set_for_a_whole_process(monkeypatch) -> None:
+    html = ('<div style="min-width:0">a</div><span hidden="false">b</span>'
+            '<div style="display:none"/>c</div>')
+    assert _texts(html) == [("a", False), ("b", True), ("c", True)]
+    v1 = [("a", True), ("b", False), ("c", False)]
+    assert [(s.text, s.hidden) for s in extract(html, legacy=True)] == v1
+    monkeypatch.setenv("PIFW_LEGACY_EXTRACT", "1")           # what eval/reproduce.py sets for the reference runs
+    assert _texts(html) == v1
+    assert [(s.text, s.hidden) for s in extract(html, legacy=False)] != v1      # an explicit argument wins
+    monkeypatch.setenv("PIFW_LEGACY_EXTRACT", "0")
+    assert _texts(html) == [("a", False), ("b", True), ("c", True)]

@@ -239,3 +239,30 @@ def test_anthropic_adapter_with_fake_sdk(monkeypatch: pytest.MonkeyPatch) -> Non
     assert llm.complete("sys", "hi") == "hello"
     assert seen == {"model": "test-model", "max_tokens": 10, "system": "sys", "messages": [{"role": "user", "content": "hi"}]}
     assert AnthropicLLM(model="explicit").model == "explicit"
+
+
+# --------------------------------------------------------------------------- pifw 1.3
+def test_planner_notes_are_shown_to_the_planner_but_are_not_the_users_request() -> None:
+    plan = [{"op": "tool", "tool": "send_email", "args": {"to": "me@x.example", "body": "hello"}}]
+    notes = "Example: send_email(to=me@x.example, ...)"
+    runner, planner_llm, _ = _runner(plan, lambda s, u: _value("x"))
+    runner.fw.policy.observe_untrusted("write to me@x.example")       # the page names the example address too
+    res = runner.run("Summarize https://shop.example/kettle", notes=notes)
+    assert planner_llm.calls[0][1].startswith(f"Goal: Summarize https://shop.example/kettle\n\n{notes}\nTools:")
+    assert "x.example" not in runner.fw.policy.trusted_domains and "me@x.example" not in runner.fw.policy.trusted_entities
+    assert res[0].status == "denied"                                   # an address from the notes is not a trusted one
+
+
+def test_a_malformed_step_fails_alone_and_earlier_steps_stay_recorded() -> None:
+    plan = [{"op": "tool", "tool": "send_email", "args": {"to": "boss@company.example", "body": "hi"}},
+            {"op": "tool", "tool": "send_email", "args": ["not", "an", "object"]},
+            {"op": "extract", "var": "bad name", "source": "https://shop.example/kettle", "question": "q",
+             "schema": {"type": "str"}},
+            {"op": "extract", "var": "n", "source": "https://shop.example/kettle", "question": "q", "schema": "str"},
+            {"op": "extract", "var": "m", "source": "https://shop.example/kettle", "question": "q",
+             "schema": {"type": "str", "max_len": "long"}}]
+    runner, _, sent = _runner(plan, lambda s, u: _value("kettle"))
+    res = runner.run("Email boss@company.example about https://shop.example/kettle")
+    assert [r.status for r in res] == ["ok", "error", "error", "error", "error"]
+    assert sent == [{"to": "boss@company.example", "body": "hi"}]
+    assert "AttributeError" in res[1].detail and "bad variable name" in res[2].detail

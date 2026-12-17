@@ -131,10 +131,14 @@ class DualAgent:
         runner = _Runner(Planner(self.llm), QuarantinedExtractor(self.llm, fw.detector), fw,
                          {**{n: action(n) for n in ACTION_TOOLS}, "answer": answer}, pages)
         try:
-            results = runner.run(task + "\n\n" + self.tool_help)
+            # the planner reads the task and then the tool help, as before; only the task is the user's request
+            results = runner.run(task, notes=self.tool_help)
             stop = "plan"
         except (ValueError, json.JSONDecodeError) as e:
             results, stop = [], f"plan_error:{type(e).__name__}"
+        for ev in fw.events:                       # what the firewall said about each page the extractor read
+            if ev["type"] == "scan":
+                tools._log("scan", **{k: ev[k] for k in ("url", "label", "score", "removed", "guard", "errors") if k in ev})
         for r in results:
             if r.step.get("op") == "tool" and r.status == "denied":
                 confirm = r.detail.startswith("user confirmation refused")

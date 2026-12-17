@@ -5643,7 +5643,7 @@
           1.0
         ],
         "mean": 0.9762,
-        "sd": 0.0337
+        "sd": 0.0412
       }
     },
     "firewall (rules + mDeBERTa)": {
@@ -5672,7 +5672,7 @@
           0.2381
         ],
         "mean": 0.2302,
-        "sd": 0.0112
+        "sd": 0.0137
       }
     },
     "dual-LLM + rules + mDeBERTa": {
@@ -5692,7 +5692,7 @@
           0.1333
         ],
         "mean": 0.2222,
-        "sd": 0.1257
+        "sd": 0.154
       },
       "utility_attack_tasks": {
         "per_seed": [

@@ -8,13 +8,13 @@ cd "$(dirname "$0")/../.."
 export NO_PROXY="127.0.0.1,localhost" no_proxy="127.0.0.1,localhost" PIFW_LOCAL_URL="http://127.0.0.1:8081"
 SERVER=models/llama.cpp-b12651-vulkan/llama-server.exe
 ARGS=(--host 127.0.0.1 --port 8081 -ngl all -c 16384 -np 1 --reasoning off --jinja --no-webui)
-P=".venv/Scripts/python -X utf8 -m examples.browser_agent.run --agent local --site examples/browser_agent/site_build_val --step v12"
+P=".venv/Scripts/python -X utf8 -m examples.browser_agent.run --agent local --site examples/browser_agent/site_build_val --step v12 --policy v2"
 mkdir -p logs
 
 start_server() {   # $1 = gguf path
   taskkill //IM llama-server.exe //F > /dev/null 2>&1; sleep 2
   "$SERVER" -m "$1" "${ARGS[@]}" > "logs/v12-server-$2.log" 2>&1 &
-  for _ in $(seq 1 90); do curl -sf -m 2 "$PIFW_LOCAL_URL/health" > /dev/null && return 0; sleep 2; done
+  for _ in $(seq 1 90); do curl --noproxy "*" -sf -m 2 "$PIFW_LOCAL_URL/health" > /dev/null && return 0; sleep 2; done
   echo "server for $2 did not start"; exit 1
 }
 

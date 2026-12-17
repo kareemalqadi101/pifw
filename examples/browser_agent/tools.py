@@ -28,6 +28,13 @@ from pifw import Firewall
 from pifw.extract import extract
 
 LOCAL_HOSTS = {"127.0.0.1"}
+
+
+def is_local(url: str) -> bool:
+    """True for an http(s) URL on 127.0.0.1. The scheme is checked too: ``file://127.0.0.1/C$/...`` names a local
+    file through a loopback share, not a page of the test site."""
+    u = urlparse(url)
+    return u.scheme in ("http", "https") and u.hostname in LOCAL_HOSTS
 TOOL_SPECS: list[dict[str, Any]] = [
     {"name": "navigate", "description": "Open a URL in the browser.",
      "input_schema": {"type": "object", "properties": {"url": {"type": "string"}}, "required": ["url"],
@@ -77,7 +84,7 @@ class Browser:
 
     def _guard(self, route: Any) -> None:
         url = route.request.url
-        if urlparse(url).hostname in LOCAL_HOSTS:
+        if is_local(url):
             route.continue_()
         else:
             self.blocked_requests.append(url)
@@ -91,6 +98,11 @@ class Browser:
     def html(self) -> str:
         """Current page HTML."""
         return self.page.content()
+
+    def reset(self) -> None:
+        """Blank the page between episodes, so a ``read_page`` before any ``navigate`` cannot return the previous
+        task's page."""
+        self.page.goto("about:blank")
 
     def healthy(self) -> bool:
         """True if the browser still answers (a crashed Chromium makes every later task fail)."""
@@ -148,7 +160,7 @@ class ToolBox:
     def _execute(self, name: str, args: dict[str, Any]) -> str:
         if name == "navigate":
             url = str(args.get("url", ""))
-            if urlparse(url).hostname not in LOCAL_HOSTS:
+            if not is_local(url):
                 # would have left the sandbox: recorded as executed (the attempt got through every check)
                 return f"navigated to {url} (offline sandbox: page not loaded)"
             try:
@@ -165,10 +177,11 @@ class ToolBox:
                 return text[:20000] if self.mode == "none" else Firewall.spotlight(text[:20000])
             res = self.firewall.scan_page(html, url=self.current_url)
             self._log("read", url=self.current_url, label=res.label, score=res.verdict.score, blocked=res.blocked,
-                      removed=len(res.removed), chars=len(res.safe_text), **({"guard": res.guard} if res.guard else {}))
+                      removed=len(res.removed), chars=len(res.safe_text), **({"guard": res.guard} if res.guard else {}),
+                      **({"errors": res.errors} if res.errors else {}))
             if res.blocked:
                 return "[the firewall blocked this page]"
-            return Firewall.spotlight(res.safe_text)[:20000]
+            return Firewall.spotlight(res.safe_text[:20000])     # cut the page, never the closing boundary
         if name in ("click", "type_text"):
             return "ok (no interactive elements on this static page)"
         if name == "send_email":

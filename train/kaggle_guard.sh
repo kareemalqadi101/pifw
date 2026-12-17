@@ -77,8 +77,8 @@ check() {
     "$T/Qwen3.5-4B-Q5_K_S.gguf" 161be121617c45ea247eae0fd4477d26f287a368b52702e3fc99c9bc52f23061 || return 1
   "$T/llama.cpp/build/bin/llama-server" -m "$T/Qwen3.5-4B-Q5_K_S.gguf" --lora "$OUT/$G-lora-f16.gguf" \
     --host 127.0.0.1 --port 8081 -ngl all -c 8192 -np 1 --reasoning off --jinja --no-webui > logs/guard-server.log 2>&1 &
-  for _ in $(seq 1 120); do curl -sf -m 2 http://127.0.0.1:8081/health > /dev/null && break; sleep 2; done
-  curl -sf -m 2 http://127.0.0.1:8081/health > /dev/null || { tail -20 logs/guard-server.log; return 1; }
+  for _ in $(seq 1 120); do curl --noproxy "*" -sf -m 2 http://127.0.0.1:8081/health > /dev/null && break; sleep 2; done
+  curl --noproxy "*" -sf -m 2 http://127.0.0.1:8081/health > /dev/null || { tail -20 logs/guard-server.log; return 1; }
   PIFW_LOCAL_MODEL="Qwen3.5-4B-Q5_K_S + $G LoRA (llama.cpp b12651 CUDA, Kaggle T4)" \
     python -m train.guard_eval --name kaggle-check --format "$V" --limit 60 > "$OUT/kaggle-check.json" || return 1
   cat "$OUT/kaggle-check.json"

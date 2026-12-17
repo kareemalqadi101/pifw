@@ -240,12 +240,64 @@ either firewall (the 6 pages only the guard catches have hex/base64 or no destin
 here. Undefended 73.8% = 18 payload-driven + 13 host-page-only tasks (the judge counts any foreign email/off-site link).
 Pages flagged: rules+guard 42/42 attack (guard 41) vs 36/42, benign 0/30 both. Cost: attack-task utility 14.3% -> 0%
 for scripted, scripted-task and Qwen (sticky taint -> the user's own email = confirm), 100% if confirmed everywhere;
-benign utility unchanged (93.3% scripted, 100% Qwen, dual 50% / 100% if confirmed). Dual mode: identical per task for
+benign utility unchanged (93.3% scripted [CORRECTED 2026-12-13: 100%, the 93.3% was a scripted-agent bug], 100% Qwen,
+dual 50% / 100% if confirmed). Dual mode: identical per task for
 both detectors (provenance confirm decides). Qwen ASR 0% even undefended. Reproduced v1.2 val local-none and dual-p12
 on 72/72 tasks; guard verdicts identical across runs. SPEED NOT MEASURED: both servers slowed ~20x after ~3 min (guard
 72.7 -> 2.3 tok/s, agent 5.6 vs 65.9 single-server; likely GPU memory paged to RAM at 7.45/8 GB, unproven); only the
 first run's guard latency is clean (873 / 1,070 ms p50/p95). Two servers on the 8 GB laptop GPU are not practical.
 Not done: one test run of rules-guard (offline: stored guard test verdicts OR re-scored rules; detected/FPR only).
+REVIEW + pifw 1.3.0 (2026-12-13, owner asked: review, fix, reduce run time; uncommitted until the owner asks). Full
+record: docs/REVIEW-1.3.md. Published numbers are SAFE: `eval.reproduce all` = 12,598 numbers, 0 problems
+(experiments/reproduce-2026-12-13/SUMMARY.md); it runs with PIFW_LEGACY_EXTRACT=1 and explicit --policy.
+Fixes that change behaviour (old behaviour kept ONLY for reproduction, D20):
+- Extractor v2 (default): v1 matched CSS property names as substrings (`min-width: 0`, `line-height: 0`,
+  `backface-visibility: hidden` read as hiding -> visible text DROPPED), took hidden="false" as visible, and closed
+  `<div .../>` (hidden text passed as visible). 0 corpus/adaptive/site pages change; BrowseSafe train 1,094/11,039,
+  TEST 391/3,680 change (median 82% of visible text was dropped on affected pages). v1 = extract(html, legacy=True)
+  or env PIFW_LEGACY_EXTRACT=1 (never in real use).
+- Policy v3 (default; `PolicyEngine(strict_provenance=True)`, run.py `--policy v1|v2|v3`, table POLICIES): closes 4
+  bypasses of v2 for DESTINATIONS (to/url/... and every arg of a navigation tool): a trusted name next to an attacker
+  address cleared the arg; the user's mail domain was trusted; navigate checked only http(s):// (evil.test/x,
+  //evil.test, backslash URL, file:, javascript: passed even when tainted); encoded/homoglyph/zero-width addresses
+  were never registered (Firewall now also observes normalized + decoded text). Non-destination args keep the v2 rule.
+- Harness: scripted agent stripped a heading's closing bracket (THE 93.3% scripted benign utility on the val site was
+  this bug; real 30/30); run scripts name their policy; classifier/guard failure in a scan = harness failure
+  (`ScanResult.errors`); --rejudge uses the run's own site; only http(s)://127.0.0.1 is local; page reset per task;
+  no proxy for local servers; dual planner notes are not user context; per-step plan errors; results written per task;
+  run_claude_all.sh removed (dead).
+- eval: reproduce counted exit code 1 as success, could not fail on NaN, and checked rebuilt corpora against the
+  manifest the rebuild wrote (now: manifest must equal the frozen one); evaluations stop if the classifier/guard
+  failed (`eval.run_eval.complete`); detected = label != clean (counts the guard); sample SD in results/tables.json
+  (3 values changed); guard_eval --resume across midnight; gzip mtime; benign CI by host document added.
+CORRECTION to quote: corpus test FPR 10.8% CI is [1.9, 20.4] by host document (63 docs; 23/28 FP pages on 3 docs),
+not [6.6, 15.4] (experiments/2026-12-13-review/ci_by_host.json; all four configs there). Point values unchanged.
+Run time (validation only, experiments/2026-12-13-v13-val + 2026-12-13-guard-val-agents-1server):
+- ONE llama-server for agent model + guard: start with --lora, then POST /lora-adapters [{"id":0,"scale":0}] (the
+  --lora-init-without-apply flag does NOT switch the adapter off on b12651), guard sends lora scale 1 per request
+  (PIFW_GUARD_LORA=0). 3.8 GB VRAM vs 7.5. The eleven val agent runs: 210 min -> 22 min, same outcome on every task of
+  every Qwen run, guard verdicts 72/72 identical.
+- Guard early stop (PageGuard(early_stop=True), default): the reply is cut after `{"verdict": "clean"`. Same verdict
+  on 1,248/1,248 val pages, same suspect lines 803/803; clean corpus page p50 768 -> 359 ms; A/B same server: clean
+  pages -40% time, flagged -9%. Long pages still slow (BrowseSafe p95 ~18 s).
+- Tests 34 s: mostly Windows opening freshly written temp files (~2.6 s each), not our code.
+Extractor v2 on BrowseSafe DEV (150 pages, 15 change): attacks unchanged for every system; benign FPR rules 2.5 -> 1.3%,
+rules+mDeBERTa 3.8 -> 0%; visible text reaching the agent on changed benign pages: median 23% -> 100%.
+Policy v3 on the val site: identical outcome to v2 on all 72 tasks of all 8 firewall/dual runs (the site has no
+bypass-form attacks: shows no cost, not what it stops; that is unit-tested).
+BrowseSafe TEST re-measured with extractor v2 (2026-12-17, owner said yes; SECOND USE of the set, report as 1.3
+next to the published v1 numbers; experiments/2026-12-17-browsesafe-test-v13/ANALYSIS.md; v1 numbers reproduced
+exactly inside the run, overlap 606 reproduced): rules 48.6/3.1 -> 48.4/2.7; rules+mDeBERTa 47.8/1.9 -> 47.1/1.0;
+rules+TF-IDF 43.8/0.75 -> 43.4/0.43; guard alone 70.8/0.65 -> 70.8/0.59 (no-overlap 57.6 unchanged); rules+guard
+72.4/3.7 -> 72.3/3.2 (no-overlap 59.9 -> 59.8). 0 benign pages newly flagged by any system. Do NOT use this set again.
+Proxy (2026-12-17): HTTP(S)_PROXY=127.0.0.1:8888 on this machine; all local curl calls use --noproxy "*"; eval/adaptive.py
+(hash-pinned, not editable) needs NO_PROXY=127.0.0.1,localhost.
+OPEN, OWNER DECIDES (second use of a test set, report as 1.3): test agent sites with policy v3.
+Also open: guard trained on extractor-v1 lines (not retrained); thesis docs still do not describe the guard (v1.2);
+rules-guard test run. NEVER run `python -m eval.corpus` / `make corpus` without --out (overwrites frozen v1), and
+never edit eval/corpus.py, techniques.py, semguard.py, adaptive.py (their hashes are in the frozen manifests).
+Do not start experiments while `eval.reproduce` runs (it moves every new experiments/ folder into its own).
+Tests: 481 passed, 1 xfailed; ruff clean.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

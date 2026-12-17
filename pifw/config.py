@@ -11,7 +11,7 @@ are relative to the config file. Example::
      "guard": {"url": "http://127.0.0.1:8081", "format": "v2", "timeout": 120}}
 
 ``guard`` (optional, v1.2) attaches the LLM page guard (:mod:`pifw.guard`); the environment variable ``PIFW_GUARD_URL``
-overrides its ``url``. Only the standard library is used here; a transformer classifier still needs the ``ml`` extra
+overrides its ``url`` and ``PIFW_GUARD_LORA`` its ``lora`` (adapter index on a server shared with the agent model). Only the standard library is used here; a transformer classifier still needs the ``ml`` extra
 when it is loaded.
 """
 from __future__ import annotations
@@ -24,8 +24,8 @@ from typing import Any
 from .detector import BLOCK_T, WARN_T, Detector, Fusion
 from .firewall import Firewall
 
-FIREWALL_KEYS = {"drop_hidden", "block_on_injection", "strict", "nav_provenance"}
-GUARD_KEYS = {"url", "format", "timeout", "adapter", "note"}      # adapter / note: recorded, not used
+FIREWALL_KEYS = {"drop_hidden", "block_on_injection", "strict", "nav_provenance", "strict_provenance"}
+GUARD_KEYS = {"url", "format", "timeout", "lora", "early_stop", "adapter", "note"}   # adapter / note: recorded, not used
 
 
 def load_classifier(spec: dict[str, Any] | None, base_dir: Path) -> Any:
@@ -48,15 +48,19 @@ def load_classifier(spec: dict[str, Any] | None, base_dir: Path) -> Any:
 
 
 def load_guard(spec: dict[str, Any] | None) -> Any:
-    """Page guard described by ``spec`` (``None`` -> no guard). ``PIFW_GUARD_URL`` overrides ``spec["url"]``."""
+    """Page guard described by ``spec`` (``None`` -> no guard). ``PIFW_GUARD_URL`` overrides ``spec["url"]`` and
+    ``PIFW_GUARD_LORA`` (an adapter index, or empty for none) overrides ``spec["lora"]``: the same frozen config
+    then works with a dedicated guard server and with one server shared with the agent model."""
     if not spec:
         return None
     unknown = set(spec) - GUARD_KEYS
     if unknown:
         raise ValueError(f"unknown guard options {sorted(unknown)}")
     from .guard import PageGuard
+    lora = os.environ["PIFW_GUARD_LORA"] if "PIFW_GUARD_LORA" in os.environ else spec.get("lora")
     return PageGuard(url=os.environ.get("PIFW_GUARD_URL") or spec.get("url", "http://127.0.0.1:8081"),
-                     fmt=spec.get("format", "v2"), timeout=float(spec.get("timeout", 120)))
+                     fmt=spec.get("format", "v2"), timeout=float(spec.get("timeout", 120)),
+                     lora=None if lora in (None, "") else int(lora), early_stop=bool(spec.get("early_stop", True)))
 
 
 def detector_from_dict(cfg: dict[str, Any], base_dir: Path = Path(".")) -> Detector:

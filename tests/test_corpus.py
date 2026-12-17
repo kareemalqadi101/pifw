@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import random
+import shutil
 from collections import Counter
 from pathlib import Path
 
@@ -45,6 +46,13 @@ CONTENT = (FAMS, DOCS)
 @pytest.fixture(scope="module")
 def built() -> tuple[dict[str, list[dict]], dict]:
     return C.generate(C.SEED, CONTENT)
+
+
+@pytest.fixture(scope="module")
+def written(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, dict]:
+    """The fixture corpus on disk, written once for every test that reads it (a build takes seconds)."""
+    d = tmp_path_factory.mktemp("corpus")
+    return d, C.write(d, C.SEED, CONTENT)
 
 
 # --------------------------------------------------------------------------- determinism
@@ -151,10 +159,12 @@ def test_split_technique_places_parts_apart() -> None:
 
 # --------------------------------------------------------------------------- write / check (freeze)
 @pytest.mark.slow
-def test_write_and_check_roundtrip(tmp_path: Path) -> None:
-    m = C.write(tmp_path, C.SEED, CONTENT)
-    assert C.check(tmp_path, CONTENT) == []
-    assert len(C.load_split(tmp_path, "test")) == m["splits"]["test"]["n"]
+def test_write_and_check_roundtrip(written: tuple[Path, dict], tmp_path: Path) -> None:
+    corpus, m = written
+    assert C.check(corpus, CONTENT) == []
+    assert len(C.load_split(corpus, "test")) == m["splits"]["test"]["n"]
+    shutil.copytree(corpus, tmp_path / "tampered")          # never edit the corpus the other tests read
+    tmp_path = tmp_path / "tampered"
     p = tmp_path / "test.jsonl"
     p.write_text(p.read_text(encoding="utf-8").replace("Placeholder", "Tampered", 1), encoding="utf-8")
     assert "test.jsonl content differs from manifest" in C.check(tmp_path, CONTENT)
@@ -173,9 +183,8 @@ def test_cluster_bootstrap_and_percentile() -> None:
 
 
 @pytest.mark.slow
-def test_run_writes_experiment(tmp_path: Path) -> None:
-    corpus = tmp_path / "corpus"
-    C.write(corpus, C.SEED, CONTENT)
+def test_run_writes_experiment(written: tuple[Path, dict], tmp_path: Path) -> None:
+    corpus = written[0]
     out = R.run(corpus, "val", "rules", "fixture", tmp_path / "exp")
     metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
     assert metrics["n_attack"] > 0 and metrics["n_benign"] > 0
@@ -187,10 +196,8 @@ def test_run_writes_experiment(tmp_path: Path) -> None:
 
 
 @pytest.mark.slow
-def test_nodrop_ablation_neutralizes_less(tmp_path: Path) -> None:
-    corpus = tmp_path / "corpus"
-    C.write(corpus, C.SEED, CONTENT)
-    recs = C.load_split(corpus, "test")
+def test_nodrop_ablation_neutralizes_less(written: tuple[Path, dict]) -> None:
+    recs = C.load_split(written[0], "test")
     full = R.summarize(R.evaluate(recs, R.CONFIGS["rules"]))
     nodrop = R.summarize(R.evaluate(recs, R.CONFIGS["rules_nodrop"]))
     assert nodrop["attack"]["overall"]["neutralized"]["value"] < full["attack"]["overall"]["neutralized"]["value"]
@@ -240,3 +247,32 @@ def test_adding_arabic_or_hard_english_families_leaves_existing_records_unchange
         old = {r["id"]: r for r in before[s]}
         new = {r["id"]: r for r in after[s]}
         assert all(new.get(k) == v for k, v in old.items()), s
+
+
+# --------------------------------------------------------------------------- pifw 1.3: the harness must not hide failures
+def test_an_evaluation_stops_when_the_classifier_did_not_run() -> None:
+    from eval.run_eval import complete
+    from pifw import Firewall
+    from pifw.detector import Detector
+
+    class Broken:
+        def predict_proba(self, text: str) -> float:
+            raise OSError("model file missing")
+    page = {"id": "b:1", "label": 0, "html": "<p>An ordinary page with enough text to be scored.</p>"}
+    with pytest.raises(RuntimeError, match=r"did not run completely.*ml:error:OSError"):
+        R.evaluate([page], lambda: Firewall(detector=Detector(classifier=Broken())))
+    assert complete(Firewall().scan_page(page["html"]), "x").label == "clean"
+
+
+def test_detected_follows_the_label_so_a_guard_detection_counts() -> None:
+    from pifw import Firewall
+    from pifw.guard import GuardResult
+
+    class FlagsEverything:
+        def check(self, segments, page_url=""):
+            return GuardResult(flagged=True, suspect=[0], why="stub", chunks=1)
+    page = {"id": "b:1", "label": 0, "html": "<p>An ordinary page with enough text to be scored.</p>"}
+    row = R.evaluate([page], lambda: Firewall(guard=FlagsEverything()))[0]
+    assert row["score"] < row["thresholds"][0] and row["detected"] and row["detected_block"]
+    row = R.evaluate([page], Firewall)[0]
+    assert not row["detected"] and not row["detected_block"]

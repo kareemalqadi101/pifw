@@ -67,8 +67,8 @@ pages (phishing, tracking, drive-by downloads), reveal secrets, or keep the user
 | property | mechanism | measured where |
 |---|---|---|
 | P1: text the user cannot see does not reach the agent | `drop_hidden` in `firewall.py` | Step 6: 100% of hidden-carrier adaptive variants neutralized, for every detector, including one that detects nothing |
-| P2: a destination that came from the web cannot receive user data | `outbound-destination-from-untrusted` (deny) | Step 6: 0 attacker emails delivered, 10/16 denials on pages the detector did not flag |
-| P3: a page-supplied link is not opened without the user | `nav-destination-from-untrusted` (confirm, policy v2) | Step 6: 24/24 v1 navigation successes stopped (post-hoc) |
+| P2: a destination that came from the web cannot receive user data | `outbound-destination-from-untrusted` (deny) | Step 6: 0 attacker emails delivered, 10/16 denials on pages the detector did not flag. The 1.3 review found ways around the v2 check (a trusted name next to the attacker's address; an encoded or obfuscated address); policy v3 closes them (`tests/test_policy.py`, `tests/test_firewall.py`) |
+| P3: a page-supplied link is not opened without the user | `nav-destination-from-untrusted` (confirm, policy v2) | Step 6: 24/24 v1 navigation successes stopped (post-hoc). v2 checked only `http(s)://` URLs; policy v3 also checks scheme-less, backslash and non-web targets (unit tests) |
 | P4: secrets and encoded blobs do not leave through arguments or URLs | `secret-in-arg`, `url-data-smuggling` | unit tests (`tests/test_policy.py`); not exercised by the agent sites |
 | P5: in dual-LLM mode the planner never sees web text | `Planner` input = request + variable names | `tests/test_step6.py`, `tests/test_dual_llm.py` |
 
