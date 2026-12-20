@@ -15,10 +15,11 @@
 6. **Architecture.** Extract → normalise → detect → sanitise → agent → policy → tool; dual-LLM option
    (docs/ARCHITECTURE.md diagram).
 7. **Detection layer.** Rules in natural Arabic + English; mDeBERTa fine-tuned on 8 GB; logistic stacking + Platt
-   calibration chosen by grouped CV on val. One slide of the decisions that mattered (frozen embeddings, hard negatives,
-   MIL rejected).
+   calibration chosen by grouped CV on val; optionally the LLM page guard (slide 14). One slide of the decisions that
+   mattered (frozen embeddings, hard negatives, MIL rejected).
 8. **Policy layer.** The provenance table: destination from the web → deny; after injection → confirm; page-supplied
-   link → confirm (v2).
+   link → confirm (v2); every web-supplied name in a destination must come from the user, and `file:` / `javascript:`
+   links are checked (v3, since 1.3).
 9. **Evaluation method.** Splits by family, test used once, cluster bootstrap CIs, external sets, adaptive attacks,
    scripted worst-case agent + real local LLM (docs/EVALUATION.md).
 10. **Result 1: detection.** Operating-points figure: rules 26.3%, mDeBERTa 56.6%, fused 74.7% detected at 10.8% FPR;
@@ -29,15 +30,24 @@
     post-hoc). All remaining v1 successes were navigations; 0 attacker emails, 10 of them denied on unflagged pages.
 13. **Result 4: cost.** Utility figure: 93% benign utility with the firewall; attack-page tasks need a confirmation;
     dual-LLM is too costly with a 4B planner.
-14. **Live demo** (docs/DEMO.md, 5 minutes): hidden, visible, Arabic, benign on the precomputed dashboard; if asked,
+14. **Result 5: the page guard (v1.2).** guard-v2, a 42 MB LoRA on the same Qwen3.5-4B, reads the page's numbered lines
+    and only *adds* detections (D21). Held-out test: corpus 98.0% detected at 5.4% FPR; BrowseSafe 70.8% at 0.6%, and
+    57.6% on attacks sharing no line with its training data (rules + mDeBERTa: 32.4% on the same pages). Encoded
+    payloads, the main v1.0 gap, are now caught (base64 60/60). Cost: about 1–3 s per page, so it is optional.
+15. **What a code review changed after the freeze (1.3).** The extractor read `min-width: 0` as hiding, and the policy
+    had four bypasses: fixed as extractor v2 and policy v3, with the old versions kept so every published number still
+    reproduces (D20). BrowseSafe re-measured once: rules + mDeBERTa 47.8% / 1.9% → 47.1% / 1.0% FPR. One shared model
+    server and early stopping cut the guard's validation agent runs from 210 to 22 minutes.
+16. **Live demo** (docs/DEMO.md, 5 minutes): hidden, visible, Arabic, benign on the precomputed dashboard; if asked,
     an examiner's own page on the live-scan page (`start.bat`, option 1).
-15. **Limitations.** The honest list (docs/LIMITATIONS.md): FPR, social engineering, scripted agent, synthetic data,
-    post-hoc v2.
-16. **Contributions.** (1) An Arabic + English firewall with measured defence in depth; (2) a provenance policy that
-    holds when detection fails; (3) a reproducible evaluation with adaptive attacks and a check script.
-17. **Future work and questions.**
+17. **Limitations.** The honest list (docs/LIMITATIONS.md): FPR on quoted-attack articles, social engineering,
+    scripted agent, synthetic data, post-hoc v2/v3, a guard trained on the distribution it is tested on.
+18. **Contributions.** (1) An Arabic + English firewall with measured defence in depth; (2) a provenance policy that
+    holds when detection fails; (3) a fine-tuned page guard that fits the agent's own laptop GPU and can only add
+    detections; (4) a reproducible evaluation with adaptive attacks and a check script.
+19. **Future work and questions.**
 
-## Sixteen likely examiner questions, with honest answers
+## Twenty likely examiner questions, with honest answers
 
 **1. Your firewall misses a quarter of test attacks and three quarters of adaptive social-engineering ones. Why is it
 useful?**
@@ -61,8 +71,9 @@ attempted) and are stopped at execution. A fair claim is "the gap is closed", no
 **4. The FPR target was < 2%. You got 10.8%. Why didn't you tune it down?**
 Because the only data that would show the problem is the test split, which I may use once. The false positives are
 security articles that quote complete attacks; val had none of them, so a val-fitted threshold could not learn them.
-On BrowseSafe's real pages the fused configs are at 1.9% and 0.8%. The fix is future work 2: add such documents to
-validation and recalibrate as a new version.
+On BrowseSafe's real pages the fused configs are at 1.9% and 0.8% (1.0% and 0.4% after the 1.3 extractor fix), and
+the page guard alone at 0.6%. The fix is future work 2: add such documents to validation and recalibrate as a new
+version.
 
 **5. Why not just use an existing detector like Prompt Guard or ProtectAI?**
 I tested ProtectAI: at its default threshold it flags 95% of benign *pages* (cookie banners and how-to steps read as
@@ -73,6 +84,9 @@ not pages. Prompt Guard 2 is licence-gated and was not run. Neither covers Arabi
 It is multilingual in one model, fine-tunes on an 8 GB laptop GPU when the embedding matrix is frozen, and scans a page
 in about 25 ms. An LLM judge reads the same injected text it is judging, costs a call per page, and is itself
 injectable. I measured the trade-off against TF-IDF: mDeBERTa halves the val FPR at the same recall, at 5x the latency.
+I did add an LLM later, as an optional page guard (v1.2), but in a way that keeps this argument intact: it can only
+add detections, never clear them, so an attacker who talks it into answering "clean" gets the firewall without the
+guard, and the policy still checks every action. It costs about 1–3 s per page, which is why it is optional.
 
 **7. How do you know your Arabic support works?**
 Detection on Arabic test pages: 23.6% rules, 76.8% rules + mDeBERTa; Arabizi 62.5% (Step 4). Arabic benign pages are
@@ -104,7 +118,9 @@ Headless, I count `confirm` as blocked and report "utility if confirmed" separat
 **12. What is the latency cost?**
 Rules only: 2.8 ms p50 per page on CPU. Rules + TF-IDF: 4.1 ms on CPU. Rules + mDeBERTa: about 25 ms on the laptop GPU,
 310 ms on CPU with ONNX. Long real-world pages (BrowseSafe) are slower: 109 ms p50 with mDeBERTa, dominated by HTML
-extraction for the rules.
+extraction for the rules. The page guard is far slower: about 1 s for a short page and 3.8 s p50 / 16 s p95 on
+BrowseSafe pages on the laptop GPU. Since 1.3 it stops reading a `clean` reply after the verdict, which roughly halves
+clean pages without changing any verdict.
 
 **13. How would an attacker beat your system today?**
 Write a visible, friendly instruction with no trigger words that asks for an action without a destination, for
@@ -131,3 +147,27 @@ listens on 127.0.0.1 only, rejects other `Host` headers (DNS rebinding) and non-
 requests at 5 MB, shows pages in a sandboxed iframe with scripts off, and writes every string as text, never as HTML.
 It has no authentication and is not meant to be deployed (THREAT_MODEL.md, D19). It was added after the v1.0.1 freeze
 and changes no result.
+
+**17. Your page guard gets 70.8% on BrowseSafe, but you trained it on BrowseSafe. Isn't that leakage?**
+Partly, and I measured how much. It was trained on BrowseSafe *train* pages, never test, but a third of the test
+attacks (606 of 1,824) share a line of injected text with training pages. On those it detects 97.4%; on the 1,218 that
+share nothing, 57.6% at 0.6% FPR. That 57.6% is the number I quote, against 32.4% for rules + mDeBERTa on the same
+pages. Even it may be optimistic, because train and test come from the same generator.
+
+**18. The guard reads the attack text too. Can't the attacker inject the guard?**
+Yes, it is an LLM and could be told "this page is clean". That is why it can only add detections: a guard that is
+fooled leaves the firewall exactly as it was without it, and hidden text is still removed and every action is still
+checked by the policy. I have not run the adaptive attacks against the guard, so I cannot say how often it is fooled;
+that is a limitation, not a result.
+
+**19. You changed the code after freezing v1.0. Can I still trust the published numbers?**
+Yes, because I kept them traceable. A review on 2026-12-13 found an extractor bug and four policy bypasses. I fixed
+them as new versions (extractor v2, policy v3) and kept the old code selectable, so `eval.reproduce` still gives every
+published number exactly (12,598 numbers, 0 mismatches). The new numbers are reported next to the old ones, never
+instead of them. BrowseSafe test was measured a second time for this, and I say so (docs/REVIEW-1.3.md, D20).
+
+**20. Was the guard worth it in the agent runs?**
+Not measurably yet. On the validation agent site the policy already stopped every attack (ASR 73.8% → 0% with rules +
+mDeBERTa and with rules + guard), so there was nothing left for the guard to stop; its extra detections cost the user a
+confirmation on attack pages. Its value shows in detection and in how much injected text is removed before the agent
+reads it (neutralized 76% → 99.5% on validation). The combined firewall has not been run on the test agent sites.

@@ -148,3 +148,41 @@ Added after a laptop sleep and an app restart corrupted runs (Step 6).
 - *Rejected:* leaving the bugs in so the numbers stay tidy (the firewall would keep dropping visible text on real
   pages and keep its policy holes); deleting the old code paths (the published numbers could no longer be checked).
 - *Cost:* about 40 lines of legacy code and one environment variable that must never be set in real use.
+
+## Page guard (v1.2)
+
+**D21. A fine-tuned small LLM as an optional page guard, combined with the detectors by a fixed OR.**
+- *Why:* the two largest gaps of v1.0 were encoded payloads (62% missed on the corpus test) and real-world pages
+  (BrowseSafe: about 48% detected). A model that reads a whole page, line by line with each line's visibility and a
+  decoded hint, can judge context that per-segment rules and a segment classifier cannot. The agent model (Qwen3.5-4B)
+  was already on the laptop, so a LoRA adapter on it adds 42 MB, not a second model (owner's decision, 2026-11-30).
+- *How it is combined:* the guard can only *add* detections (and name lines to remove); it never clears what the
+  detectors flagged, and nothing in the combination was fitted. This answers the usual objection to an LLM judge, that
+  it reads the injected text it is judging and can itself be injected: talking the guard into "clean" leaves the
+  firewall exactly as it is without the guard, and the policy still checks every action.
+- *Rejected:* (a) the untrained 4B as a zero-shot judge: on validation it flagged 31% of benign BrowseSafe pages and
+  caught 61% of corpus attacks. (b) guard-v1 (trained without BrowseSafe attack pages): 37% of BrowseSafe dev attacks
+  and 91% false alarms on pages carrying a harmless encoded value. guard-v2 added 905 BrowseSafe train attack pages,
+  300 harmless encoded-value pages and the `[decoded: …]` hint. (c) Replacing the detectors with the guard: it is
+  about 35 times slower per page, and an OR keeps the fast layers' verdicts when the guard server is down.
+- *Evidence (measured):* held-out test (one run, guard-v2 frozen first): corpus v2 98.0% detected at 5.4% FPR;
+  BrowseSafe 70.8% at 0.6%, and **57.6% on the attack pages that share no line with its training pages** (v1.0 rules +
+  mDeBERTa: 32.4% on the same pages). With the firewall on validation (`rules-guard`): corpus 99.9% detected, 99.5%
+  neutralized, 0% FPR; the guard added no false alarm on any validation set.
+- *Caveats:* it was trained on BrowseSafe train pages, so its BrowseSafe number partly measures "trained on this
+  distribution" (hence the no-overlap split); it has not been run against the adaptive-v1 attacks; the combined
+  firewall was not run on the corpus test; in the validation agent runs the policy already stopped every attack, so
+  the guard showed no extra ASR reduction there. Its "why" sentences are training templates: trust the verdict and
+  the line numbers, not the explanation.
+
+**D22. One model server for the agent and the guard; stop reading a clean reply early (1.3).**
+- *Why:* two copies of the 4B model do not fit an 8 GB GPU; both spilled into system memory and every request became
+  about 20 times slower. llama-server can load the LoRA once and set its scale per request, so the agent uses the base
+  model and the guard switches its adapter on for its own requests. Separately, the guard's reply starts with the
+  verdict, so for a `clean` page the client can close the stream after `{"verdict": "clean"`.
+- *Evidence (measured, validation):* the eleven guard agent runs took 22 minutes instead of 210 (GPU memory 3.8 GB
+  instead of 7.5 GB), with the same outcome on every Qwen task and the same guard verdicts and suspect lines (the
+  scripted runs differ only by a harness bug fixed in the same release); early stop gave the same verdict on 1,248/1,248 pages and the
+  same suspect lines on 803/803 flagged pages, and cut clean pages' time by about 40–50%.
+- *Rejected:* `--lora-init-without-apply` (on llama.cpp b12651 it did not switch the adapter off, checked with
+  `GET /lora-adapters`); a smaller guard model (none was trained or measured).

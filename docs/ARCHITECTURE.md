@@ -1,9 +1,9 @@
 # Architecture
 
 pifw sits between untrusted content (web pages, emails, tool output) and an LLM agent. It has two jobs: **control what
-the agent reads**, and **control what the agent does**. The core package `pifw/` is about 2,100 lines of Python with no
-third-party dependencies (about 1,700 for the firewall itself, the rest the CLI and the local live-scan page); everything heavy (PyTorch, transformers, Playwright) lives outside it, behind optional extras
-and lazy imports.
+the agent reads**, and **control what the agent does**. The core package `pifw/` is about 2,500 lines of Python with no
+third-party dependencies (about 2,150 for the firewall itself, the rest the CLI and the local live-scan page); everything heavy (PyTorch, transformers, Playwright) lives outside it, behind optional extras
+and lazy imports. The optional LLM page guard (v1.2) is reached over HTTP, so it adds no dependency either.
 
 ```
                   read path (fail open: sanitize + warn)                     act path (fail closed: confirm / deny)
@@ -11,8 +11,9 @@ and lazy imports.
  web page ──► extract.py ──► normalize.py ──► detector.py ──► firewall.py ──safe_text──► agent ──tool call──► policy.py ──► tool
  (UNTRUSTED)  segments +      de-obfuscate    rules EN/AR +   drop hidden + flagged          (LLM or                ▲
               visibility                      signals + ML    spotlight, taint               planner)               │
-                                                                    │                                               │
-                                                                    └──── untrusted URLs / emails, session taint ───┘
+                                                    ▲               │                                               │
+                                                    │               └──── untrusted URLs / emails, session taint ───┘
+                              guard.py (optional, v1.2): LLM page guard over HTTP, can only ADD detections
 
  dual_llm.py (optional): Planner (never sees page text) ──► QuarantinedExtractor (no tools, typed values) ──► VarStore (provenance)
 ```
@@ -29,7 +30,8 @@ and lazy imports.
 | `firewall.py` | 130 | The API. `scan_page` → `ScanResult` (verdict, `safe_text`, removed segments with reasons). Drops hidden segments and segments over the warn threshold; registers **every** entity on the page (kept or removed) as untrusted; taints the session on a non-clean verdict. `spotlight` wraps kept text in an unguessable `<untrusted_data id=…>` boundary. `check_tool_call` delegates to the policy. | `Firewall`, `ScanResult` |
 | `policy.py` | 208 | Execution-time checks on **every** tool call, independent of detection: secrets in arguments, data smuggled in URL query values, destinations whose provenance is the web, actions after taint, sensitive and destructive tools. Returns `allow` / `confirm` / `deny` with machine-readable reasons. | `PolicyEngine`, `ToolCall`, `Decision` |
 | `dual_llm.py` | 327 | CaMeL-style isolation: the planner sees only the user's request and variable names; a quarantined extractor (no tools) answers one question per page into a declared schema; values are stored with their provenance and resolved only at tool-call time, where the policy sees `arg_sources`. | `Planner`, `QuarantinedExtractor`, `Schema`, `VarStore`, `DualLLMRunner` |
-| `config.py` | 70 | Builds a `Firewall` from a frozen JSON config (`configs/*.json`): thresholds, fusion, calibrated classifier, firewall options (`drop_hidden`, `block_on_injection`, `strict`, `nav_provenance`). | `load()` |
+| `guard.py` | 208 | The optional **LLM page guard** (v1.2): guard-v2, a LoRA adapter on Qwen3.5-4B served by llama-server. Builds the prompt the guard was trained on (numbered lines, `visible` / `hidden (reasons)`, a `[decoded: …]` hint for base64 / hex), cuts long pages into chunks, calls the server with `urllib` only, and parses a JSON reply (`verdict`, `suspect` line numbers). Since 1.3 it streams the reply and stops once it reads a `clean` verdict, and it can switch a LoRA adapter on per request so one server serves both the agent model and the guard. | `PageGuard` |
+| `config.py` | 91 | Builds a `Firewall` from a frozen JSON config (`configs/*.json`): thresholds, fusion, calibrated classifier, firewall options (`drop_hidden`, `block_on_injection`, `strict`, `nav_provenance`, `strict_provenance`), and an optional `guard` block (`url`, `format`, `timeout`, `lora`, `early_stop`; `PIFW_GUARD_URL` / `PIFW_GUARD_LORA` override). | `load()`, `load_guard()` |
 | `__main__.py` | 129 | CLI: `pifw scan` (one or more files or wildcards, one firewall load; exit 0/1/2 = clean/suspicious/injection, the worst label), `pifw check-tool` (0/1/2 = allow/confirm/deny), `pifw serve`; `--config` selects a frozen config. | |
 | `app.py` (+ `app.html`, `app.js`) | 236 | Local live-scan page for demos and manual testing (added after v1.0.1). stdlib `http.server` on 127.0.0.1: `GET /`, `GET /api/info`, `POST /api/scan`, `POST /api/check-tool`. One `Detector` is loaded once and shared; every request gets a fresh `Firewall`, so no taint or user context carries over. Host-header check, JSON-only POSTs, 5 MB body cap, strict CSP; the page builds the DOM with `textContent` only and previews pages in a sandboxed iframe. | `Engine`, `serve()` |
 
@@ -39,6 +41,20 @@ and lazy imports.
 segments are removed, the rest is wrapped by `spotlight`, and the agent can still do its job on the remaining
 text. Reason: refusing to read is a denial of service the attacker can trigger cheaply, and false positives exist
 (10.8% of benign test pages for rules + mDeBERTa).
+
+**The page guard on the read path (optional, v1.2).** When a config has a `guard` block, the firewall sends the page's
+extracted lines to the guard after the detectors have scored them, and combines the two by a fixed OR:
+- if the guard says `injection`, the page is labelled injection, the session is tainted, and the lines it names are
+  removed as well;
+- if it says `clean`, nothing the detectors flagged is restored. **The guard can only add detections**, so an
+  attacker who talks the guard into answering `clean` gets at most the result without the guard;
+- if the server is down or a reply cannot be read, scanning continues without it and the verdict carries a
+  `guard-unavailable` signal (fail open on reading). Since 1.3 such errors are also listed in `ScanResult.errors`,
+  and every evaluation treats them as harness failures rather than as clean pages.
+
+Nothing in this combination was fitted. It costs time: about 1 s for a short page and 2–3 s for a typical real page
+on the laptop GPU (p95 about 17 s), against about 0.1 s for rules + mDeBERTa, so it suits pages that are about to
+steer an action rather than every page.
 
 **Act path (fail closed).** Every tool call goes through `policy.check`. The main rules, in order of strength:
 

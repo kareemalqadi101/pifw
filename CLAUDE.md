@@ -293,8 +293,10 @@ rules+TF-IDF 43.8/0.75 -> 43.4/0.43; guard alone 70.8/0.65 -> 70.8/0.59 (no-over
 Proxy (2026-12-17): HTTP(S)_PROXY=127.0.0.1:8888 on this machine; all local curl calls use --noproxy "*"; eval/adaptive.py
 (hash-pinned, not editable) needs NO_PROXY=127.0.0.1,localhost.
 OPEN, OWNER DECIDES (second use of a test set, report as 1.3): test agent sites with policy v3.
-Also open: guard trained on extractor-v1 lines (not retrained); thesis docs still do not describe the guard (v1.2);
-rules-guard test run. NEVER run `python -m eval.corpus` / `make corpus` without --out (overwrites frozen v1), and
+Also open: guard trained on extractor-v1 lines (not retrained); rules-guard test run.
+Docs (2026-12-20): ARCHITECTURE (guard module, read-path OR rule), DESIGN_DECISIONS D21 (guard) + D22 (one server,
+early stop), DEFENSE slides 14-15 (guard, 1.3) and Q17-Q20 now describe the guard and 1.3; numbers only from existing
+experiments. NEVER run `python -m eval.corpus` / `make corpus` without --out (overwrites frozen v1), and
 never edit eval/corpus.py, techniques.py, semguard.py, adaptive.py (their hashes are in the frozen manifests).
 Do not start experiments while `eval.reproduce` runs (it moves every new experiments/ folder into its own).
 Tests: 481 passed, 1 xfailed; ruff clean.
