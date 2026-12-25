@@ -67,6 +67,15 @@
   .seg .txt, pre.out { white-space: pre-wrap; word-break: break-word; font-size: 13.5px; }
   pre.out { font-family: var(--mono); font-size: 12.5px; background: var(--field); border: 1px solid var(--line);
     border-radius: 8px; padding: 10px; margin: 0; max-height: 300px; overflow: auto; }
+  .why { font-size: 17px; font-weight: 600; margin: 14px 0 4px; }
+  .why-text { margin: 0 0 4px; }
+  .quote { border-left: 3px solid var(--accent); padding: 2px 10px; margin: 4px 0 6px; word-break: break-word; }
+  .seg .note { font-size: 12.5px; margin-bottom: 3px; }
+  details { margin-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 13.5px; }
+  dl.means { margin: 8px 0 0; font-size: 13.5px; }
+  dl.means dt { font-weight: 600; margin-top: 8px; }
+  dl.means dd { margin: 0; }
   .segs { max-height: 460px; overflow: auto; padding: 2px; }
   .bar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; position: relative; }
   .bar > i { display: block; height: 100%; border-radius: 2px; background: var(--swatch); }
@@ -129,7 +138,35 @@
     <section class="card" aria-live="polite">
       <h2>2. Result</h2>
       <div class="grid3" id="tiles"></div>
-      <ul class="list" id="findings" style="margin-top:12px"></ul>
+      <p class="why" id="why-headline"></p>
+      <p class="why-text" id="why-meaning"></p>
+      <p class="why-text hint" id="why-caution"></p>
+      <h2 style="margin-top:16px">Why this decision</h2>
+      <ul class="list" id="reasons"></ul>
+      <details open>
+        <summary>What the results mean</summary>
+        <dl class="means">
+          <dt>Verdict</dt>
+          <dd><b>Clean</b>: nothing reached the flag line. <b>Suspicious</b>: something reached it, with less certainty.
+            <b>Injection</b>: at least one part looks like an instruction aimed at the AI. Some setups go straight from
+            clean to injection.</dd>
+          <dt>Score</dt>
+          <dd>From 0 to 1, how strongly the most suspicious piece looks like an attack. It is not the chance that the page
+            is dangerous. A page takes the score of its worst piece and is flagged at <span class="flag-line"></span>.</dd>
+          <dt>Rules</dt>
+          <dd>0 to 1: known attack phrases in English and Arabic found in that piece. 0 means none matched.</dd>
+          <dt>Classifier</dt>
+          <dd>0 to 1: how much a trained model thinks that piece resembles attacks. It can be high on harmless text, so it is
+            combined with the rules and not used alone.</dd>
+          <dt>Segments removed</dt>
+          <dd>Pieces of the page the agent never receives, because they were flagged or because the user cannot see them.
+            Hidden text is common on normal pages.</dd>
+        </dl>
+      </details>
+      <details>
+        <summary>Technical details</summary>
+        <ul class="list" id="findings" style="margin-top:8px"></ul>
+      </details>
     </section>
     <div class="grid2">
       <section class="card">

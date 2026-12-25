@@ -88,13 +88,20 @@ Every limitation below was either measured or found during the project. None is 
     current text hash gives another value. The configs are pinned, so this is documented, not changed.
 27. **Agent prompts contain a random port** (the local site binds a free one), so two LLM runs never send the same
     prompt even at temperature 0. This may be part of the dual-LLM run-to-run variation (limitation 12).
+28. **Coded values (1.4).** The frozen rules + mDeBERTa config flags 54% of benign validation pages that carry one harmless
+    base64 / hex value, because the classifier judged the raw characters. `configs/rules-mdeberta-v14.json` lets it read the
+    decoded text: 0% on the same pages, and more encoded attacks caught
+    (`experiments/2026-12-25-coded-values-val/ANALYSIS.md`). This is a post-hoc fix measured on validation only; rot13 is
+    not covered, and values that decode to nothing readable are no longer scored by the classifier.
+29. **False alarms remain on real homepages.** On 2026-12-25 the 1.4 config still flagged www.wikipedia.org (a donation
+    appeal that speaks to the reader) and ar.wikipedia.org (a title in a language the model never saw). Not tuned away.
 
 ## Future work
 
 Ordered by expected value for the effort.
 
-1. **Score decoded text with the classifier, not only the rules.** Targets limitation 3; a small change in
-   `detector.py`, measurable on the existing test split as a new version.
+1. **Score decoded text with the classifier, not only the rules.** Done for base64 / hex in 1.4 (item 28, validation
+   only); rot13 is open.
 2. **Add quoted-attack documents to the validation data and recalibrate** (a new config version). Targets the FPR gap
    (limitation 1). Expected effect: lower FPR on security/docs pages at some recall cost.
 3. **Train on adaptive rewrites (adversarial training)** using a fresh adaptive set, keeping adaptive-v1 as a test set.

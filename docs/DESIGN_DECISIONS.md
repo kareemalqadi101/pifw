@@ -189,3 +189,12 @@ Added after a laptop sleep and an app restart corrupted runs (Step 6).
   same suspect lines on 803/803 flagged pages, and cut clean pages' time by about 40–50%.
 - *Rejected:* `--lora-init-without-apply` (on llama.cpp b12651 it did not switch the adapter off, checked with
   `GET /lora-adapters`); a smaller guard model (none was trained or measured).
+
+## Coded values (1.4)
+
+**D23. The classifier reads what a coded value says (1.4), in a new config; the frozen config stays.**
+- *Why:* pages of ordinary sites carry tokens and form state in base64. The classifier flagged them for looking coded.
+- *Evidence (measured, validation only):* pages with a harmless coded value 54.1% -> 0% flagged; corpus attacks 71.9% ->
+  75.6%; hex 6 -> 25 and base64 16 -> 25 of 40; BrowseSafe dev unchanged.
+- *Rejected:* skipping coded values (an attacker would encode everything); a higher threshold (loses real attacks);
+  retraining (needs new data and a new test, for a problem in the input, not in the model).

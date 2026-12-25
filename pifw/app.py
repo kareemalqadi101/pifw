@@ -27,6 +27,7 @@ from typing import Any
 
 from .config import detector_from_dict, firewall_from_dict, read_config
 from .detector import Detector
+from .explain import Item, explain
 from .extract import Segment, extract
 from .fetch import fetch_page
 from .firewall import Firewall
@@ -85,6 +86,7 @@ class Engine:
         res = fw.scan_segments(segs, url)
         todo = [r for r in res.removed if r["source"] != "url"]
         rows = []
+        items: list[Item] = []
         for s in segs:
             why = ""
             if todo and (todo[0]["text"], todo[0]["source"], todo[0]["hidden"]) == (s.text, s.source, s.hidden):
@@ -92,10 +94,14 @@ class Engine:
             if not s.text.strip():
                 continue
             v = fw.detector.analyze_text(s.text, s.hidden, s.reasons, s.source)      # cached by the scan
+            items.append((s, v, why))
             rows.append({"text": s.text, "source": s.source, "hidden": s.hidden, "reasons": s.reasons,
                          "score": round(v.score, 3), "rule_score": round(v.rule_score, 3),
                          "ml_prob": None if v.ml_prob is None else round(v.ml_prob, 3), "label": v.label,
                          "removed": bool(why), "why": why})
+        told = explain(res, items, fw.detector)
+        for row, note in zip(rows, told.pop("segments"), strict=True):
+            row["note"] = note
         top = max(rows, key=lambda r: r["score"], default={"rule_score": 0.0, "ml_prob": None})
         v = res.verdict
         return {"label": res.label, "score": round(v.score, 3), "rule_score": top["rule_score"],
@@ -104,7 +110,7 @@ class Engine:
                 "findings": [{"rule": f.rule, "category": f.category, "evidence": f.evidence, "hidden": f.hidden}
                              for f in v.findings],
                 "url_removed": [r for r in res.removed if r["source"] == "url"],
-                "segments": rows, "safe_text": res.safe_text}
+                "explanation": told, "segments": rows, "safe_text": res.safe_text}
 
     def check_tool(self, req: dict[str, Any]) -> dict[str, Any]:
         """Policy decision for one tool call, after the user's request and (optionally) the page."""

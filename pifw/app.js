@@ -110,7 +110,7 @@ async function scan(link) {
     last = await api("/api/scan", { content, kind, url: $("url").value.trim() });
     filter = "all"; render(last, content);
     const address = $("url").value.trim();
-    if (address && !loaded) $("findings").prepend(el("li", null, "Scanned the page in the box above. The link was not " +
+    if (address && !loaded) $("reasons").prepend(el("li", null, "Scanned the page in the box above. The link was not " +
       "opened, only checked as this page's address: press \"Fetch and scan\" to download it instead."));
   } catch (e) {
     showError("scan-error", "Scan failed: " + e.message + (e instanceof TypeError ? " (is the pifw server still running?)" : ""));
@@ -140,13 +140,22 @@ function render(r, content) {
          r.url_removed.length ? "The URL was flagged too." : "hidden or flagged text is dropped"),
     tile("", "Top segment: rules / classifier", r.rule_score.toFixed(2) + " / " + ml, "scanned in " + r.latency_ms + " ms"));
 
-  const f = r.findings.map((x) => {
-    const li = el("li"); li.append(el("b", null, x.rule), " (" + x.category + (x.hidden ? ", hidden" : "") + "): ");
-    const ev = el("span", null, x.evidence); ev.dir = "auto"; li.append(ev); return li;
+  const x = r.explanation;
+  $("why-headline").textContent = x.headline;
+  $("why-meaning").textContent = x.meaning;
+  $("why-caution").textContent = x.caution;
+  $("reasons").replaceChildren(...x.reasons.map((q) => {
+    const li = el("li"); li.append(el("b", null, q.title + ": "), q.text);
+    if (q.quote) { const t = el("div", "quote", q.quote); t.dir = "auto"; li.append(t); }
+    return li;
+  }));
+  document.querySelectorAll(".flag-line").forEach((e) => { e.textContent = thr; });
+  const f = r.findings.map((y) => {
+    const li = el("li"); li.append(el("b", null, y.rule), " (" + y.category + (y.hidden ? ", hidden" : "") + "): ");
+    const ev = el("span", null, y.evidence); ev.dir = "auto"; li.append(ev); return li;
   });
-  if (!f.length) f.push(el("li", null, r.label === "clean" ? "No rule fired and the classifier did not flag it."
-    : "No rule fired: the classifier flagged it (" + ml + " on the top segment)."));
-  if (r.signals.length) f.push(el("li", null, "Structural signals: " + r.signals.join(", ")));
+  if (!f.length) f.push(el("li", null, "No rule matched anywhere on the page."));
+  if (r.signals.length) f.push(el("li", null, "Signals: " + r.signals.join(", ")));
   $("findings").replaceChildren(...f);
 
   renderSegments(r);
@@ -177,8 +186,8 @@ function renderSegments(r) {
     const meta = [s.source, s.hidden ? "hidden (" + (s.reasons.join(", ") || "not rendered") + ")" : "visible",
                   "score " + s.score.toFixed(2) + (s.label !== "clean" ? " (" + s.label + ")" : "")];
     if (k === top) meta.push("highest score");
-    if (s.removed) meta.push("removed: " + s.why);
     box.append(el("div", "meta", meta.join("  ·  ")));
+    if (s.note) box.append(el("div", "note", s.note));
     const t = el("div", "txt", s.text); t.dir = "auto"; box.append(t);
     const bar = el("div", "bar"); bar.title = "score " + s.score.toFixed(2) + ", flagged at " + thr;
     const fill = el("i"); fill.style.width = Math.round(s.score * 100) + "%";

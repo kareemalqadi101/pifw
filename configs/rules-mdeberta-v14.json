@@ -1,0 +1,36 @@
+{
+  "name": "rules-mdeberta-v14",
+  "frozen": "2026-12-25",
+  "thresholds": {
+    "warn": 0.945,
+    "block": 0.945
+  },
+  "fusion": {
+    "kind": "stack",
+    "weights": {
+      "rule": 11.182004038942134,
+      "ml_logit": 0.33244319053005406,
+      "hidden": 1.901225235228724,
+      "bias": -0.11138257097885858
+    },
+    "missing_p": 0.01,
+    "ml_weight": 0.8
+  },
+  "firewall": {
+    "drop_hidden": true,
+    "block_on_injection": false
+  },
+  "provenance": {
+    "based_on": "configs/rules-mdeberta.json: same model, fusion weights and thresholds, nothing refitted",
+    "change": "read_coded: the classifier reads decoded base64 / hex values (pifw 1.4)",
+    "measured_on": "validation only: experiments/2026-12-25-coded-values-val; no test set was used"
+  },
+  "classifier": {
+    "type": "transformer",
+    "path": "../models/mdeberta-v3h-r0/final",
+    "calibration": {
+      "kind": "none"
+    }
+  },
+  "read_coded": true
+}

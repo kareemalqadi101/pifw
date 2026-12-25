@@ -6,7 +6,7 @@ cd /d "%~dp0"
 chcp 65001 >nul
 title pifw - prompt-injection firewall
 set "PY=.venv\Scripts\python.exe"
-set "ML=configs\rules-mdeberta.json"
+set "ML=configs\rules-mdeberta-v14.json"
 set "RULES=configs\rules-default.json"
 set "EMPTY=0"
 set "ONCE="

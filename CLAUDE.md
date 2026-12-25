@@ -302,6 +302,10 @@ Do not start experiments while `eval.reproduce` runs (it moves every new experim
 Tests: 481 passed, 1 xfailed; ruff clean.
 Live-scan links (2026-12-25, owner's bug report): the URL box was only a label; `pifw/fetch.py` + `POST /api/fetch` now
 download the page (public addresses only, 3 MB, no JavaScript). Detection and policy unchanged. 515 passed, 1 xfailed.
+Live-scan reasons (`pifw/explain.py`): plain-language why + meaning, read off the verdict; no scoring change.
+v1.4 (2026-12-25): `Detector(read_coded=True)` / config key `read_coded`: classifier reads decoded base64 / hex. Only
+configs/rules-mdeberta-v14.json has it (start.bat uses it); frozen configs unchanged. VALIDATION only: encoded-benign FPR
+54.1% -> 0%, corpus attacks 71.9% -> 75.6%, BrowseSafe dev unchanged. Open: rot13, Wikipedia homepages still flagged.
 Remotes: origin = pifw-v2, pifw-v1 = the old repository.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

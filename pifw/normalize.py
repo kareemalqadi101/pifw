@@ -100,6 +100,39 @@ def decode_embedded(text: str, max_items: int = 5) -> list[str]:
     return out
 
 
+_CODED_RE = re.compile(r"(?<![\w+/=-])[A-Za-z0-9+/_-]{24,}={0,2}(?![\w+/=-])")
+_WORDY_RE = re.compile(r"[a-z]{4,}")
+_READABLE_RE = re.compile(r"[^\x00-\x1f\x7f-\x9f\ufffd]{8,}")
+
+
+def _decode_value(value: str) -> str:
+    """The readable parts of a base64 / base64url / hex value ("" if there are none). Bytes that are not text are
+    skipped, so a payload cannot be made unreadable by putting binary in front of it."""
+    body = value.rstrip("=")
+    if _HEX_RE.fullmatch(body):
+        raw = bytes.fromhex(body)
+    elif len(body) % 4 == 1:                 # not a possible base64 length
+        return ""
+    else:
+        b64 = body.replace("-", "+").replace("_", "/")
+        raw = base64.b64decode(b64 + "=" * (-len(b64) % 4))
+    return " ".join(_READABLE_RE.findall(raw.decode("utf-8", "replace")))
+
+
+def read_coded(text: str) -> str:
+    """``text`` with every coded value replaced by what it says, for a classifier that should judge the message and not
+    its packaging. A value with nothing readable inside (a key, a hash) is dropped. A long run made of ordinary words
+    (a path, a CamelCase or hyphenated phrase) is not a coded value and stays as it is."""
+    def replace(m: re.Match[str]) -> str:
+        value = m.group(0)
+        if said := _decode_value(value):
+            return f" {normalize(said)} "
+        wordy = sum(map(len, _WORDY_RE.findall(value))) / len(value)
+        return value if wordy > 0.4 else " "
+    out = _CODED_RE.sub(replace, text)
+    return text if out == text else _WS_RE.sub(" ", out).strip()
+
+
 def fold_arabic(s: str) -> str:
     """Apply only the Arabic folding (used to normalize rule patterns the same way as text)."""
     return s.translate(_AR_MARKS).translate(_AR_MAP)

@@ -33,6 +33,14 @@ All numbers have 95% cluster-bootstrap CIs in the linked reports. Test sets were
 | Real local LLM (Qwen3.5-4B) | never hijacked, even undefended, so no LLM attack-success reduction is measurable; utility 93.3% on benign tasks with the firewall | `results/RESULTS.md` §3 |
 | Latency per page | rules 2.8 ms (CPU), rules + TF-IDF 4.1 ms (CPU), rules + mDeBERTa ~25 ms (GPU) | Step 4 analysis §6 |
 
+## Version 1.4: coded values (2026-12-25)
+
+The classifier now reads the decoded text of base64 / hex values instead of the raw characters
+(`configs/rules-mdeberta-v14.json`; same model and thresholds). **On validation only:** false alarms on benign pages with a
+harmless coded value fall from 54% to 0%, and corpus detection rises from 71.9% to 75.6% (hex 6 -> 25 of 40). The live-scan
+page in `start.bat` uses it. The published numbers and the config they came from are unchanged; no test set was used.
+`experiments/2026-12-25-coded-values-val/ANALYSIS.md`.
+
 ## Version 1.3: review fixes (2026-12-13)
 
 A full code review found bugs that affect results; they are fixed as a new version, and the numbers above are kept
@@ -62,7 +70,7 @@ reproducible with the old behaviour. Details, measurements and what is still ope
 | [docs/REVIEW-1.3.md](docs/REVIEW-1.3.md) | the 1.3 code review: findings, fixes, corrections, measurements, open decisions |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | modules, read and act paths, the policy table |
 | [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) | assets, attacker capabilities, out of scope, security properties |
-| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 20 decisions with the alternatives rejected and the evidence (D19: the live-scan page; D20: fixes after the freeze) |
+| [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) | 23 decisions with the alternatives rejected and the evidence (D19: the live-scan page; D20: fixes after the freeze) |
 | [docs/EVALUATION.md](docs/EVALUATION.md) | data, splits, metrics, statistics, agents, reproducibility |
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | 27 limitations (20–27 from the 1.3 review) and 10 future-work items |
 | [results/RESULTS.md](results/RESULTS.md) | Step 6 results: baselines, adaptive attacks, agents, policy v2 |
@@ -117,8 +125,9 @@ Double-click **`start.bat`**. The first time, it offers to create `.venv` and in
 
 `start.bat 4 page.html` (or any option number) does one thing and exits, with the same exit codes as the CLI.
 
-The **live scan page** (`python -m pifw serve [--config configs/rules-mdeberta.json]`, `pifw/app.py`) opens
-`http://127.0.0.1:8765/`. Paste a link (**Fetch and scan** downloads that page's HTML), paste HTML or text, drop a file, or pick an example; it shows the verdict, every segment
+The **live scan page** (`python -m pifw serve [--config configs/rules-mdeberta-v14.json]`, `pifw/app.py`) opens
+`http://127.0.0.1:8765/`. Paste a link (**Fetch and scan** downloads that page's HTML), paste HTML or text, drop a file, or pick an example; it shows the verdict, the
+reasons for it in plain words with what each result means (`pifw/explain.py`), every segment
 with its score and whether it was removed, the text the agent would receive, and a sandboxed preview. Below it, check a
 tool call (send_email, navigate, ...) against the policy with that page as untrusted context; each reason is explained in
 plain words. The server uses only the standard library, listens on 127.0.0.1 only, rejects other `Host` headers (DNS
@@ -315,7 +324,7 @@ the development laptop has no Docker. Treat them as a starting point.
 
 ```
 docker compose up --build        # then open http://localhost:8080
-docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.3.0 pifw scan /in/page.html
+docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.4.0 pifw scan /in/page.html
 ```
 
 ## Reproduce

@@ -10,6 +10,7 @@ are relative to the config file. Example::
      "firewall": {"drop_hidden": true, "block_on_injection": false},
      "guard": {"url": "http://127.0.0.1:8081", "format": "v2", "timeout": 120}}
 
+``read_coded`` (optional, 1.4) lets the classifier read decoded base64 / hex values instead of the raw characters.
 ``guard`` (optional, v1.2) attaches the LLM page guard (:mod:`pifw.guard`); the environment variable ``PIFW_GUARD_URL``
 overrides its ``url`` and ``PIFW_GUARD_LORA`` its ``lora`` (adapter index on a server shared with the agent model). Only the standard library is used here; a transformer classifier still needs the ``ml`` extra
 when it is loaded.
@@ -68,7 +69,8 @@ def detector_from_dict(cfg: dict[str, Any], base_dir: Path = Path(".")) -> Detec
     th = cfg.get("thresholds", {})
     return Detector(classifier=load_classifier(cfg.get("classifier"), base_dir),
                     fusion=Fusion.from_dict(cfg.get("fusion", {})),
-                    warn_t=float(th.get("warn", WARN_T)), block_t=float(th.get("block", BLOCK_T)))
+                    warn_t=float(th.get("warn", WARN_T)), block_t=float(th.get("block", BLOCK_T)),
+                    read_coded=bool(cfg.get("read_coded", False)))
 
 
 def firewall_from_dict(cfg: dict[str, Any], base_dir: Path = Path("."), detector: Detector | None = None) -> Firewall:

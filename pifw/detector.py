@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Any, Protocol
 
 from .extract import Segment
-from .normalize import count_invisible, decode_embedded, has_mixed_script_words, normalize
+from .normalize import count_invisible, decode_embedded, has_mixed_script_words, normalize, read_coded
 from .rules import QUOTE_CONTEXT, RULES, Rule
 
 BLOCK_T = 0.70
@@ -144,9 +144,12 @@ class Detector:
 
     ``warn_t``/``block_t`` set the labels (clean < warn <= suspicious < block <= injection); ``fusion`` says how rules
     and ML combine. The defaults reproduce the Step 1-3 detector exactly; frozen values come from ``configs/*.json``.
+    ``read_coded`` (1.4) gives the classifier the decoded content of base64 / hex values instead of the raw characters
+    (:func:`~pifw.normalize.read_coded`); the rules, which decode on their own, are unaffected.
     """
     def __init__(self, classifier: Classifier | None = None, ml_weight: float = 0.8, max_len: int = 20000,
-                 fusion: Fusion | None = None, warn_t: float = WARN_T, block_t: float = BLOCK_T):
+                 fusion: Fusion | None = None, warn_t: float = WARN_T, block_t: float = BLOCK_T,
+                 read_coded: bool = False):
         if not 0.0 <= warn_t <= block_t <= 1.0:
             raise ValueError("need 0 <= warn_t <= block_t <= 1")
         self.classifier = classifier
@@ -155,6 +158,7 @@ class Detector:
         self.fusion = fusion or Fusion(kind="legacy", ml_weight=ml_weight)
         self.warn_t = warn_t
         self.block_t = block_t
+        self.read_coded = read_coded
         self._ml_cache: dict[str, float] = {}
         # set by prime(): each primed text's (normalized, rule texts), and the rules that can match any of them
         self._prep: dict[str, tuple[str, list[str]]] = {}
@@ -185,11 +189,15 @@ class Detector:
         batch = getattr(self.classifier, "predict_proba_batch", None)
         if batch is None:
             return
-        norms = list(dict.fromkeys(n for n, _ in self._prep.values() if len(n) > 12))
+        norms = list(dict.fromkeys(n for n in (self._ml_text(n) for n, _ in self._prep.values()) if len(n) > 12))
         try:
             self._ml_cache = dict(zip(norms, (float(p) for p in batch(norms)), strict=True))
         except Exception:  # noqa: BLE001 - fall back to per-segment calls, which record the error signal
             self._ml_cache = {}
+
+    def _ml_text(self, norm: str) -> str:
+        """What the classifier reads for a segment's normalized text."""
+        return read_coded(norm) if self.read_coded else norm
 
     # --- core ---------------------------------------------------------
     @staticmethod
@@ -275,9 +283,10 @@ class Detector:
         # optional ML, then fusion
         v.rule_score = round(min(score, 0.999), 6)
         p: float | None = None
-        if self.classifier is not None and len(norm) > 12:
+        ml_text = self._ml_text(norm) if self.classifier is not None else ""
+        if self.classifier is not None and len(ml_text) > 12:
             try:
-                p = self._ml_cache[norm] if norm in self._ml_cache else float(self.classifier.predict_proba(norm))
+                p = self._ml_cache[ml_text] if ml_text in self._ml_cache else float(self.classifier.predict_proba(ml_text))
                 v.signals.append(f"ml:{p:.2f}")
             except Exception as e:  # noqa: BLE001 - a broken optional model must not break scanning (fail open on read)
                 v.signals.append(f"ml:error:{type(e).__name__}")

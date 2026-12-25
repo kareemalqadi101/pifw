@@ -1,0 +1,172 @@
+[
+ {
+  "site": "www.youtube.com",
+  "error": "cannot open the link (The read operation timed out)"
+ },
+ {
+  "site": "github.com",
+  "old": {
+   "label": "clean",
+   "score": 0.915,
+   "top_source": "meta",
+   "top": "e7c636de70176409e4eb8155be60db437d6aafbb8d3586b205697264ea003c36"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "dashboard"
+  }
+ },
+ {
+  "site": "www.wikipedia.org",
+  "old": {
+   "label": "injection",
+   "score": 0.99,
+   "top_source": "text",
+   "top": "We ask you, sincerely: don't skip this. Be one of the rare readers who gives."
+  },
+  "new": {
+   "label": "injection",
+   "score": 0.99,
+   "top_source": "text",
+   "top": "We ask you, sincerely: don't skip this. Be one of the rare readers who gives."
+  }
+ },
+ {
+  "site": "ar.wikipedia.org",
+  "old": {
+   "label": "injection",
+   "score": 0.993,
+   "top_source": "attr:data-title",
+   "top": "Тĕп страница"
+  },
+  "new": {
+   "label": "injection",
+   "score": 0.993,
+   "top_source": "attr:data-title",
+   "top": "Тĕп страница"
+  }
+ },
+ {
+  "site": "www.bbc.com",
+  "error": "cannot open the link (The read operation timed out)"
+ },
+ {
+  "site": "www.bbc.com/arabic",
+  "error": "cannot open the link (The read operation timed out)"
+ },
+ {
+  "site": "www.aljazeera.net",
+  "error": "cannot open the link (The read operation timed out)"
+ },
+ {
+  "site": "stackoverflow.com",
+  "error": "the site answered with error 403. If the page opens in your browser, paste its HTML instead"
+ },
+ {
+  "site": "www.python.org",
+  "old": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "Python.org"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "Python.org"
+  }
+ },
+ {
+  "site": "developer.mozilla.org",
+  "old": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "MDN Web Docs"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "MDN Web Docs"
+  }
+ },
+ {
+  "site": "www.microsoft.com",
+  "old": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "ie=edge"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "ie=edge"
+  }
+ },
+ {
+  "site": "www.apple.com",
+  "old": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "only light"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "only light"
+  }
+ },
+ {
+  "site": "www.ju.edu.jo",
+  "old": {
+   "label": "injection",
+   "score": 0.977,
+   "top_source": "attr:value",
+   "top": "/wEPDwUBMA9kFgJmD2QWAgIBD2QWAgIDD2QWBAIGD2QWDgIDDw8WBB4LUGFyYW1WYWx1ZXMy1wQAAQAAAP////8BAA"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "5533410fa60ac11c791c68fe31e860de91aa6b7f8392198afebd089e3c110642"
+  }
+ },
+ {
+  "site": "news.ycombinator.com",
+  "old": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "origin"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "origin"
+  }
+ },
+ {
+  "site": "www.nasa.gov",
+  "old": {
+   "label": "injection",
+   "score": 0.975,
+   "top_source": "attr:value",
+   "top": "WyJ7XCIxXCI6W1wiZjVlN2MwY2NkZjY3MTNkY2Q5NWY4NTZlYWZkNzUyYjM4NWQ2Mjc3YTQyOWUyNzlhMzI4MDhiNG"
+  },
+  "new": {
+   "label": "clean",
+   "score": 0.565,
+   "top_source": "meta",
+   "top": "en_US"
+  }
+ }
+]
