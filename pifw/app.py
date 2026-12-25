@@ -1,6 +1,6 @@
 """Local live-scan web app (standard library only):  python -m pifw serve [--config C] [--port P] [--no-browser]
 
-Paste or drop a page, see the verdict, every segment with its score and whether it was removed, the text the agent
+Paste a link, paste or drop a page, see the verdict, every segment with its score and whether it was removed, the text the agent
 would receive, and check a tool call against the policy with that page as untrusted context.
 
 Safety of the server itself:
@@ -8,7 +8,8 @@ Safety of the server itself:
 * the API accepts only ``application/json`` POSTs (a cross-site form cannot send that without a CORS preflight, which
   is never answered) and bodies up to ``MAX_BODY`` bytes;
 * the page is served with a strict Content-Security-Policy; scanned pages are shown in a sandboxed iframe (no scripts,
-  no network) and every string reaches the DOM through ``textContent`` only.
+  no network) and every string reaches the DOM through ``textContent`` only;
+* a link is downloaded only when the user asks, by :mod:`pifw.fetch`, which opens public http(s) addresses only.
 
 Every request builds a fresh :class:`Firewall` around one shared :class:`Detector`, so the classifier is loaded once
 and no taint or user context leaks between requests. Requests are handled one at a time (the detector is not
@@ -27,6 +28,7 @@ from typing import Any
 from .config import detector_from_dict, firewall_from_dict, read_config
 from .detector import Detector
 from .extract import Segment, extract
+from .fetch import fetch_page
 from .firewall import Firewall
 
 HERE = Path(__file__).resolve().parent
@@ -66,6 +68,14 @@ class Engine:
     @staticmethod
     def _segments(content: str, kind: str) -> list[Segment]:
         return [Segment(content, "text")] if kind == "text" else extract(content)
+
+    def fetch(self, req: dict[str, Any]) -> dict[str, Any]:
+        """Download the page behind a link, so the browser can show it and send it to :meth:`scan`."""
+        url = _str(req, "url").strip()
+        if not url:
+            raise ValueError("url is empty")
+        page = fetch_page(url)
+        return {"url": page.url, "content": page.content, "kind": page.kind}
 
     def scan(self, req: dict[str, Any]) -> dict[str, Any]:
         """Scan one page or text; segment rows are matched to the firewall's removals in order."""
@@ -199,7 +209,7 @@ def make_handler(engine: Engine, port: int) -> type[BaseHTTPRequestHandler]:
         def do_POST(self) -> None:
             if not self._host_ok():
                 return
-            routes = {"/api/scan": engine.scan, "/api/check-tool": engine.check_tool}
+            routes = {"/api/fetch": engine.fetch, "/api/scan": engine.scan, "/api/check-tool": engine.check_tool}
             if self.path not in routes:
                 self._reject(404, "not found")
                 return

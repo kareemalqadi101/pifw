@@ -118,12 +118,14 @@ Double-click **`start.bat`**. The first time, it offers to create `.venv` and in
 `start.bat 4 page.html` (or any option number) does one thing and exits, with the same exit codes as the CLI.
 
 The **live scan page** (`python -m pifw serve [--config configs/rules-mdeberta.json]`, `pifw/app.py`) opens
-`http://127.0.0.1:8765/`. Paste HTML or text, drop a file, or pick an example; it shows the verdict, every segment
+`http://127.0.0.1:8765/`. Paste a link (**Fetch and scan** downloads that page's HTML), paste HTML or text, drop a file, or pick an example; it shows the verdict, every segment
 with its score and whether it was removed, the text the agent would receive, and a sandboxed preview. Below it, check a
 tool call (send_email, navigate, ...) against the policy with that page as untrusted context; each reason is explained in
 plain words. The server uses only the standard library, listens on 127.0.0.1 only, rejects other `Host` headers (DNS
 rebinding) and non-JSON or oversized (> 5 MB) requests, and serves the page under a strict Content-Security-Policy.
-Each request gets a fresh firewall, so no taint carries over between scans.
+Each request gets a fresh firewall, so no taint carries over between scans. Links are opened by `pifw/fetch.py`: public
+http(s) addresses only (not localhost or the local network, also after a redirect), at most 3 MB, no JavaScript, so text
+that a site adds with scripts is not scanned.
 
 ## Quickstart
 

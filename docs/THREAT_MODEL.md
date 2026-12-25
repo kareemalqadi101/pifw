@@ -84,6 +84,8 @@ defends against, and what it does not:
 | a malicious website sends a cross-site POST | the API takes only `application/json`, which needs a CORS preflight that is never answered | yes (415 for other types) |
 | a scanned page runs script in the tool's page | the preview is an iframe with `sandbox=""` (no scripts, no same-origin); every string is written with `textContent`; strict CSP (`script-src 'self'`) | `textContent` only: by review |
 | huge requests | 5 MB cap; larger bodies get 413 | yes |
+| a fetched link, or its redirect, reaches this computer or the local network (SSRF) | `pifw/fetch.py` opens only http(s) on public addresses, checks every redirect, and checks the connected address before sending the request (behind an HTTP proxy only the name look-up is checked) | yes (`tests/test_fetch.py`) |
+| a fetched page is huge or never ends | 3 MB cap (also after gzip), time and redirect limits; refused, never cut | size and redirects |
 | one scan's taint changes the next decision | a fresh `Firewall` per request | yes |
 
 Out of scope for it: authentication, rate limiting, multiple users, and use as a network service.

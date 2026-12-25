@@ -54,7 +54,8 @@ Every limitation below was either measured or found during the project. None is 
     ONNX).
 19. **The Docker files were never built** (no Docker on the development machine). There is no deployable API: the
     live-scan page (`python -m pifw serve`, D19) is a single-user local tool on 127.0.0.1 with no authentication or
-    rate limiting, serving one request at a time. It was tested by hand in a browser and by unit tests of its
+    rate limiting, serving one request at a time. When it fetches a link it reads the HTML the server sends: text added
+    by JavaScript, pages behind a login and sites that block automated requests are not covered. It was tested by hand in a browser and by unit tests of its
     request handling, not under load or by a penetration test.
 
 ### Found by the 1.3 code review (details and measurements: `docs/REVIEW-1.3.md`)

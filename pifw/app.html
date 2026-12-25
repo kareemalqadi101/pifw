@@ -100,11 +100,17 @@
       <button type="button" id="kind-text" aria-pressed="false">Plain text</button>
     </div>
     <textarea id="content" spellcheck="false" aria-label="Page content"
-      placeholder="Paste a page's HTML (or plain text) here, drop an .html / .txt file on this box, or pick an example."></textarea>
+      placeholder="Paste a page's HTML (or plain text) here, drop an .html / .txt file on this box, or pick an example. To scan a live page, paste its link below."></textarea>
     <div class="grid2" style="gap:12px">
       <div>
-        <label class="f" for="url">Page URL (optional; the firewall also checks it)</label>
-        <input type="text" id="url" placeholder="https://shop.example/kettle" spellcheck="false">
+        <label class="f" for="url">Link to the page</label>
+        <div class="row" style="flex-wrap:nowrap">
+          <input type="text" id="url" inputmode="url" placeholder="https://shop.example/kettle" spellcheck="false"
+            aria-describedby="url-hint">
+          <button type="button" class="btn" id="fetch" style="white-space:nowrap">Fetch and scan</button>
+        </div>
+        <div class="hint" id="url-hint">Downloads the page's HTML and scans it, replacing the box above. Text that a
+          site adds with JavaScript is not included.</div>
       </div>
       <div>
         <label class="f" for="file">Or open a file</label>
@@ -114,7 +120,7 @@
     <div class="row" style="margin-top:12px">
       <button type="button" class="btn primary" id="scan">Scan page</button>
       <button type="button" class="btn" id="clear">Clear</button>
-      <span class="hint">Ctrl+Enter scans. Nothing leaves this computer.</span>
+      <span class="hint">Ctrl+Enter scans. Scanning runs on this computer; only a link you fetch is requested from its site.</span>
     </div>
     <div id="scan-error" class="error" role="alert" hidden></div>
   </section>
@@ -182,7 +188,7 @@
   </section>
 </main>
 <footer>
-  <p>Local pifw server: requests go only to this computer. Results for one page are illustrative; measured rates with
+  <p>Local pifw server: pages are scanned on this computer, and only links you fetch are requested from the web. Results for one page are illustrative; measured rates with
     confidence intervals are in results/RESULTS.md.</p>
 </footer>
 <script src="/app.js"></script>

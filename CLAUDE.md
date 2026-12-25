@@ -300,6 +300,9 @@ experiments. NEVER run `python -m eval.corpus` / `make corpus` without --out (ov
 never edit eval/corpus.py, techniques.py, semguard.py, adaptive.py (their hashes are in the frozen manifests).
 Do not start experiments while `eval.reproduce` runs (it moves every new experiments/ folder into its own).
 Tests: 481 passed, 1 xfailed; ruff clean.
+Live-scan links (2026-12-25, owner's bug report): the URL box was only a label; `pifw/fetch.py` + `POST /api/fetch` now
+download the page (public addresses only, 3 MB, no JavaScript). Detection and policy unchanged. 515 passed, 1 xfailed.
+Remotes: origin = pifw-v2, pifw-v1 = the old repository.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**
 

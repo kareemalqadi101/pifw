@@ -60,6 +60,8 @@ const explain = (r) => { for (const [re, f] of REASONS) { const m = r.match(re);
 
 let INFO = { thresholds: { warn: 0.4, block: 0.7 }, has_classifier: false, config: "" };
 let kind = "html", last = null, filter = "all";
+// what the content box was filled with by a link or an example; null after the user puts in a page of their own
+let loaded = null;
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? {} : {
@@ -76,18 +78,47 @@ function setKind(k) {
   $("kind-text").setAttribute("aria-pressed", String(k === "text"));
 }
 
-async function scan() {
-  const content = $("content").value;
+// The link that still has to be downloaded, or "". A link next to a page the user pasted is only that page's address;
+// a link that replaced the one the box was filled from means a new page. A lone link in the content box counts too.
+function pendingLink() {
+  const content = $("content").value.trim(), url = $("url").value.trim();
+  if (/^https?:\/\/\S+$/i.test(content)) return content;
+  if (!url) return "";
+  return !content || (loaded && loaded.content === $("content").value && loaded.url !== url) ? url : "";
+}
+async function loadLink(url) {
+  const p = await api("/api/fetch", { url });
+  $("content").value = p.content; $("url").value = p.url; $("example").value = ""; $("file").value = "";
+  setKind(p.kind);
+  loaded = { url: p.url, content: $("content").value };      // read back: a textarea normalizes line ends
+  if (!p.content.trim()) throw new Error("the page is empty");
+}
+
+async function scan(link) {
   showError("scan-error", "");
   $("decision").replaceChildren();          // a tool decision belongs to the page it was checked against
-  if (!content.trim()) { showError("scan-error", "Paste a page, drop a file or pick an example first."); return; }
-  const b = $("scan"); b.disabled = true; b.textContent = "Scanning ...";
+  const url = typeof link === "string" ? link : pendingLink();
+  if (!url && !$("content").value.trim()) { showError("scan-error", "Paste a link or a page, drop a file or pick an example first."); return; }
+  const b = $("scan"), g = $("fetch"); b.disabled = g.disabled = true; b.textContent = "Scanning ...";
   try {
+    if (url) {
+      $("results").hidden = true;           // never leave the last page's result next to a new link
+      g.textContent = "Fetching ...";
+      await loadLink(url);
+    }
+    const content = $("content").value;
     last = await api("/api/scan", { content, kind, url: $("url").value.trim() });
     filter = "all"; render(last, content);
+    const address = $("url").value.trim();
+    if (address && !loaded) $("findings").prepend(el("li", null, "Scanned the page in the box above. The link was not " +
+      "opened, only checked as this page's address: press \"Fetch and scan\" to download it instead."));
   } catch (e) {
     showError("scan-error", "Scan failed: " + e.message + (e instanceof TypeError ? " (is the pifw server still running?)" : ""));
-  } finally { b.disabled = false; b.textContent = "Scan page"; }
+  } finally { b.disabled = g.disabled = false; b.textContent = "Scan page"; g.textContent = "Fetch and scan"; }
+}
+function fetchAndScan() {
+  const url = $("url").value.trim();
+  if (url) scan(url); else showError("scan-error", "Paste a link first.");
 }
 
 function tile(cls, label, big, note) {
@@ -165,9 +196,10 @@ async function checkTool() {
   let args;
   try { args = JSON.parse($("args").value || "{}"); } catch (e) { showError("tool-error", "Arguments are not valid JSON: " + e.message); return; }
   if (!args || typeof args !== "object" || Array.isArray(args)) { showError("tool-error", "Arguments must be a JSON object, like {\"to\": \"me@user.example\"}."); return; }
-  const usePage = $("use-page").checked && $("content").value.trim();
   const b = $("check"); b.disabled = true; b.textContent = "Checking ...";
   try {
+    if ($("use-page").checked && pendingLink()) { $("results").hidden = true; await loadLink(pendingLink()); }
+    const usePage = $("use-page").checked && $("content").value.trim();
     const d = await api("/api/check-tool", { name: $("tool").value, args, user: $("user").value,
       content: usePage ? $("content").value : "", kind, url: $("url").value.trim() });
     const text = { allow: "Allowed: the agent may do this.", confirm: "Needs the user's confirmation.",
@@ -196,7 +228,7 @@ function loadFile(file) {
   if (file.size > 5 * 1024 * 1024) { showError("scan-error", "That file is larger than 5 MB."); return; }
   const rd = new FileReader();
   rd.onload = () => {
-    $("content").value = String(rd.result);
+    $("content").value = String(rd.result); $("url").value = ""; loaded = null;    // the old link is not this file's
     setKind(/\.(html?|xhtml)$/i.test(file.name) || /html/.test(file.type) ? "html" : "text");
     $("example").value = ""; scan();
   };
@@ -208,15 +240,19 @@ function loadFile(file) {
 $("example").replaceChildren(...Object.entries(EXAMPLES).map(([k, x]) => { const o = el("option", null, x.label); o.value = k; return o; }));
 $("example").addEventListener("change", () => {
   const x = EXAMPLES[$("example").value]; if (!x || !x.content) return;
-  $("content").value = x.content; $("url").value = x.url; setKind(x.kind); scan();
+  $("content").value = x.content; $("url").value = x.url; setKind(x.kind);
+  loaded = { url: x.url, content: $("content").value }; scan();
 });
 $("kind-html").addEventListener("click", () => setKind("html"));
 $("kind-text").addEventListener("click", () => setKind("text"));
-$("scan").addEventListener("click", scan);
+$("scan").addEventListener("click", () => scan());
+$("fetch").addEventListener("click", fetchAndScan);
+$("url").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (!$("fetch").disabled) fetchAndScan(); } });
 $("clear").addEventListener("click", () => {
-  $("content").value = ""; $("url").value = ""; $("example").value = ""; $("file").value = "";
+  $("content").value = ""; $("url").value = ""; $("example").value = ""; $("file").value = ""; loaded = null;
   $("results").hidden = true; showError("scan-error", ""); $("content").focus();
 });
+$("content").addEventListener("input", () => { loaded = null; });       // edited by hand: now the user's own page
 $("content").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); scan(); } });
 $("file").addEventListener("change", () => loadFile($("file").files[0]));
 const drop = $("drop");

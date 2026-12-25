@@ -73,7 +73,7 @@ indirect prompt injection. My project is a firewall that sits between the web an
 ---
 
 ## If an examiner wants to try a page (live-scan page, optional)
-- In the live-scan tab, paste the examiner's HTML or text, drop a file, or pick a built-in example ("Hidden
+- In the live-scan tab, paste a link and press **Fetch and scan** (needs internet), paste the examiner's HTML or text, drop a file, or pick a built-in example ("Hidden
   instruction", "Visible instruction posing as an error", "Normal page (Arabic)", ...). The result shows the verdict,
   every segment with its score, which ones were removed, and **What the agent receives**: the only text that would
   reach the agent.

@@ -129,7 +129,10 @@ Added after a laptop sleep and an app restart corrupted runs (Step 6).
   iframe with no scripts or network. Each request builds a fresh `Firewall` around one shared `Detector`, so the model
   loads once and no taint leaks from one scan into the next. Requests are served one at a time (the detector is not
   thread-safe).
-- *Rejected:* FastAPI (a dependency for four routes, against D7); a public or multi-user service (out of scope: no
+- *Links (fixed 2026-12-25):* the page had a URL box that only labelled the pasted HTML, so a pasted link was never
+  opened. `pifw/fetch.py` now downloads it, with the limits in `THREAT_MODEL.md`. A browser engine would also see text
+  added by JavaScript, but it is a heavy dependency (D7) and would run the page's code.
+- *Rejected:* FastAPI (a dependency for a few routes, against D7); a public or multi-user service (out of scope: no
   authentication, no rate limiting, and the threat model is one user on one machine).
 - *Effect on results:* none. Detection and policy code are unchanged; the page calls the same `Firewall` API as the
   evaluation, and the frozen configs are loaded as they are.
