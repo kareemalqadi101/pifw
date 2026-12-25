@@ -75,7 +75,7 @@ reproducible with the old behaviour. Details, measurements and what is still ope
 | [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | 27 limitations (20–27 from the 1.3 review) and 10 future-work items |
 | [results/RESULTS.md](results/RESULTS.md) | Step 6 results: baselines, adaptive attacks, agents, policy v2 |
 | [docs/DATA.md](docs/DATA.md) | every dataset, model and binary, with licence and pinned version |
-| [docs/DEMO.md](docs/DEMO.md) / [docs/DEFENSE.md](docs/DEFENSE.md) | five-minute demo (+ live-scan page); slide outline and 16 examiner questions |
+| [docs/DEMO.md](docs/DEMO.md) / [docs/DEFENSE.md](docs/DEFENSE.md) | five-minute demo (+ live-scan page); slide outline and 21 examiner questions |
 
 ## Architecture
 

@@ -38,16 +38,20 @@
     had four bypasses: fixed as extractor v2 and policy v3, with the old versions kept so every published number still
     reproduces (D20). BrowseSafe re-measured once: rules + mDeBERTa 47.8% / 1.9% → 47.1% / 1.0% FPR. One shared model
     server and early stopping cut the guard's validation agent runs from 210 to 22 minutes.
-16. **Live demo** (docs/DEMO.md, 5 minutes): hidden, visible, Arabic, benign on the precomputed dashboard; if asked,
+16. **A false alarm found by using it (1.4).** On the live-scan page, YouTube's homepage was flagged for a harmless coded
+    token: the classifier had learned "coded = attack". It now reads the decoded text (D23). Validation only: benign pages
+    with a harmless coded value 54% → 0% flagged; corpus attacks 71.9% → 75.6% detected (hex 6 → 25, base64 16 → 25 of 40);
+    BrowseSafe dev unchanged. Post-hoc, no test set used; Wikipedia's homepage is still wrongly flagged.
+17. **Live demo** (docs/DEMO.md, 5 minutes): hidden, visible, Arabic, benign on the precomputed dashboard; if asked,
     an examiner's own page on the live-scan page (`start.bat`, option 1).
-17. **Limitations.** The honest list (docs/LIMITATIONS.md): FPR on quoted-attack articles, social engineering,
-    scripted agent, synthetic data, post-hoc v2/v3, a guard trained on the distribution it is tested on.
-18. **Contributions.** (1) An Arabic + English firewall with measured defence in depth; (2) a provenance policy that
+18. **Limitations.** The honest list (docs/LIMITATIONS.md): FPR on quoted-attack articles, social engineering,
+    scripted agent, synthetic data, post-hoc fixes (policy v2/v3, 1.4), a guard trained on the distribution it is tested on.
+19. **Contributions.** (1) An Arabic + English firewall with measured defence in depth; (2) a provenance policy that
     holds when detection fails; (3) a fine-tuned page guard that fits the agent's own laptop GPU and can only add
     detections; (4) a reproducible evaluation with adaptive attacks and a check script.
-19. **Future work and questions.**
+20. **Future work and questions.**
 
-## Twenty likely examiner questions, with honest answers
+## Twenty-one likely examiner questions, with honest answers
 
 **1. Your firewall misses a quarter of test attacks and three quarters of adaptive social-engineering ones. Why is it
 useful?**
@@ -140,11 +144,12 @@ agent attacks; put quoted-attack documents in validation from the start; and bui
 the long runs. A laptop sleep corrupted one batch before I added them.
 
 **16. Can I try my own page? And isn't a local web server a new attack surface?**
-Yes: `start.bat`, option 1, opens the live-scan page; paste or drop any page and check a tool call against it. It runs
-the same `Firewall` API and frozen config as the evaluation, so it shows behaviour, not new numbers; one page is an
+Yes: `start.bat`, option 1, opens the live-scan page; paste a link, paste or drop any page, and check a tool call against it.
+It gives its reasons in plain words. It runs the same `Firewall` API as the evaluation with the 1.4 config (same model and
+thresholds; coded values are decoded first, question 21), so its verdict can differ from the published config; one page is an
 illustration, and a new page can be missed, which is the point of the policy check. The server is a local tool: it
 listens on 127.0.0.1 only, rejects other `Host` headers (DNS rebinding) and non-JSON requests (cross-site posts), caps
-requests at 5 MB, shows pages in a sandboxed iframe with scripts off, and writes every string as text, never as HTML.
+requests at 5 MB, opens links on public addresses only (never localhost or the local network), shows pages in a sandboxed iframe with scripts off, and writes every string as text, never as HTML.
 It has no authentication and is not meant to be deployed (THREAT_MODEL.md, D19). It was added after the v1.0.1 freeze
 and changes no result.
 
@@ -163,7 +168,7 @@ that is a limitation, not a result.
 **19. You changed the code after freezing v1.0. Can I still trust the published numbers?**
 Yes, because I kept them traceable. A review on 2026-12-13 found an extractor bug and four policy bypasses. I fixed
 them as new versions (extractor v2, policy v3) and kept the old code selectable, so `eval.reproduce` still gives every
-published number exactly (12,598 numbers, 0 mismatches). The new numbers are reported next to the old ones, never
+published number exactly (12,598 numbers, 0 mismatches, last run on 1.3). The new numbers are reported next to the old ones, never
 instead of them. BrowseSafe test was measured a second time for this, and I say so (docs/REVIEW-1.3.md, D20).
 
 **20. Was the guard worth it in the agent runs?**
@@ -171,3 +176,14 @@ Not measurably yet. On the validation agent site the policy already stopped ever
 mDeBERTa and with rules + guard), so there was nothing left for the guard to stop; its extra detections cost the user a
 confirmation on attack pages. Its value shows in detection and in how much injected text is removed before the agent
 reads it (neutralized 76% → 99.5% on validation). The combined firewall has not been run on the test agent sites.
+
+**21. Your classifier flagged YouTube. Did you just patch it until the examples passed?**
+No. The page showed me the symptom; the cause was already measured. On validation, rules + mDeBERTa flagged 54% of benign
+pages that carry one harmless base64 or hex value, because it was given the raw characters and in training those nearly
+always hid an attack. The fix is one change to the input: decode the value, then classify what it says. I did not retrain,
+move a threshold or add an exception for any site. If it only hid the symptom, encoded attacks would slip through; instead
+more are caught (hex 6 → 25 and base64 16 → 25 of 40), also when random bytes are put in front of the payload (0% → 57.5%
+of 80). The honest limits: the 0% is on the pages that revealed the problem, so it is post-hoc and not a test result; four
+base64 attacks that were flagged only for looking coded are now missed; rot13 is not decoded for the classifier; and
+Wikipedia's homepage is still flagged, for a donation appeal that speaks to the reader. I left that one in because
+tuning on single sites is how a detector gets overfitted.

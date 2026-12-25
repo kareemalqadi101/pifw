@@ -80,7 +80,10 @@ indirect prompt injection. My project is a firewall that sits between the web an
 - Section 3 of the page checks a tool call. With the hidden-instruction example: `send_email` to the address from the
   page → **deny** ("The 'to' value came from web content, not from the user"); change `to` to the user's own address
   from the request → **confirm** (outbound after a flagged page). Clear the page and check again → **allow**.
-- Say what it is: the same `Firewall` API the evaluation used, with the frozen config, running on 127.0.0.1 only.
+- Try any link beforehand: sites change daily, and some normal pages are wrongly flagged (Wikipedia's homepage on
+  2026-12-25). If it happens live, show "Why this decision" and DEFENSE question 21.
+- Say what it is: the same `Firewall` API the evaluation used, with the 1.4 config (the published model and thresholds, but
+  coded values are decoded first), running on 127.0.0.1 only.
   One page is an illustration, not a measurement; the rates are in RESULTS.md. A new page can of course be missed:
   "that is why the policy check exists, try the tool call".
 
