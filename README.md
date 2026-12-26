@@ -60,7 +60,7 @@ reproducible with the old behaviour. Details, measurements and what is still ope
 - **Run time:** the page guard stops generating once it has answered "clean" (clean pages take about half the time,
   same verdicts on all 1,248 validation pages), and the agent model and the guard share one server (the validation
   agent runs take 22 minutes instead of 210).
-- **Published numbers:** `python -m eval.reproduce all` still gives all 12,598 of them exactly (2026-12-13). It runs
+- **Published numbers:** `python -m eval.reproduce all` still gives all 12,598 of them exactly (2026-12-13, and on 1.4 on 2026-12-27). It runs
   with `PIFW_LEGACY_EXTRACT=1` and names the policy version of each run; never set that variable in real use.
 
 ## Documentation
@@ -335,6 +335,7 @@ docker run --rm -v "$PWD/page.html:/in/page.html:ro" pifw-demo:1.4.0 pifw scan /
 
 ```
 pip install -r requirements-lock.txt --extra-index-url https://download.pytorch.org/whl/cu128   # exact versions used
+python -m playwright install chromium   # once per computer account: the browser the agent runs use (large download)
 python -m eval.reproduce all      # = make reproduce: rebuild corpora + check hashes, regenerate figures,
                                   #   rerun every detector evaluation and scripted-agent run, compare every number
 python -m eval.reproduce full     # prints the slow, non-deterministic steps (training, local-LLM runs)

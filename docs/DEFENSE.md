@@ -168,7 +168,8 @@ that is a limitation, not a result.
 **19. You changed the code after freezing v1.0. Can I still trust the published numbers?**
 Yes, because I kept them traceable. A review on 2026-12-13 found an extractor bug and four policy bypasses. I fixed
 them as new versions (extractor v2, policy v3) and kept the old code selectable, so `eval.reproduce` still gives every
-published number exactly (12,598 numbers, 0 mismatches, last run on 1.3). The new numbers are reported next to the old ones, never
+published number exactly (12,598 numbers, 0 mismatches, last run on 1.4,
+2026-12-27). The new numbers are reported next to the old ones, never
 instead of them. BrowseSafe test was measured a second time for this, and I say so (docs/REVIEW-1.3.md, D20).
 
 **20. Was the guard worth it in the agent runs?**

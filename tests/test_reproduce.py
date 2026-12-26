@@ -4,6 +4,9 @@ from __future__ import annotations
 import json
 import sys
 
+import pytest
+
+from eval import reproduce as R
 from eval.reproduce import AGENT_RUNS, EXP, Reproducer, _numbers
 
 
@@ -98,3 +101,28 @@ def test_a_rebuild_that_changes_the_frozen_manifest_is_reported_and_undone(tmp_p
     r.rebuild([sys.executable, str(writer), str(manifest), frozen.replace("frozen", "new")], "drift", manifest)
     assert r.problems == ["drift: a rebuild no longer gives the frozen manifest.json"]
     assert json.loads(manifest.read_text(encoding="utf-8")) == {"sha256": "frozen"}       # the frozen manifest is kept
+
+
+def test_a_rerun_gets_its_own_folder_and_a_failed_command_is_not_compared(tmp_path, monkeypatch):
+    monkeypatch.setattr(R, "EXP", tmp_path)
+    first = R.Reproducer()
+    first.out.mkdir()
+    second = R.Reproducer()
+    assert second.out.name == first.out.name + "-2"
+    code = "import pathlib, sys; pathlib.Path(sys.argv[1]).mkdir(); sys.exit(int(sys.argv[2]))"
+    assert second.run([R.sys.executable, "-c", code, str(tmp_path / "crashed"), "1"], "crash", expect_output=True) == []
+    assert (second.out / "crashed").is_dir() and second.problems == ["crash: exit code 1"]
+    assert second.run([R.sys.executable, "-c", code, str(tmp_path / "fine"), "0"], "ok", expect_output=True) == [second.out / "fine"]
+
+
+def test_a_missing_browser_is_one_problem_that_says_what_to_do(tmp_path, monkeypatch):
+    from examples.browser_agent import tools
+
+    def missing() -> None:
+        raise RuntimeError("Executable doesn't exist at C:/x/chrome.exe")
+
+    monkeypatch.setattr(tools, "Browser", missing)
+    r = R.Reproducer(tmp_path / "out")
+    monkeypatch.setattr(r, "run", lambda *a, **k: pytest.fail("no agent run may start"))
+    R.agents(r)
+    assert len(r.problems) == 1 and "Executable doesn't exist" in r.problems[0] and "playwright install chromium" in r.problems[0]

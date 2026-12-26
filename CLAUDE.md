@@ -310,6 +310,8 @@ Dashboard (2026-12-27): 33 cases by fixed rules (`select_demos`: tour of 4 for d
 5 adaptive-v1 rewrites, benign pages). ONE page for examples + live scan: pifw/app.html + app.js (eval/dashboard_template.html is
 gone); `pifw serve` reads the cases from dashboard/index.html (`/api/examples`), eval/dashboard.py inlines the same page for
 offline use: after changing app.html/app.js rerun `python -m eval.dashboard`. Still built with the published rules-mdeberta.json, NOT v14 (validation only).
+eval.reproduce on 1.4 (2026-12-27): 12,598 numbers, 0 mismatches; the owner's agent runs died at start (Playwright's
+Chromium existed only inside the Claude app's private %LOCALAPPDATA%), Claude's rerun clean (experiments/reproduce-2026-12-27/SUMMARY.md).
 Remotes: origin = pifw-v2, pifw-v1 = the old repository.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

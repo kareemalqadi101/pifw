@@ -84,11 +84,20 @@ FULL = """Slow or non-deterministic parts (not run by `all`; expect different nu
   latency (machine-dependent): python -m eval.latency"""
 
 
+def fresh_folder(path: Path) -> Path:
+    """``path``, or ``path-2``, ``path-3``, ... if it exists: a rerun must never be compared with an earlier run's files."""
+    n, free = 1, path
+    while free.exists():
+        n += 1
+        free = path.with_name(f"{path.name}-{n}")
+    return free
+
+
 class Reproducer:
     """Runs commands, collects their new experiment folders and compares them with the references."""
 
     def __init__(self, out: Path | None = None):
-        self.out = out or EXP / f"reproduce-{dt.date.today().isoformat()}"
+        self.out = out or fresh_folder(EXP / f"reproduce-{dt.date.today().isoformat()}")
         self.problems: list[str] = []
         self.compared = 0
 
@@ -96,7 +105,8 @@ class Reproducer:
         """Run one command from the repo root; move the experiment folders it created into ``self.out``.
 
         Any non-zero exit code is a problem (a traceback and a failed ``--check`` both exit 1), and so is a command
-        that should have written an experiment folder (``expect_output``) and did not."""
+        that should have written an experiment folder (``expect_output``) and did not. A failed command returns no
+        folders, so whatever it left behind is kept for inspection but not compared."""
         before = set(EXP.iterdir())
         print(f"\n$ {' '.join(argv[3:] if argv[:3] == PY else argv)}", flush=True)
         res = subprocess.run(argv, cwd=ROOT, check=False, env={**os.environ, "PIFW_LEGACY_EXTRACT": "1"})
@@ -115,6 +125,9 @@ class Reproducer:
             else:
                 shutil.move(str(p), dest)
             moved.append(dest)
+        if res.returncode != 0:
+            print(f"  {label}: FAILED (exit code {res.returncode}), nothing compared", flush=True)
+            return []
         if expect_output and not moved:
             self.problems.append(f"{label}: the command wrote no experiment folder, nothing was compared")
         return moved
@@ -229,8 +242,23 @@ def detectors(r: Reproducer) -> None:
         r.compare(p / "metrics.json", EXP / "2026-11-24-step6-baselines" / "metrics.json", "step6 baselines")
 
 
+def browser_problem() -> str:
+    """Why the agent runs cannot start their browser ("" if they can)."""
+    try:
+        from examples.browser_agent.tools import Browser
+        Browser().close()
+        return ""
+    except Exception as e:  # noqa: BLE001 - playwright missing, its Chromium missing, or a failed launch
+        first = next((ln.strip() for ln in str(e).splitlines() if ln.strip()), "")
+        return (f"cannot start the test browser ({type(e).__name__}: {first[:160]}). Install it once with: "
+                f'"{sys.executable}" -m playwright install chromium')
+
+
 def agents(r: Reproducer) -> None:
     """Every scripted-agent run (deterministic: no LLM), on freshly built sites."""
+    if why := browser_problem():
+        r.problems.append(f"agents: {why}")
+        return
     r.run([*PY, "-m", "examples.browser_agent.site"], "step5 site")
     r.run([*PY, "-m", "examples.browser_agent.site", "--adaptive"], "adaptive site")
     for ref, args in AGENT_RUNS:
