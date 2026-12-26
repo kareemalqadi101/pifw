@@ -1,7 +1,8 @@
-"""Local live-scan web app (standard library only):  python -m pifw serve [--config C] [--port P] [--no-browser]
+"""Local web app, examples and live scan on one page (standard library only):  python -m pifw serve [--config C] [--port P] [--no-browser]
 
 Paste a link, paste or drop a page, see the verdict, every segment with its score and whether it was removed, the text the agent
-would receive, and check a tool call against the policy with that page as untrusted context.
+would receive, and check a tool call against the policy with that page as untrusted context. The other part of the page
+shows the precomputed examples of ``dashboard/index.html``, if that file is there.
 
 Safety of the server itself:
 * binds to 127.0.0.1 only and rejects requests whose ``Host`` is not this address (blocks DNS rebinding);
@@ -19,6 +20,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import re
 import sys
 import webbrowser
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -34,9 +36,19 @@ from .firewall import Firewall
 
 HERE = Path(__file__).resolve().parent
 STATIC = {"/": ("app.html", "text/html; charset=utf-8"), "/app.js": ("app.js", "text/javascript; charset=utf-8")}
+EXAMPLES = HERE.parent / "dashboard" / "index.html"       # written by eval/dashboard.py, with its data in a script block
 MAX_BODY = 5 * 1024 * 1024
 CSP = ("default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; "
        "frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+
+
+def load_examples(path: Path = EXAMPLES) -> bytes | None:
+    """The example data (JSON) inside the prebuilt dashboard page, or ``None`` if there is none."""
+    try:
+        m = re.search(r'<script id="data" type="application/json">(.*?)</script>', path.read_text(encoding="utf-8"), re.S)
+        return json.dumps(json.loads(m.group(1)), ensure_ascii=False).encode("utf-8") if m else None
+    except (OSError, ValueError):
+        return None
 
 
 class Engine:
@@ -206,6 +218,12 @@ def make_handler(engine: Engine, port: int) -> type[BaseHTTPRequestHandler]:
             path = self.path.split("?", 1)[0]
             if path == "/api/info":
                 self._json(200, engine.info())
+            elif path == "/api/examples":
+                data = load_examples()
+                if data is None:
+                    self._json(404, {"error": "no examples: build them with python -m eval.dashboard"})
+                else:
+                    self._send(200, data, "application/json; charset=utf-8")
             elif path in STATIC:
                 name, ctype = STATIC[path]
                 self._send(200, (HERE / name).read_bytes(), ctype)

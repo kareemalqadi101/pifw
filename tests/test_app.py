@@ -5,6 +5,7 @@ import http.client
 import json
 import threading
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
@@ -78,12 +79,25 @@ def _req(port: int, method: str, path: str, body: bytes | None = None, headers: 
 
 def test_server_serves_the_page_and_scans(server: int) -> None:
     code, headers, body = _req(server, "GET", "/")
-    assert code == 200 and b"live scan" in body and "default-src 'none'" in headers["Content-Security-Policy"]
+    assert code == 200 and b"Live scan" in body and b"Examples" in body and "default-src 'none'" in headers["Content-Security-Policy"]
     assert _req(server, "GET", "/app.js")[0] == 200
     assert json.loads(_req(server, "GET", "/api/info")[2])["has_classifier"] is False
     code, _, body = _req(server, "POST", "/api/scan", json.dumps({"content": HIDDEN}).encode(),
                          {"Content-Type": "application/json"})
     assert code == 200 and json.loads(body)["label"] == "injection"
+
+
+def test_examples_come_from_the_prebuilt_dashboard(server: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from pifw import app
+    page = tmp_path / "index.html"
+    monkeypatch.setattr(app.load_examples, "__defaults__", (page,))
+    assert _req(server, "GET", "/api/examples")[0] == 404                     # not built: the page shows the live scan only
+    page.write_text('<script id="data" type="application/json">{"demos": ["<\\/script> \u0639"]}</script>', encoding="utf-8")
+    code, _, body = _req(server, "GET", "/api/examples")
+    assert code == 200 and json.loads(body) == {"demos": ["</script> \u0639"]}
+    page.write_text('<script id="data" type="application/json">{broken</script>', encoding="utf-8")
+    assert _req(server, "GET", "/api/examples")[0] == 404
+    assert _req(server, "GET", "/api/examples", headers={"Host": "evil.example"})[0] == 421
 
 
 def test_server_rejects_foreign_host_wrong_type_bad_json_and_big_bodies(server: int) -> None:

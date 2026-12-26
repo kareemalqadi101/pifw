@@ -119,18 +119,19 @@ Double-click **`start.bat`**. The first time, it offers to create `.venv` and in
 |---|---|
 | 1 | **Live scan page** with rules + classifier (GPU, about 10 s to start) |
 | 2 | Live scan page, rules only (starts instantly, no GPU or ML packages needed) |
-| 3 | The precomputed demo dashboard (`dashboard/index.html`) |
+| 3 | The examples alone, offline (`dashboard/index.html`) |
 | 4 | Scan one file (drag it into the window) |
 | 5 / 6 | Quick tests (about 6 s) / all tests (about 30 s) |
 
 `start.bat 4 page.html` (or any option number) does one thing and exits, with the same exit codes as the CLI.
 
 The **live scan page** (`python -m pifw serve [--config configs/rules-mdeberta-v14.json]`, `pifw/app.py`) opens
-`http://127.0.0.1:8765/`. Paste a link (**Fetch and scan** downloads that page's HTML), paste HTML or text, drop a file, or pick an example; it shows the verdict, the
-reasons for it in plain words with what each result means (`pifw/explain.py`), every segment
-with its score and whether it was removed, the text the agent would receive, and a sandboxed preview. Below it, check a
-tool call (send_email, navigate, ...) against the policy with that page as untrusted context; each reason is explained in
-plain words. The server uses only the standard library, listens on 127.0.0.1 only, rejects other `Host` headers (DNS
+`http://127.0.0.1:8765/`. It has two parts, switched at the
+top. **Examples** are the 33 cases of the dashboard. **Live scan**: paste a link (**Fetch and scan** downloads that page's
+HTML), paste HTML or text, or drop a file; it shows the verdict, the reasons in plain words with what each result means
+(`pifw/explain.py`), every part of the page with its score and whether it was removed, a sandboxed preview, and the text
+the agent would receive. Below that, check an action (send an email, open a link, ...) against the policy with that page as
+untrusted context. Any example can be opened in the live scan with one button. The server uses only the standard library, listens on 127.0.0.1 only, rejects other `Host` headers (DNS
 rebinding) and non-JSON or oversized (> 5 MB) requests, and serves the page under a strict Content-Security-Policy.
 Each request gets a fresh firewall, so no taint carries over between scans. Links are opened by `pifw/fetch.py`: public
 http(s) addresses only (not localhost or the local network, also after a redirect), at most 3 MB, no JavaScript, so text
@@ -299,11 +300,14 @@ shown on a scripted worst-case agent because the real local model was never hija
 
 ## Demo dashboard (Step 7)
 
-`dashboard/index.html` is one self-contained page: open it in a browser, no server or network needed. For four demo
-pages (English hidden instruction, English visible instruction, Arabic instruction, Arabic benign page) it shows what
-the user sees, every segment the page carries (hidden, removed, kept, with scores), the verdict, and the same
-scripted hijacked agent run without and with the firewall, including each policy decision. The five-minute talk track is
-`docs/DEMO.md`.
+`dashboard/index.html` is one self-contained page: open it in a browser, no server or network needed. It is the same page
+as the live-scan server's (`pifw/app.html` + `pifw/app.js`, inlined), but its live-scan part needs the server. It has 33 cases:
+24 attack pages (every technique of the test site, an Arabic one, five attacker rewrites) and 9 ordinary pages, two of
+them security articles that quote attacks. Each case shows the route of the attack with and without the firewall, the
+reasons for the verdict in plain words, what the user sees, every part the page carries (hidden, removed, with scores),
+and each tool call and policy decision of the same scripted hijacked agent. Cases are picked by fixed rules
+(`eval/dashboard.py:select_demos`), so the ones the scan gets wrong are included. They are examples, not measured rates.
+The five-minute talk track is `docs/DEMO.md`.
 
 ```
 python -m eval.dashboard                                    # rebuild (rules + mDeBERTa: needs the ml extra + model)

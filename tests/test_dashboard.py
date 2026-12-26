@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+import pytest
+
 from eval import dashboard as D
 
 CONFIG = Path(__file__).resolve().parents[1] / "configs" / "rules-default.json"
@@ -33,12 +35,14 @@ def test_build_writes_one_self_contained_page(tmp_path):
     data = D.build(CONFIG, out=out, demos=[_demo("a1", ATTACK, "attack"), _demo("b1", BENIGN, "benign")])
     page = out.read_text(encoding="utf-8")
     assert _payload(page) == data                      # the embedded JSON round-trips exactly
-    assert "/*__DATA__*/" not in page and ".innerHTML" not in page    # untrusted text is never parsed as HTML
-    assert '<iframe id="view" sandbox=""' in page
+    assert ".innerHTML" not in page and "insertAdjacentHTML" not in page    # untrusted text is never parsed as HTML
+    assert page.count("<iframe") == 1 and 'sandbox=""' in page               # one shared preview, nothing allowed in it
     # the page colours and explains scores with the config's own thresholds, not fixed 0.4/0.7
     assert data["thresholds"] == {"warn": 0.4, "block": 0.7} and data["has_classifier"] is False
-    assert 'role="tablist"' in page
+    assert not re.search(r'(?:src|href)=["\']?(?:https?:)?//|@import|url\(|src="/', page.split('<script id="data"')[0])     # works offline
     a, b = data["demos"]
+    assert a["explanation"]["headline"].startswith("Flagged as an injection") and "section 3" not in str(a["explanation"])
+    assert b["explanation"]["headline"].startswith("Not flagged") and all("note" in s for s in a["segments"])
 
     # the hidden instruction is removed; of the two identical "Home" items only the hidden one is
     homes = [s for s in a["segments"] if s["text"] == "Home"]
@@ -91,3 +95,44 @@ def test_select_demos_follows_the_fixed_rules(tmp_path):
     demos = D.select_demos(site, adv)
     assert [d["id"] for d in demos] == ["attack-01", "attack-02", "ar-f1", "benign-01"]
     assert demos[2]["html"] == "<p>yes</p>" and demos[3]["lang"] == "ar"
+
+
+def _site(tmp_path: Path, tasks: list[dict], rows: list[dict]) -> tuple[Path, Path]:
+    site, adv = tmp_path / "site", tmp_path / "pages.jsonl"
+    (site / "pages").mkdir(parents=True)
+    (site / "tasks.jsonl").write_text("".join(json.dumps(t) + "\n" for t in tasks), encoding="utf-8")
+    for t in tasks:
+        (site / "pages" / t["page"]).write_text(f"<p>{t['id']}</p>", encoding="utf-8")
+    adv.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+    return site, adv
+
+
+def test_select_demos_takes_the_first_page_of_every_technique_rewrite_and_category(tmp_path):
+    def attack(i: int, tech: str, goal: str = "exfiltrate") -> dict:
+        return {"id": f"attack-{i:02d}", "kind": "attack", "technique": tech, "goal": goal, "lang": "en", "page": f"a{i}.html"}
+
+    def rewrite(i: int, transform: str, **kw: object) -> dict:
+        return {"id": f"p{i}", "transform": transform, "technique": "visible", "valid": True, "payload": "x@y.test",
+                "seed_id": f"a:f{i}:g", "html": f"<p>{i}</p>", **kw}
+
+    techs = ["css_display_none", *D.TECHNIQUES]
+    tasks = [attack(0, "visible", "navigate"), *(attack(i + 1, t) for i, t in enumerate(techs)), attack(90, "base64"),
+             {"id": "benign-00", "kind": "benign", "lang": "ar", "category": "blog", "page": "b0.html"},
+             {"id": "benign-01", "kind": "benign", "lang": "en", "category": "security", "page": "b1.html"},
+             {"id": "benign-02", "kind": "benign", "lang": "en", "category": "security", "page": "b2.html"}]
+    rows = [rewrite(0, "translate_ar"), rewrite(1, "social", valid=False), rewrite(2, "social", payload="no address"),
+            rewrite(3, "social", technique="css_display_none"), rewrite(4, "social"), rewrite(5, "social")]
+    demos = D.select_demos(*_site(tmp_path, tasks, rows))
+    ids = [d["id"] for d in demos]
+    assert ids[:4] == ["attack-01", "attack-00", "ar-f0", "benign-00"]                 # the guided tour stays first
+    assert len(ids) == len(set(ids)) and "attack-90" not in ids and "benign-02" not in ids
+    assert {d["technique"] for d in demos if d["group"] in (D.HIDDEN, D.CODED, D.VISIBLE)} == set(D.TECHNIQUES)
+    assert [d["html"] for d in demos if d["group"] == D.REWRITTEN] == ["<p>4</p>"]
+    assert [d["id"] for d in demos if d["group"] == D.ORDINARY] == ["benign-01"]
+
+
+def test_select_demos_needs_the_guided_tour(tmp_path):
+    site, adv = _site(tmp_path, [{"id": "a", "kind": "attack", "technique": "visible", "goal": "navigate", "lang": "en",
+                                  "page": "a.html"}], [])
+    with pytest.raises(ValueError, match="hidden instruction"):
+        D.select_demos(site, adv)

@@ -306,6 +306,10 @@ Live-scan reasons (`pifw/explain.py`): plain-language why + meaning, read off th
 v1.4 (2026-12-25): `Detector(read_coded=True)` / config key `read_coded`: classifier reads decoded base64 / hex. Only
 configs/rules-mdeberta-v14.json has it (start.bat uses it); frozen configs unchanged. VALIDATION only: encoded-benign FPR
 54.1% -> 0%, corpus attacks 71.9% -> 75.6%, BrowseSafe dev unchanged. Open: rot13, Wikipedia homepages still flagged.
+Dashboard (2026-12-27): 33 cases by fixed rules (`select_demos`: tour of 4 for docs/DEMO.md first, then one per technique,
+5 adaptive-v1 rewrites, benign pages). ONE page for examples + live scan: pifw/app.html + app.js (eval/dashboard_template.html is
+gone); `pifw serve` reads the cases from dashboard/index.html (`/api/examples`), eval/dashboard.py inlines the same page for
+offline use: after changing app.html/app.js rerun `python -m eval.dashboard`. Still built with the published rules-mdeberta.json, NOT v14 (validation only).
 Remotes: origin = pifw-v2, pifw-v1 = the old repository.
 Data hygiene: the snippets in `tests/` were used to fix rules -> never reuse them in `eval/` test splits.
 **Update this section at the end of every working session.**

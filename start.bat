@@ -57,9 +57,9 @@ echo.
 echo  ===============================================
 echo   pifw - prompt-injection firewall
 echo  ===============================================
-echo   1  Live scan page   (rules + classifier, GPU; about 10 s to start)
-echo   2  Live scan page   (rules only; starts instantly, no GPU)
-echo   3  Demo dashboard   (precomputed, opens in your browser)
+echo   1  Examples and live scan  (rules + classifier, GPU; about 10 s to start)
+echo   2  Examples and live scan  (rules only; starts instantly, no GPU)
+echo   3  Examples only    (no server needed, opens in your browser)
 echo   4  Scan a file      (rules + classifier)
 echo   5  Quick tests      (about 6 s)
 echo   6  All tests        (about 30 s)

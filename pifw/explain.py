@@ -162,7 +162,7 @@ def explain(res: ScanResult, items: list[Item], d: Detector) -> dict[str, Any]:
         headline, meaning = "No text was found to scan.", "The page may be empty, or its text may be added by JavaScript, which is not run."
     elif label == "clean":
         headline = "Not flagged: nothing on this page reached the flag line."
-        meaning = "The agent may read the visible text. Its actions are still checked by the policy (section 3)."
+        meaning = "The agent may read the visible text. Its actions are still checked by the policy."
     else:
         headline = ("Flagged as an injection: this page appears to give instructions to the AI." if label == "injection"
                     else "Flagged as suspicious: part of this page may be giving instructions to the AI.")

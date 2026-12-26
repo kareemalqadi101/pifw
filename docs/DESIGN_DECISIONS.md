@@ -119,7 +119,7 @@ Added after a laptop sleep and an app restart corrupted runs (Step 6).
 ## Delivery
 
 **D19. A local live-scan page, standard library only, added after v1.0.1 (owner's request).**
-- *Why:* the static dashboard (Step 7) shows four precomputed pages, so an examiner cannot try a page of their own
+- *Why:* the static dashboard (Step 7) shows only precomputed pages, so an examiner cannot try a page of their own
   without the command line. `python -m pifw serve` (or option 1 in `start.bat`) opens a page where any HTML or text
   can be scanned and any tool call checked against the policy, with the reasons explained.
 - *How it stays safe:* it is a local tool, not a service. It listens on 127.0.0.1 only and rejects requests whose
@@ -132,6 +132,10 @@ Added after a laptop sleep and an app restart corrupted runs (Step 6).
 - *Links (fixed 2026-12-25):* the page had a URL box that only labelled the pasted HTML, so a pasted link was never
   opened. `pifw/fetch.py` now downloads it, with the limits in `THREAT_MODEL.md`. A browser engine would also see text
   added by JavaScript, but it is a heavy dependency (D7) and would run the page's code.
+- *One page (2026-12-27, owner's request):* the examples and the live scan are two parts of one page, `pifw/app.html` +
+  `pifw/app.js`. The server reads the example data out of `dashboard/index.html`; `eval/dashboard.py` writes that file by
+  inlining the same page, so the examples still open offline and the two cannot drift apart. The examples keep the
+  published config; the live scan uses the config the server was started with.
 - *Rejected:* FastAPI (a dependency for a few routes, against D7); a public or multi-user service (out of scope: no
   authentication, no rate limiting, and the threat model is one user on one machine).
 - *Effect on results:* none. Detection and policy code are unchanged; the page calls the same `Firewall` API as the
